@@ -1,6 +1,10 @@
 'use strict';
+window.dataLayer = window.dataLayer || [];
+let directAnalytics = null;
 const track = (event, data = {}) => {
-  (window.dataLayer = window.dataLayer || []).push({ event, ...data });
+  if (readConsent() !== 'allow') return;
+  if (directAnalytics) directAnalytics('event', event, data);
+  else window.dataLayer.push({ event, ...data });
 };
 const nav = document.querySelector('.ad-nav');
 const groups = [...document.querySelectorAll('.ad-group')];
@@ -243,6 +247,7 @@ function tracking(config) {
       script.src='https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(app.gtm);
     } else {
       function gtag(){window.dataLayer.push(arguments);}
+      directAnalytics=gtag;
       gtag('js',new Date());gtag('config',app.ga);
       script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(app.ga);
     }
