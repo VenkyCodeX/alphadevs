@@ -22,5 +22,9 @@ services:
         sync: false
       - key: FRONTEND_URL_PROD
         value: https://alphadevs.in
-      - key: ADMIN_SECRET
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SITE_ORIGIN
+        value: https://www.alphadevs.in
+      - key: GTM_CONTAINER_ID
         sync: false

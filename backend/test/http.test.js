@@ -1,0 +1,33 @@
+'use strict';
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const app=require('../server');
+const {makePasswordHash,verifyPassword}=require('../lib/security');
+test('admin password uses a salted hash and rejects invalid input',async()=>{
+  const phrase='Only a synthetic example!';
+  const first=await makePasswordHash(phrase), second=await makePasswordHash(phrase);
+  assert.notEqual(first,second);
+  assert.equal(await verifyPassword(phrase,first),true);
+  assert.equal(await verifyPassword('different synthetic input',first),false);
+  assert.equal(await verifyPassword(phrase,''),false);
+});
+test('public pages, admin access control, contact validation and private source exclusion',async(t)=>{
+  const server=app.listen(0,'127.0.0.1');
+  await new Promise((resolve,reject)=>{server.once('listening',resolve);server.once('error',reject);});
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.address().port;
+  const get=path=>fetch(base+path);
+  assert.equal((await get('/')).status,200);
+  assert.equal((await get('/api/cms/overview')).status,401);
+  assert.equal((await get('/api/cms/enquiries')).status,401);
+  assert.equal((await get('/admin/')).headers.get('cache-control'),'no-store');
+  assert.equal((await get('/backend/package.json')).status,404);
+  assert.equal((await get('/missing')).status,404);
+  const post=(path,body,origin)=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json',...(origin?{origin}:{})},body:JSON.stringify(body)});
+  assert.equal((await post('/api/cms/login',{password:'example'})).status,403);
+  assert.equal((await post('/api/contact',{name:'Synthetic',email:'synthetic@example.test',message:'Invalid without consent'})).status,400);
+  assert.equal((await post('/api/contact',{name:'Synthetic',email:'synthetic@example.test',message:'Synthetic test',consent:'on'})).status,503);
+  const checks=await Promise.all(['/api/site/config','/services/digital-marketing/','/solutions/bike-car-rentals/','/sitemap.xml','/projects/sriganeshbikerental.html'].map(get));
+  assert.deepEqual(checks.map(r=>r.status),[200,200,200,200,200]);
+  assert.match(await checks[1].text(),/id="meta-ads"/);
+});
