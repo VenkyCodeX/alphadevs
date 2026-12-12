@@ -26,5 +26,6 @@ Leave existing Search Console DNS verification in place. Verify the canonical ho
 ## Tests
 
 - `cd backend && npm test`: hash validation, public route checks, logged-out admin protections, private source exclusions, and enquiry validation.
+- Mock storage regression: sign in, upload, publish an article, submit an enquiry, and sign out, without contacting Atlas or sending messages.
 - `node tests/browser.cjs` with Playwright and Chromium installed: desktop, mobile, 24 service anchors, seven industry routes, showcase, legal links, 404, and a mocked enquiry. `CHROME_PATH` can point at a local executable.
 - Before launch: validate admin sign-in, MongoDB writes and media with an isolated preview database, email delivery, CRM sync if configured, analytics in a preview environment, and the production host's redirect and HTTPS behavior. Do not use customer records for preview tests.
