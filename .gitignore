@@ -22,3 +22,8 @@ desktop.ini
 # Temp
 *.tmp
 ')\
+
+# Vercel build output
+/public/
+/.vercel/
+/node_modules/

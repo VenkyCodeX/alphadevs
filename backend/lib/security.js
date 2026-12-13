@@ -20,6 +20,10 @@ function cookieToken(req) {
 function fromWebsite(req) {
   const origin = req.get('origin');
   if (!origin || req.get('sec-fetch-site') === 'cross-site') return false;
+  if (process.env.VERCEL==='1' && process.env.VERCEL_ENV==='preview') {
+    return [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(Boolean)
+      .some(host => origin === 'https://' + host);
+  }
   return origin === (process.env.SITE_ORIGIN || (process.env.NODE_ENV === 'production' ? 'https://alphadevs.in' : 'http://localhost:5000'));
 }
 const safeText = (v, max) => typeof v === 'string' ? v.trim().slice(0,max) : '';

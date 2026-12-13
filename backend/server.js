@@ -8,16 +8,24 @@ const mongoose=require('mongoose');
 const connectDB=require('./config/db');
 const app=express();
 const root=path.join(__dirname,'..');
-const production=process.env.NODE_ENV==='production';
+const onVercel=process.env.VERCEL==='1';
+const production=process.env.NODE_ENV==='production'||onVercel;
 const origin=process.env.SITE_ORIGIN || (production?'https://alphadevs.in':'http://localhost:5000');
 if (process.env.TRUST_PROXY_HOPS) app.set('trust proxy',Number(process.env.TRUST_PROXY_HOPS));
-if (process.env.MONGO_URI) connectDB();
+if (process.env.MONGO_URI && !onVercel) connectDB();
 app.disable('x-powered-by');
 app.use(helmet({contentSecurityPolicy:false,crossOriginEmbedderPolicy:false,strictTransportSecurity:production}));
 app.use(cors({origin:[origin,process.env.FRONTEND_URL,process.env.FRONTEND_URL_PROD].filter(Boolean),methods:['GET','POST','PATCH','DELETE'],credentials:true}));
+if (onVercel) app.use((req,res,next)=>{
+  if (process.env.VERCEL_ENV==='preview') res.set('X-Robots-Tag','noindex, nofollow');
+  if (/^\/(?:api(?:\/|$)|blog(?:\/|$)|showcase(?:\/|$)|media(?:\/|$)|sitemap\.xml$|$)/.test(req.path)) {
+    return connectDB.connectOnRequest().then(()=>next(),next);
+  }
+  next();
+});
 app.use(express.json({limit:'40kb'}));
 app.use(express.urlencoded({extended:false,limit:'12kb'}));
-app.get('/api/health',(req,res)=>res.json({status:'ok',project:'AlphaDevs',db:mongoose.connection.readyState===1?'connected':'disconnected'}));
+app.get('/api/health',(req,res)=>res.set('Cache-Control','no-store').json({status:'ok',project:'AlphaDevs',db:mongoose.connection.readyState===1?'connected':'disconnected'}));
 app.use('/api/contact',require('./routes/contact'));
 app.use('/api/reviews',require('./routes/reviews'));
 app.use('/api/cms',require('./routes/cms'));

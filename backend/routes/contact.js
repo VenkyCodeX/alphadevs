@@ -15,7 +15,7 @@ router.post('/',contactLimiter,async(req,res)=>{
   try{
     const saved=await Contact.create({name,email,subject,message,business,phone,industry,consentedAt:new Date()});
     if(process.env.SMTP_USER&&process.env.SMTP_PASS&&process.env.CONTACT_RECEIVER) {
-      transporter.sendMail({from:'"AlphaDevs" <'+process.env.SMTP_USER+'>',to:process.env.CONTACT_RECEIVER,
+      await transporter.sendMail({from:'"AlphaDevs" <'+process.env.SMTP_USER+'>',to:process.env.CONTACT_RECEIVER,
         subject:'New AlphaDevs enquiry',text:'An enquiry is available in your private dashboard. Reference: '+String(saved._id)})
         .catch(()=>console.warn('An enquiry notification could not be sent'));
     }

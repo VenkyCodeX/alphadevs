@@ -29,3 +29,11 @@ Leave existing Search Console DNS verification in place. Verify the canonical ho
 - Mock storage regression: sign in, upload, publish an article, submit an enquiry, and sign out, without contacting Atlas or sending messages.
 - `node tests/browser.cjs` with Playwright and Chromium installed: desktop, mobile, 24 service anchors, seven industry routes, showcase, legal links, 404, and a mocked enquiry. `CHROME_PATH` can point at a local executable.
 - Before launch: validate admin sign-in, MongoDB writes and media with an isolated preview database, email delivery, CRM sync if configured, analytics in a preview environment, and the production host's redirect and HTTPS behavior. Do not use customer records for preview tests.
+
+## Vercel full-stack preview
+
+Vercel uses the Express entry point at `app.js`. The build copies only allowlisted public assets to the CDN directory. HTML, the private admin UI, and APIs are served by Express, and repository source is not a CDN asset. Run `npm ci && npm run build && npm test` at the repository root.
+
+- Leave production domains and `main` unchanged until the protected preview passes. Set secrets under **Preview** for this feature branch only. Use an isolated MongoDB database and a dedicated least-privilege credential. Do not reuse a production URI or broaden a shared Atlas allowlist for staging.
+- Secret/config keys: `MONGO_URI`, `ADMIN_PASSWORD_HASH`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_RECEIVER`. Keep tracking disabled for staging. Ensure Vercel system environment variables are available; preview admin origin validation uses Vercel's own deployment and branch hostnames. Production must set `SITE_ORIGIN` to the exact canonical HTTPS origin staff use.
+- First check `/api/health` for `db: connected`. Submit a fictional enquiry, verify it appears exactly once in admin, and confirm receipt in the approved inbox. A successful form response confirms storage, not delivery. Verify logged-out API denial, logout, a published content change, assets and links on the preview, and production rate limiting before promoting. Do not use production customer data for this test.

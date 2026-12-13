@@ -1,6 +1,17 @@
 const mongoose = require('mongoose');
 
 let isConnecting = false;
+let serverlessConnection;
+
+function connectOnRequest() {
+  if (!process.env.MONGO_URI || mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!serverlessConnection) {
+    serverlessConnection = mongoose.connect(process.env.MONGO_URI, {serverSelectionTimeoutMS: 4500, maxPoolSize: 5})
+      .catch(error => { console.error('MongoDB connection unavailable:', error.name); })
+      .finally(() => { serverlessConnection = undefined; });
+  }
+  return serverlessConnection;
+}
 
 const connectDB = async () => {
   if (isConnecting || mongoose.connection.readyState === 1) return;
@@ -24,7 +35,7 @@ const connectDB = async () => {
 };
 
 mongoose.connection.on('disconnected', () => {
-  if (!isConnecting) {
+  if (process.env.VERCEL !== '1' && process.env.MONGO_URI && !isConnecting) {
     console.log('⚠️  MongoDB disconnected — reconnecting in 5s...');
     setTimeout(() => { isConnecting = false; connectDB(); }, 5000);
   }
@@ -35,3 +46,5 @@ mongoose.connection.on('error', (err) => {
 });
 
 module.exports = connectDB;
+
+module.exports.connectOnRequest = connectOnRequest;

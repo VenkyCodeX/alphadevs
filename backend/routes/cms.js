@@ -9,7 +9,7 @@ const { hashToken, sessionToken, verifyPassword, cookieToken, fromWebsite, safeT
 
 const router = express.Router();
 const SESSION_MS = 8 * 60 * 60 * 1000;
-const cookies = () => ({ httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/' });
+const cookies = () => ({ httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production' || process.env.VERCEL === '1', path: '/' });
 const wrap = handler => (req,res,next) => Promise.resolve(handler(req,res,next)).catch(next);
 const fail = (res,status,message) => res.status(status).json({ success:false, message });
 const dbReady = () => mongoose.connection.readyState === 1;
