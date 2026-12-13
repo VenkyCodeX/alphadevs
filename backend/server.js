@@ -37,8 +37,20 @@ app.get(['/admin','/admin/'],(req,res)=>{
   res.sendFile(path.join(root,'admin/index.html'));
 });
 app.use(require('./routes/public-site'));
-for (const dir of ['about','services','solutions','showcase','blog','privacy','terms','refunds','images','projects']) {
-  app.use('/'+dir,express.static(path.join(root,dir),{dotfiles:'deny'}));
+if (onVercel) {
+  // HTML stays in the Function so private and dynamic routes are not shadowed by CDN files.
+  app.get(/^\/(about|services|solutions|showcase|blog|privacy|terms|refunds|projects)(?:\/([a-z0-9-]+))?\/?$/, (req,res,next)=>{
+    const [,section,slug]=req.path.match(/^\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/);
+    const file=path.join(root,section,slug||'','index.html');
+    res.sendFile(file,e=>{if(e){if(e.status===404)next();else next(e);}});
+  });
+  app.get(/^\/projects\/[a-z0-9-]+\.html$/, (req,res,next)=>{
+    res.sendFile(path.join(root,req.path),e=>{if(e){if(e.status===404)next();else next(e);}});
+  });
+} else {
+  for (const dir of ['about','services','solutions','showcase','blog','privacy','terms','refunds','images','projects']) {
+    app.use('/'+dir,express.static(path.join(root,dir),{dotfiles:'deny'}));
+  }
 }
 for (const file of ['index.html','style.css','robots.txt','sitemap.xml','script.js','reviews.js','site/redesign.css','site/redesign.js','site/admin.js']) {
   app.get('/'+file,(req,res)=>res.sendFile(path.join(root,file)));
