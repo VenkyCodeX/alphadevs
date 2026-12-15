@@ -1,33 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://alphadevs.in/</loc>
-    <lastmod>2025-04-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://alphadevs.in/#services</loc>
-    <lastmod>2025-04-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://alphadevs.in/#projects</loc>
-    <lastmod>2025-04-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://alphadevs.in/#pricing</loc>
-    <lastmod>2025-04-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://alphadevs.in/#contact</loc>
-    <lastmod>2025-04-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
+<url><loc>https://alphadevs.in/</loc></url>
+<url><loc>https://alphadevs.in/about/</loc></url>
+<url><loc>https://alphadevs.in/services/</loc></url>
+<url><loc>https://alphadevs.in/solutions/</loc></url>
+<url><loc>https://alphadevs.in/services/web-development/</loc></url>
+<url><loc>https://alphadevs.in/services/ai-automation/</loc></url>
+<url><loc>https://alphadevs.in/services/digital-marketing/</loc></url>
+<url><loc>https://alphadevs.in/services/local-business-solutions/</loc></url>
+<url><loc>https://alphadevs.in/services/creative-services/</loc></url>
+<url><loc>https://alphadevs.in/services/social-media-content/</loc></url>
+<url><loc>https://alphadevs.in/solutions/bike-car-rentals/</loc></url>
+<url><loc>https://alphadevs.in/solutions/restaurants-cafes/</loc></url>
+<url><loc>https://alphadevs.in/solutions/real-estate/</loc></url>
+<url><loc>https://alphadevs.in/solutions/hospitals-clinics/</loc></url>
+<url><loc>https://alphadevs.in/solutions/educational-institutes/</loc></url>
+<url><loc>https://alphadevs.in/solutions/retail-ecommerce/</loc></url>
+<url><loc>https://alphadevs.in/solutions/local-businesses/</loc></url>
+<url><loc>https://alphadevs.in/projects/sriganeshbikerental.html</loc></url>
+<url><loc>https://alphadevs.in/projects/gaminghub.html</loc></url>
+<url><loc>https://alphadevs.in/projects/picklehouse.html</loc></url>
+<url><loc>https://alphadevs.in/projects/suvarnaevents.html</loc></url>
+<url><loc>https://alphadevs.in/projects/taara.html</loc></url>
+<url><loc>https://alphadevs.in/projects/interiorconcepts.html</loc></url>
+<url><loc>https://alphadevs.in/projects/bikerentalhub.html</loc></url>
+<url><loc>https://alphadevs.in/showcase/</loc></url>
+<url><loc>https://alphadevs.in/blog/</loc></url>
 </urlset>

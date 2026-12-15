@@ -1,4 +1,5 @@
 User-agent: *
-Allow: /
-
+Disallow: /admin
+Disallow: /api/
+Disallow: /backend/
 Sitemap: https://alphadevs.in/sitemap.xml
