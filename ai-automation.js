@@ -59,3 +59,71 @@
  document.addEventListener('visibilitychange',schedule)
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(panel)
 })()
+;(() => {
+ const tour=document.querySelector('.tour')
+ const guide=tour.querySelector('.guide')
+ const landing=guide.querySelector('.landing')
+ const bubble=guide.querySelector('.speech')
+ const cards=[...tour.querySelectorAll('article')]
+ const plane=document.querySelector('.flying')
+ const origin=document.querySelector('.bot')
+ const pilot=origin.querySelector('.pilot')
+ const compact=matchMedia('(max-width:800px),(max-height:565px)')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const header=document.querySelector('header')
+ let active=-1, frame=0
+ guide.hidden=false
+ tour.classList.add('guided')
+ function explain(index){
+   if(active===index)return
+   active=index
+   cards.forEach((card,i)=>card.classList.toggle('active',i===index))
+   const card=cards[index]
+   bubble.querySelector('b').textContent='0'+(index+1)+' / 06'
+   bubble.querySelector('span').textContent=card.querySelector('h3').textContent
+   bubble.querySelector('p').textContent=card.dataset.tip
+   if(!reduced.matches){
+     bubble.querySelector('p').animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240})
+   }
+ }
+ function position(){
+   frame=0
+   const small=compact.matches
+   const base=origin.getBoundingClientRect()
+   const end=landing.getBoundingClientRect()
+   const box=guide.getBoundingClientRect()
+   const head=header.getBoundingClientRect().bottom
+   const cursor=small?head+box.height+Math.min(110,(innerHeight-head-box.height)*.44):innerHeight*.5
+   const rects=cards.map(el=>el.getBoundingClientRect())
+   const index=rects.findIndex((r,i)=>i===rects.length-1||(r.bottom+rects[i+1].top)/2>cursor)
+   explain(index)
+   const x0=base.left+base.width/2,y0=base.top+base.width*152/560
+   const x1=end.left+end.width/2,y1=end.top+end.height/2
+   const start=Math.min(innerHeight*.36,base.height*.66+head)
+   const travel=Math.max(150,y1-y0-innerHeight*(small ? .42 : .32))
+   let t=Math.min(1,Math.max(0,(start-y0)/travel))
+   if(reduced.matches)t=1
+   pilot.style.opacity=t>0&&!reduced.matches?'0':'1'
+   plane.style.visibility=t===0||y1+end.height<0||t===1&&end.top>innerHeight?'hidden':'visible'
+   if(!t)return
+   // Curve toward the empty left margin first, then settle over the speech bubble.
+   const ease=1-Math.pow(1-t,3)
+   const arc=Math.sin(Math.PI*t)
+   const scale=(base.width/560*(1-ease)+end.width/256*ease)*(1-.22*arc)
+   const drift=small||reduced.matches?0:Math.sin((cursor-rects[0].top)/92)*18
+   const x=x0+(x1-x0+drift)*ease-(small?Math.min(48,x1*.6)*arc:0)
+   const y=y0+(y1-y0)*t
+   const tilt=-arc*16+drift*.17*ease
+   plane.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+tilt+'deg) scale('+scale+') translate(-128px,-152px)'
+ }
+ function queue(){if(!frame)frame=requestAnimationFrame(position)}
+ window.addEventListener('scroll',queue,{passive:true})
+ window.addEventListener('resize',queue)
+ window.addEventListener('pageshow',queue)
+ reduced.addEventListener('change',queue)
+ new ResizeObserver(()=>{
+   tour.style.setProperty('--guide-height',guide.offsetHeight+'px')
+   queue()
+ }).observe(guide)
+ position()
+})()

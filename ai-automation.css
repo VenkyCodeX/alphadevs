@@ -83,3 +83,55 @@ h1{font-size:clamp(40px,10.7vw,64px);margin-bottom:16px}
 .actions .btn{padding:10px}
 #narration{min-height:7.5em}
 }
+/* Keep a clear lane for the guide while the six services scroll past. */
+.flying{position:fixed;left:0;top:0;width:256px;height:304px;transform-origin:0 0;pointer-events:none;z-index:6;overflow:visible}
+#options{border-top:1px solid #2b3551}
+.tour.guided{display:grid;grid-template-columns:40% 1fr;align-items:start;gap:7%;margin:50px 0 32px}
+.guide{position:sticky;top:clamp(105px,calc(50svh - 157px),260px);text-align:center;isolation:isolate}
+.landing{width:min(215px,30svh);aspect-ratio:256/304;margin:auto;position:relative}
+.landing:before{content:'';position:absolute;inset:-20% -42%;background:radial-gradient(ellipse,#275ff85c,transparent 68%);z-index:-1}
+.landing:after{content:'';position:absolute;inset:auto 15% -3% 15%;height:7%;border-radius:50%;border:1px solid #458cff;background:radial-gradient(ellipse,#51eaff88,transparent 70%);box-shadow:0 0 24px #2759e380}
+.speech{position:relative;margin:26px auto 0;border-radius:21px;background:linear-gradient(120deg,#0d233a,#171632);border:1px solid #395578;text-align:left;padding:24px;max-width:435px}
+.speech:before{content:'';position:absolute;width:16px;height:16px;top:-9px;left:calc(50% - 8px);background:#121d36;transform:rotate(45deg);border:solid #395578;border-width:1px 0 0 1px}
+.speech div{display:flex;align-items:baseline;gap:12px;font-weight:600}
+.speech b{font:600 13px monospace;white-space:nowrap}
+.speech p{color:#ceddf3;margin:10px 0 0;min-height:4.8em;line-height:1.6}
+.guided .grid{grid-template-columns:1fr;margin:0;gap:24px}
+#options .guided article{scroll-margin-top:calc(50svh - 135px);padding:clamp(24px,3vw,40px)}
+#options .guided article:target{transform:none;border-color:#253146;box-shadow:none}
+#options .guided article.active{border-color:#55cffa;background:radial-gradient(ellipse at 100% 0%,#123456,transparent 65%),#0e1626;box-shadow:0 6px 40px #166af421}
+#options .guided article h3{font-size:clamp(23px,2vw,30px)}
+@media(max-width:800px),(max-height:565px){
+ .tour.guided{display:block;margin-top:28px;--offset:86px}
+ .guide{top:var(--offset);z-index:4;display:flex;align-items:center;gap:12px;background:linear-gradient(125deg,#102342,#14152f);border:1px solid #446a9e;box-shadow:0 12px 26px #030a19a6;border-radius:18px;padding:14px;margin-bottom:20px}
+ .landing{width:clamp(52px,17vw,88px);flex:none}
+ .speech{padding:0;margin:0;max-width:none;background:none;border:0}
+ .speech:before{display:none}
+ .speech div{font-size:14px;gap:6px;flex-wrap:wrap}
+ .speech b{font-size:11px}
+ .speech p{min-height:4.4em;font-size:14px;line-height:1.45;margin-top:5px}
+ #options .guided article{scroll-margin-top:calc(var(--offset) + var(--guide-height,150px) + 14px)}
+ .guided .grid{gap:18px}
+}
+@media(max-width:800px){.tour.guided{--offset:74px}}
+@media(max-height:500px){
+ .guide{padding:7px 12px}
+ .speech p{min-height:0;font-size:13px}
+ .landing{width:47px}
+ #options .guided article{padding:16px}
+ #options .guided article svg{display:none}
+}
+@media(max-width:370px){.guide{padding:11px;gap:8px}.speech p{font-size:13px;min-height:5.8em}.speech div{font-size:13px}}
+
+/* Keep the demo controls in front during take-off. */
+.explain,.intro .actions{position:relative;z-index:7}
+.explain{background:linear-gradient(130deg,#0c2037,#12132d)}
+@media(min-width:801px) and (min-height:566px){
+ #options>small,#options>h2{margin-left:47%}
+ #options>h2{font-size:clamp(32px,3.45vw,48px)}
+ #options>a{margin-left:47%}
+}
+@media(max-width:800px),(max-height:565px){
+ #options>small,#options>h2{position:relative;z-index:7;background:#070a11}
+ .guide:before{content:'';position:absolute;bottom:100%;height:10px;background:#070a11;left:-1px;right:-1px}
+}
