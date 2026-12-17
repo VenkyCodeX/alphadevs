@@ -265,3 +265,10 @@ if($('#board')){
     sync();
   }).observe(hero);
 })();
+
+// Keep the text wordmark visible if the logo asset cannot load.
+document.querySelectorAll('.brand img').forEach(image => {
+  const fallback = () => { image.hidden = true }
+  image.addEventListener('error', fallback, { once: true })
+  if (image.complete && !image.naturalWidth) fallback()
+})

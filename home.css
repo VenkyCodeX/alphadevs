@@ -21,12 +21,12 @@ body{overflow-x:clip}
 .btn:hover:after,.btn:focus-visible:after{transform:translateX(110%)}
 .flow{position:relative}
 .flow b{border-radius:50%;background:#00d4ff08;border:1px solid #00d4ff30;font:500 12px monospace;display:grid;place-items:center;width:34px;height:34px;flex-shrink:0}
-.flow div:before{content:"";position:absolute;bottom:-1px;width:14%;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#00d4ff,#7c3aed,transparent);animation:beat 8s ease-in-out infinite;animation-delay:inherit}
+.flow div:before{content:"";position:absolute;bottom:-1px;width:min(14%,115px);height:2px;opacity:0;background:linear-gradient(90deg,transparent,#00d4ff,#7c3aed,transparent);animation:beat 8s ease-in-out infinite;animation-delay:inherit}
 @keyframes beat{0%,25%,100%{opacity:0}7%,19%{opacity:1}}
 section{position:relative;padding:88px 0}
 section>small,.journey small:not(.chathead small),aside small{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 section>small:before,.journey>div>small:before,aside small:before{content:"";background:var(--grad);height:2px;width:32px}
-#services:before,.portfolio:before{content:"";position:absolute;inset:0 -4%;pointer-events:none;background:radial-gradient(ellipse at 24% 30%,#00d4ff0d,transparent 49%),radial-gradient(ellipse at 78% 69%,#7c3aed17,transparent 53%);z-index:-1}
+#services:before,.portfolio:before{content:"";position:absolute;inset:0 -10px;pointer-events:none;background:radial-gradient(ellipse at 24% 30%,#00d4ff0d,transparent 49%),radial-gradient(ellipse at 78% 69%,#7c3aed17,transparent 53%);z-index:-1}
 .all{position:absolute;right:0;top:135px;font-size:14px}
 .tile,.chat{isolation:isolate;position:relative;overflow:hidden;border-radius:20px;border:1px solid #282d39;background:linear-gradient(130deg,#151820,#101014 65%);transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .38s,box-shadow .38s}
 .tile:before,.tile:after{content:"";pointer-events:none;position:absolute;inset:0;opacity:0;transition:opacity .32s;z-index:-1}
@@ -35,7 +35,7 @@ section>small:before,.journey>div>small:before,aside small:before{content:"";bac
 .tile:is(:hover,:focus-visible){border-color:#579efc7a;box-shadow:-5px -4px 32px #00d4ff18,7px 12px 42px #7c3aed25;transform:translateY(-5px)}
 .tile:is(:hover,:focus-visible):before,.tile:is(:hover,:focus-visible):after{opacity:1}
 #services .tile{padding:30px;min-height:242px}
-#services .tile p{font-size:15px;margin:0;max-width:320px}
+#services .tile p{font-size:15px;margin:0;max-width:none}
 .cap{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
 .cap i,.cap span{display:grid;place-items:center;transition:transform .4s,box-shadow .4s,color .4s}
 .cap i{width:54px;height:54px;border-radius:15px;color:var(--blue);border:1px solid #00d4ff35;background:linear-gradient(135deg,#00d4ff21,#7c3aed0d)}
