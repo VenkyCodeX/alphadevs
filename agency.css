@@ -1,0 +1,91 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+*{box-sizing:border-box;scroll-margin-top:100px}
+:root{color-scheme:dark;--blue:#00d4ff;--line:#2a2a2a;--grad:linear-gradient(135deg,#00d4ff,#7c3aed)}
+body{margin:0;color:white;background:#0a0a0a;font:16px/1.6 Inter,Arial,sans-serif}
+main,header>div,footer{width:min(1180px,90%);margin:auto}
+a{color:var(--blue);text-decoration:none}
+a:hover,summary:hover{color:white}
+header{position:sticky;top:0;z-index:10;background:#0a0a0af7;border-bottom:1px solid var(--line)}
+header>div,nav,.brand,.hero,.flow{display:flex;align-items:center;justify-content:space-between}
+header>div{height:82px;position:relative}
+.brand{justify-content:start;font:bold 25px 'Space Grotesk',Arial;letter-spacing:-1px;color:white}
+.brand img{object-fit:contain;margin-right:8px}
+b,i,small{color:var(--blue)}
+nav{gap:26px;font-size:14px}
+nav a,summary,footer a{color:#d4d4da;cursor:pointer}
+nav a:hover,summary:hover,footer a:hover{color:var(--blue)}
+summary{list-style:none}
+summary:after{content:' +';float:right}
+.drop summary:after{content:' ﹀';font-size:11px;margin:5px 0 0 5px}
+.drop>div{position:absolute;top:100%;left:0;width:100%;background:#111118;padding:26px;border:1px solid var(--line);border-radius:15px;display:grid;grid-template-columns:repeat(3,1fr);gap:15px;max-height:70vh;overflow:auto}
+.drop a{display:block;padding:4px}
+.drop div div a:first-child{font-weight:700;color:var(--blue)}
+#menu{display:none}
+button,.btn,.secondary{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;background:var(--grad);color:white;border:0;border-radius:10px;font:600 15px Inter,Arial;cursor:pointer;min-height:50px;transition:.2s}
+button:hover,.btn:hover,.secondary:hover{transform:translateY(-2px);box-shadow:0 4px 26px #007bff40}
+.secondary{background:#111;border:1px solid #393940;margin:10px 0 10px 12px}
+header .btn{min-height:42px;padding:10px 20px}
+.hero{position:relative;min-height:clamp(530px,44vw,650px);padding:48px 0}
+.hero:before{content:'';position:absolute;inset:0 calc(50% - 49.5vw);z-index:-1;background:radial-gradient(ellipse at 75% 50%,#20266b60,transparent 44%),radial-gradient(#ffffff16 1px,transparent 1px) 0 0/26px 26px;mask-image:linear-gradient(90deg,#0002,black)}
+.hero>div:first-child{width:55%;z-index:1}
+.art{width:48%;position:absolute;right:0;background:radial-gradient(ellipse,#1265c755,transparent 68%)}
+.art svg{display:block;width:100%;animation:float 6s ease-in-out infinite}
+.art span{position:absolute;top:9%;right:4%;padding:9px 15px;border:1px solid #515291;background:#121429ed;border-radius:10px;font-size:clamp(11px,1vw,15px);box-shadow:0 8px 40px #191c61}
+.art span:last-child{top:auto;right:auto;left:6%;bottom:10%;border-color:#166678}
+@keyframes float{50%{transform:translateY(-9px)}}
+small{display:block;font:600 12px Inter,Arial;letter-spacing:2px;text-transform:uppercase;margin:0 0 22px}
+em{display:inline-block;width:8px;height:8px;background:var(--blue);box-shadow:0 0 12px var(--blue);border-radius:50%;margin-right:9px}
+h1,h2,h3{font:700 clamp(36px,5vw,68px)/1.06 'Space Grotesk',Arial;letter-spacing:-.055em;margin:0 0 20px;overflow-wrap:anywhere}
+.hero h1{font-size:clamp(48px,5.95vw,83px)}
+strong{background:var(--grad);background-clip:text;color:transparent}
+h2{font-size:clamp(32px,4vw,50px)}
+h3{font-size:23px;letter-spacing:-.03em;color:white;margin:10px 0}
+p{color:#aaaebc;max-width:680px;margin:0 0 25px;line-height:1.7;overflow-wrap:anywhere}
+.hero p,section>p{font-size:clamp(17px,1.35vw,20px);max-width:510px}
+.flow{border-block:1px solid var(--line);padding:28px 0;font-size:15px}
+.flow div{display:flex;align-items:center;gap:12px;animation:highlight 8s infinite}
+.flow div:nth-child(2){animation-delay:2s}.flow div:nth-child(3){animation-delay:4s}.flow div:nth-child(4){animation-delay:6s}
+@keyframes highlight{0%,23%{color:var(--blue)}25%,100%{color:white}}
+.flow div:not(:last-child):after{content:'⟶';margin-left:2vw;color:#555}
+section,aside,footer{padding:70px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px;margin:35px 0}
+article,.tile,form{display:block;padding:28px;background:#151515;border:1px solid var(--line);border-radius:18px}
+article:target,.tile:hover{border-color:var(--blue)}
+i{font:28px monospace}
+article p,.tile p{margin:0 0 10px}
+section details{border-bottom:1px solid var(--line);padding:18px 0}
+section summary{font-size:20px}
+form,label,input,select,textarea,output{display:block;margin:12px 0;width:100%;max-width:640px}
+input,textarea,select{font:inherit;padding:12px;background:#0a0a0a;border:1px solid #444;border-radius:8px}
+textarea{min-height:120px}
+output{white-space:pre-line;color:var(--blue)}
+footer a{margin-right:16px;line-height:2.4}
+@media(max-width:1000px){
+#menu{display:block;background:none;padding:8px;font-size:20px}
+header .btn{margin-left:auto;margin-right:10px}
+nav{display:none;position:absolute;top:100%;width:100%;padding:20px;background:#111;overflow:auto;max-height:78vh}
+nav.open{display:block}nav>a,nav summary{display:block;padding:10px}
+.drop>div{position:static;grid-template-columns:1fr;max-height:none}
+.flow div:after{display:none}
+}
+@media(max-width:800px){
+.hero{display:block;padding:50px 0 10px;min-height:0}
+.hero>div:first-child,.art{width:100%;position:relative}
+.art{max-width:440px;margin:0 auto}
+.hero h1{font-size:clamp(35px,10.1vw,64px)}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px}
+.flow div{gap:5px}
+section,aside,footer{padding:42px 0}
+.btn,.secondary,header .btn{font-size:13px;padding:11px 12px}
+.secondary{margin-left:5px}
+.brand{font-size:20px}.brand img{width:30px;margin-right:4px}
+header>div{height:68px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,aside,footer,button,textarea,form label{display:none}body,article,form{background:white}body *{color:black!important}}
+[hidden]{display:none!important}
+@media(min-width:1001px){.drop>summary{padding:29px 0}.drop[open]>div{top:calc(100% - 2px)}}
+.drop:not([open])>div{display:none}
+#board article{min-width:0}
+#board select{margin-bottom:26px}
+#board p{color:white}

@@ -63,6 +63,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.use('/api/workspace', require('./routes/workspace'));
 app.use('/api/contact', contactRoute);
 app.use('/api/reviews', reviewsRoute);
 app.use('/api/admin',   adminRoute);
