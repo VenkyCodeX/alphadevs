@@ -92,3 +92,24 @@ aside{margin:36px auto;padding:48px 16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,:before,:after{transition:none!important;animation:none!important}.trace{display:none}}
 @media(min-width:1074px){.portfolio .tile:last-child{grid-column:span 2}}
 @media(max-width:380px){.flow{font-size:11px}.hero small{letter-spacing:1px}}
+
+/* Carry the showcase blue through the upper right of the homepage. */
+header{
+  background:linear-gradient(100deg,#0a0a0a 26%,#0e141e 58%,#17233b 100%);
+  border-bottom-color:#ffffff12;
+}
+.hero:before{
+  inset:0 calc(50% - 50vw);
+  mask-image:none;
+  background:
+    radial-gradient(#ffffff0d 1px,transparent 1.2px) 0 0/26px 26px,
+    radial-gradient(ellipse 65% 87% at 98% 19%,#1c4968 0%,#153346 30%,#101b2b 58%,transparent 94%),
+    radial-gradient(ellipse 42% 52% at 75% 48%,#20266b45,transparent 95%);
+}
+@media(max-width:800px){
+  .hero:before{
+    background:
+      radial-gradient(#ffffff0c 1px,transparent 1.2px) 0 0/26px 26px,
+      radial-gradient(ellipse 85% 50% at 104% 9%,#1b4562,#122638 45%,transparent 95%);
+  }
+}
