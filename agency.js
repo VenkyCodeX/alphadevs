@@ -126,3 +126,142 @@ if($('#board')){
  change(()=>rows.push([name,f.elements.source.value,0]))
  }
 }
+
+// Original AlphaDevs particle network, scoped to the homepage hero.
+;(function initParticles() {
+  const hero = document.querySelector('.hero#hero');
+  if (!hero) return;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.id = 'particles-canvas';
+  Object.assign(canvas.style, {
+    position: 'absolute', left: '50%', top: '0', transform: 'translateX(-50%)',
+    height: '100%', pointerEvents: 'none', zIndex: '-1'
+  });
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  hero.style.isolation = 'isolate';
+  hero.append(canvas);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const mouse = {x: -9999, y: -9999};
+  let W, H, particles, frame, last = 0, visible = false;
+
+  function resize() {
+    W = document.documentElement.clientWidth;
+    H = hero.offsetHeight;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    canvas.style.width = W + 'px';
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    particles = Array.from({length: W <= 800 ? 40 : 100}, mkParticle);
+    sync();
+  }
+
+  function mkParticle() {
+    const colors = ['rgba(0,212,255,', 'rgba(124,58,237,', 'rgba(255,0,110,'];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      r: Math.random() * 2 + 0.5,
+      color: c,
+      pulse: Math.random() * Math.PI * 2
+    };
+  }
+
+
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    const step = Math.min(2, (now - last) * 0.06);
+    last = now;
+
+    particles.forEach(p => {
+      p.x += p.vx * step; p.y += p.vy * step;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      p.pulse += 0.02 * step;
+      const alpha = 0.4 + Math.sin(p.pulse) * 0.3;
+      const r = p.r + Math.sin(p.pulse) * 0.5;
+
+      // glow
+      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 4);
+      grd.addColorStop(0, p.color + alpha + ')');
+      grd.addColorStop(1, p.color + '0)');
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 4, 0, Math.PI * 2);
+      ctx.fillStyle = grd;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + (alpha + 0.2) + ')';
+      ctx.fill();
+    });
+
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          const grad = ctx.createLinearGradient(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+          grad.addColorStop(0, particles[i].color + (0.2 * (1 - dist/130)) + ')');
+          grad.addColorStop(1, particles[j].color + (0.2 * (1 - dist/130)) + ')');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+      const dx = particles[i].x - mouse.x;
+      const dy = particles[i].y - mouse.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist > 0 && dist < 180) {
+        // repel slightly
+        particles[i].vx += (dx / dist) * 0.02 * step;
+        particles[i].vy += (dy / dist) * 0.02 * step;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.strokeStyle = `rgba(0,212,255,${0.4 * (1 - dist/180)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      // dampen velocity
+      particles[i].vx *= Math.pow(0.999, step);
+      particles[i].vy *= Math.pow(0.999, step);
+    }
+    if (!reduced.matches) frame = requestAnimationFrame(draw);
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (!visible || document.hidden) return;
+    last = performance.now();
+    draw(last);
+  }
+  function reset() { mouse.x = mouse.y = -9999; }
+  hero.addEventListener('pointermove', e => {
+    if (reduced.matches) return;
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+  hero.addEventListener('pointerleave', reset);
+  hero.addEventListener('pointercancel', reset);
+  window.addEventListener('blur', reset);
+  reduced.addEventListener('change', () => { reset(); sync(); });
+  document.addEventListener('visibilitychange', sync);
+  resize();
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(hero);
+})();
