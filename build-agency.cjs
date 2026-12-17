@@ -459,7 +459,201 @@ pages['ai-calling-crm'][2]=`<section class="voice">
 <div class="task" aria-live="polite"><small>Next action</small><div id="action"></div></div></div></div>
 </section>
 <section class="capabilities"><small>Our services</small><h2>From first ring to follow-up.</h2><div class="grid"><article id="item0"><h3>AI calling</h3><p>Answer incoming calls in Telugu, Hindi or English and call back customers who have opted in.</p><a class="" href="contact.html?service=AI%20calling">Request a quote →</a></article><article id="item1"><h3>Custom CRM</h3><p>Group leads by stage, assign an owner and save the next action.</p><a class="" href="contact.html?service=Custom%20CRM">Request a quote →</a></article><article id="item2"><h3>Campaign reporting</h3><p>Compare sources by cost per booking and revenue.</p><a class="" href="contact.html?service=Campaign%20reporting">Request a quote →</a></article><article id="item3"><h3>Calendar integration</h3><p>Offer available times and pass confirmed visits to your team.</p><a class="" href="contact.html?service=Calendar%20integration">Request a quote →</a></article></div><a class="" href="pricing.html">Explore pricing →</a> <a href="calling.html">Explore AI calling ↗</a></section>`
+const scenarios=[
+ [
+  "One bike.",
+  "Two requests.",
+  "Fleet calendar",
+  "Pickup request",
+  "Same bike, same time",
+  "Can I get an Activa from 9 AM to 6 PM on Friday?",
+  "Friday’s Activa is booked until noon. Would a 12:30 pickup work, or should I check another scooter?",
+  "Show the overlap on the fleet calendar. Recheck the slot before the owner confirms.",
+  "Late return",
+  "Can I keep the scooter until 8 PM?",
+  "There’s another pickup at 7 PM. I’ll ask the desk about an alternative.",
+  "Flag the extension for the rental desk and keep the next rider’s reservation intact.",
+  [
+   0,
+   1,
+   5
+  ],
+  "M14 57l8-21q2-5 8-5h40q6 0 8 5l8 21M12 55h76q5 0 5 7v14H7V62q0-7 5-7ZM15 76v7h12v-7m46 0v7h12v-7M17 65h9m48 0h9M40 67h20M7 47l8 5m70 0 8-5"
+ ],
+ [
+  "Keep the desk",
+  "within reach.",
+  "Clinic calendar",
+  "Visit requested",
+  "Missed call",
+  "Can I visit after work tomorrow?",
+  "The calendar shows 6 PM and 6:30 PM. Which time should I request for you?",
+  "Send the selected time to reception for confirmation, then schedule a reminder.",
+  "Clinical question",
+  "Should I change my medication before the visit?",
+  "A clinician needs to answer that. Please contact the clinic directly for medical guidance.",
+  "Route the question to clinic staff. Keep the assistant focused on scheduling.",
+  [
+   5,
+   1,
+   0
+  ],
+  "M21 84V22q0-6 6-6h46q6 0 6 6v62M9 84h82M42 84V66h16v18M44 27h12v10h10v12H56v10H44V49H34V37h10Z"
+ ],
+ [
+  "Turn ad leads",
+  "into site visits.",
+  "Project shortlist",
+  "Agent assigned",
+  "New enquiry",
+  "I need a 2 BHK near Miyapur under ₹80 lakh.",
+  "I’ll check the listings against your budget. Would you prefer a ready home or one under construction?",
+  "Save the ad source and preferences, then assign an agent to verify matching units.",
+  "Weekend visit",
+  "Can we see the flat on Sunday morning?",
+  "Would 10 AM work? I’ll ask the site team to confirm access and share the map pin.",
+  "Request a slot, assign a host and send directions after confirmation.",
+  [
+   2,
+   5,
+   0
+  ],
+  "M9 84h82M16 84V36L54 15v69M54 33l30 12v39M28 42h12M28 54h12M28 66h12M65 54h8m-8 12h8"
+ ],
+ [
+  "Guide the next",
+  "admission.",
+  "Course catalogue",
+  "Call requested",
+  "Batch enquiry",
+  "Do you have a weekend Python batch?",
+  "We have a Saturday course in the catalogue. Would you like the syllabus or the next intake date?",
+  "Share the current course details and record the student’s preferred batch.",
+  "Counselling",
+  "Can someone help me choose between two courses?",
+  "Which courses are you considering, and when would you like a counsellor to call?",
+  "Assign a counsellor with the shortlist and preferred callback time.",
+  [
+   0,
+   1,
+   5
+  ],
+  "M6 39 50 18l44 21-44 21ZM22 48v22q28 21 56 0V48M91 41v25l-4 9h8l-4-9"
+ ],
+ [
+  "One QR code.",
+  "A fresh menu.",
+  "QR menu",
+  "Kitchen update",
+  "Sold-out dish",
+  "Is the paneer biryani still available?",
+  "It’s sold out for lunch. The kitchen still has veg pulao and mushroom biryani.",
+  "Mark the dish unavailable on the shared menu so every table sees the change.",
+  "Catering",
+  "Can you cater lunch for 40 people on Friday?",
+  "What’s the delivery area, serving time and preferred menu? I’ll send the details to our events team.",
+  "Create a catering enquiry with the headcount and assign someone to prepare a quote.",
+  [
+   3,
+   0,
+   1
+  ],
+  "M7 71h86l-7 8H14ZM14 64a36 36 0 0 1 72 0ZM45 27v-6q5-7 10 0v6M27 52q4-10 15-12"
+ ],
+ [
+  "Give every order",
+  "a clear status.",
+  "Order tracking",
+  "Support ready",
+  "Tracking",
+  "Where’s order #1042?",
+  "Your verified order left the warehouse this morning. The courier estimates delivery on Friday.",
+  "After verifying the buyer, show the latest courier update with a tracking link.",
+  "Delivery issue",
+  "My order says delivered, but I haven’t received it.",
+  "I’ll open a delivery issue and send the reference to your registered contact.",
+  "Attach the last carrier scan to a ticket and assign a support agent.",
+  [
+   0,
+   1,
+   5
+  ],
+  "M14 33 50 15l36 18v40L50 91 14 73ZM14 33l36 18 36-18M50 51v40M32 24l36 18v15"
+ ],
+ [
+  "A callback on",
+  "their terms.",
+  "Consent log",
+  "Advisor assigned",
+  "Preferred time",
+  "Can an advisor call me after 5 PM?",
+  "Would you like a callback today between 5 and 6 PM about your enquiry?",
+  "Record explicit confirmation, topic and time before assigning an advisor.",
+  "Opt out",
+  "Please stop calling me.",
+  "Understood. I’ll mark your preference and cancel the pending callback.",
+  "Cancel the task and suppress future campaign calls for this contact.",
+  [
+   5,
+   1,
+   0
+  ],
+  "M50 12 84 25v23q0 24-34 41Q16 72 16 48V25ZM34 49l11 11 22-23"
+ ],
+ [
+  "Start with a",
+  "better brief.",
+  "Room portfolio",
+  "Brief captured",
+  "First estimate",
+  "What would it cost to redesign my kitchen?",
+  "Could you share the room dimensions, your budget range and a style you like?",
+  "Collect dimensions and material preferences for a designer to review before quoting.",
+  "Design visit",
+  "Can I show you the flat this weekend?",
+  "Which neighbourhood is it in, and would Saturday or Sunday suit you better?",
+  "Check the service area and ask a designer to confirm the visit.",
+  [
+   0,
+   4,
+   5
+  ],
+  "M21 54V33q0-8 9-8h40q9 0 9 8v21M29 59h42v-7a9 9 0 1 1 18 0v22H11V52a9 9 0 1 1 18 0ZM50 26v33M19 74v7m62-7v7"
+ ],
+ [
+  "Be the business",
+  "they can find.",
+  "Local search",
+  "Service area",
+  "Opening hours",
+  "Are you open on Sunday?",
+  "Our Sunday hours are 10 AM to 2 PM. Would you like directions or a booking link?",
+  "Publish current hours on Maps and the website, including holiday exceptions.",
+  "Home visit",
+  "Do you service AC units in Kondapur?",
+  "Kondapur is in our service area. Which day works for you, and how many units need servicing?",
+  "Match the area to a technician and request a time before confirming.",
+  [
+   3,
+   0,
+   1
+  ],
+  "M50 87Q17 55 19 39a31 31 0 1 1 62 0Q81 57 50 87ZM63 39a13 13 0 1 1-26 0 13 13 0 1 1 26 0M15 86h13m44 0h13"
+ ]
+]
+const symbol=(i)=>'<svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"><path d="'+scenarios[i][13]+'"/></svg>'
+const directory=()=>'<div class="directory">'+industries.map(([t,d],i)=>link(slug(t),symbol(i)+'<h3>'+t+' ↗</h3>'+p(d),'industry-link')).join('')+'</div>'
+pages.solutions[2]='<section class="catalog"><small><em></em>Industry solutions</small><h1>What does your <span>business need?</span></h1><p>Choose your industry to see two customer conversations and the work your team can automate.</p>'+directory()+'</section>'
+industries.forEach(([t,d,b],i)=>{
+ const data=scenarios[i], [line,accent,label,status]=data
+ const scene=(offset)=>'<div class="exchange"><div><small>Customer</small>'+data[offset+1]+'</div><div><small>Assistant</small>'+data[offset+2]+'</div><div><small>Team action</small>'+data[offset+3]+'</div></div>'
+ pages[slug(t)]=[t+' solutions',d+' '+b,
+ '<section class="sector" data-industry="'+i+'"><div><small><em></em>'+t+'</small><h1>'+line+'<br><span>'+accent+'</span></h1>'+p(b)+'<div class="jump"><a class="btn" href="#example">See how it works ↓</a>'+link('solutions','All industries →')+'</div></div>'+
+ '<div class="orbit" aria-hidden="true"><div class="dial"></div><div class="seal">'+symbol(i)+'</div><div class="tag"><em></em>'+label+'</div><div class="tag"><b>✓</b> '+status+'</div></div></section>'+
+ '<section id="example"><div>'+title('Example workflow',d)+'<p>Choose a situation to see the sample reply and what happens behind the scenes.</p><div class="switch"><button aria-pressed="true">'+data[4]+'</button><button aria-pressed="false">'+data[8]+'</button></div></div><div aria-live="polite">'+scene(4)+scene(8)+'</div></section>'+
+ '<section class="fit">'+title('For '+t,'How AlphaDevs can help')+'<div class="directory">'+data[12].map(j=>{const [name,desc]=services[j];return link(slug(name),'<h3>'+name+' ↗</h3>'+p(desc),'industry-link')}).join('')+'</div><div class="jump">'+link('calling','Hear a sample call →')+link('crm','Try the CRM →')+link('solutions','Explore all industries →')+'</div></section>']
+})
 const files={}
-for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
+for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='solutions'||industries.some(([name])=>slug(name)===s)?'<link rel="stylesheet" href="industries.css"><script defer src="industries.js"></script>':s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
 files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...Object.keys(files),...slugs.map(x=>'projects/'+x+'.html')].map(x=>'<url><loc>https://alphadevs.in/'+(x==='index.html'?'':x)+'</loc></url>').join('')+'</urlset>'
 for(const [name,html] of Object.entries(files))require('node:fs').writeFileSync(name,html)
