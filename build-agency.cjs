@@ -192,6 +192,13 @@ pages['ai-automation'][2]=`<section class="autohero">
 </g>
 <g class="pilot"><g class="hoverbot" id="alpha-guide">
  <path d="M223 194Q194 192 183 238C177 271 205 259 220 233L231 209Z" fill="url(#shell)" stroke="#64baff" stroke-width="2"/>
+ <g class="point-arm">
+ <path d="M328 212Q348 202 378 216L407 216V237L375 242Q342 243 328 230Z" fill="url(#shell)" stroke="#a1b9ff" stroke-width="2"/>
+ <rect x="391" y="211" width="14" height="30" rx="7" fill="#223664" stroke="#63eaff" stroke-width="3"/>
+ <path d="M405 218L419 204Q426 196 431 205L426 213H458Q469 213 468 221Q467 228 459 228H439Q445 236 435 239Q437 248 425 248L405 238Z" fill="url(#shell)" stroke="#92ceff" stroke-width="2"/>
+ <path d="M437 228H427M435 239H425" stroke="#415f9e" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="479" cy="221" r="4" fill="#76ffff" class="shine"/>
+ </g>
  <g class="wave"><path d="M334 205Q364 222 377 182C385 152 407 164 399 194Q386 248 349 238L329 220Z" fill="url(#shell)" stroke="#ad96ff" stroke-width="2"/><path d="M373 193Q382 205 397 203" fill="none" stroke="#374c87" stroke-width="3"/></g>
  <path d="M216 197C211 237 235 281 280 281S349 238 344 197Q280 174 216 197Z" fill="url(#shell)" stroke="url(#rim)" stroke-width="2"/>
  <path d="M222 205Q280 239 338 205L341 191H219Z" fill="#253865"/>
@@ -203,11 +210,11 @@ pages['ai-automation'][2]=`<section class="autohero">
  <rect x="162" y="103" width="236" height="63" rx="25" fill="#202e67" stroke="url(#rim)" stroke-width="4"/>
  <rect x="175" y="56" width="210" height="152" rx="69" fill="url(#shell)" stroke="url(#rim)" stroke-width="2.5"/>
  <path d="M207 80Q233 54 318 64" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>
- <rect x="188" y="81" width="184" height="112" rx="51" fill="url(#glass)" stroke="#445e98" stroke-width="5"/>
+ <g class="visor"><rect x="188" y="81" width="184" height="112" rx="51" fill="url(#glass)" stroke="#445e98" stroke-width="5"/>
  <rect x="190" y="83" width="180" height="108" rx="49" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
  <path d="M202 119Q220 78 301 92Q220 98 202 119" fill="#99edff" opacity=".36"/>
- <g fill="#6cffff" class="shine"><g class="blink"><rect x="237" y="116" width="17" height="29" rx="9"/><rect x="306" y="116" width="17" height="29" rx="9"/></g>
- <path d="M267 154Q280 169 293 154" stroke="#7effff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+ <g class="look"><g fill="#6cffff" class="shine"><g class="blink"><rect x="237" y="116" width="17" height="29" rx="9"/><rect x="306" y="116" width="17" height="29" rx="9"/></g>
+ <path d="M267 154Q280 169 293 154" stroke="#7effff" stroke-width="5" fill="none" stroke-linecap="round"/></g></g></g>
  </g>
 </g></g></svg>
 <div class="explain">
@@ -215,6 +222,15 @@ pages['ai-automation'][2]=`<section class="autohero">
 <p id="narration">A rider asks on WhatsApp, “Can I get a scooter tomorrow from 9 am to 6 pm?”</p>
 <div class="controls"><button type="button" id="playback" aria-label="Pause demo">Ⅱ</button><button type="button" class="step" aria-label="Step 1, Enquiry" aria-pressed="true"></button><button type="button" class="step" aria-label="Step 2, Reply" aria-pressed="false"></button><button type="button" class="step" aria-label="Step 3, Availability" aria-pressed="false"></button><button type="button" class="step" aria-label="Step 4, Handoff" aria-pressed="false"></button><button type="button" id="advance" aria-label="Next step">→</button></div>
 </div></div></section>
+<dialog id="welcome" aria-labelledby="ask">
+ <form method="dialog" autocomplete="off">
+  <label id="ask" for="visitor">Hi! What should I call you?</label>
+  <p>I’ll show you how each service works for your business.</p>
+  <input id="visitor" placeholder="Your first name" maxlength="28" autocomplete="off" autofocus>
+  <div><button type="button" id="skip">Skip</button><button type="submit">Start tour →</button></div>
+ </form>
+ <svg viewBox="150 0 260 304" aria-hidden="true"><use href="#alpha-guide"/></svg>
+</dialog>
 <svg class="flying" viewBox="152 0 256 304" aria-hidden="true" style="visibility:hidden"><use href="#alpha-guide"/></svg>
 <section id="options"><small>Automation services</small><h2>What would you like to automate?</h2>
 <div class="tour">

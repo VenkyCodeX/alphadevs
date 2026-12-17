@@ -72,6 +72,51 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const header=document.querySelector('header')
  let active=-1, frame=0
+ const welcome=document.querySelector('#welcome')
+ const input=document.querySelector('#visitor')
+ let visitor=''
+ // Ask once on a fresh visit. Keep anchor links and restored scroll positions intact.
+ let asked=!!location.hash || scrollY>0
+ function ask(){
+   if(asked||location.hash||document.querySelector('nav.open,header details[open]'))return false
+   asked=true
+   welcome.showModal()
+   return true
+ }
+ if(!asked){
+   const trigger=new AbortController()
+   const signal=trigger.signal
+   welcome.addEventListener('close',()=>trigger.abort(),{once:true})
+   document.querySelector('.actions a[href="#options"]').addEventListener('click',event=>{
+     if(!event.ctrlKey&&!event.metaKey&&ask())event.preventDefault()
+   },{signal})
+   window.addEventListener('keydown',event=>{
+     if(event.target!==document.body||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return
+     if(['PageDown','ArrowDown',' ','End'].includes(event.key)&&ask())event.preventDefault()
+   },{signal})
+   let touchY=0
+   window.addEventListener('touchstart',event=>{touchY=event.touches[0].clientY},{passive:true,signal})
+   window.addEventListener('touchmove',event=>{
+     if(event.touches.length===1&&touchY-event.touches[0].clientY>5&&ask()&&event.cancelable)event.preventDefault()
+   },{passive:false,signal})
+   window.addEventListener('wheel',event=>{
+     if(event.deltaY>0&&!event.ctrlKey&&ask())event.preventDefault()
+   },{passive:false,signal})
+   window.addEventListener('scroll',()=>{
+     if(scrollY>0&&ask())window.scrollTo({top:0,behavior:'instant'})
+   },{signal})
+ }
+ welcome.querySelector('form').addEventListener('submit',()=>{
+   visitor=input.value.trim().replace(/\s+/g,' ')
+ })
+ welcome.querySelector('#skip').onclick=()=>welcome.close()
+ welcome.addEventListener('close',()=>{
+   input.value=''
+   const current=active
+   active=-1
+   explain(current)
+   document.querySelector('#options').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+ })
  guide.hidden=false
  tour.classList.add('guided')
  function explain(index){
@@ -81,7 +126,8 @@
    const card=cards[index]
    bubble.querySelector('b').textContent='0'+(index+1)+' / 06'
    bubble.querySelector('span').textContent=card.querySelector('h3').textContent
-   bubble.querySelector('p').textContent=card.dataset.tip
+   const tip=card.dataset.tip
+   bubble.querySelector('p').textContent=visitor ? visitor+', '+(tip.startsWith('With')?'with'+tip.slice(4):tip) : tip
    if(!reduced.matches){
      bubble.querySelector('p').animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240})
    }
@@ -105,6 +151,7 @@
    if(reduced.matches)t=1
    pilot.style.opacity=t>0&&!reduced.matches?'0':'1'
    plane.style.visibility=t===0||y1+end.height<0||t===1&&end.top>innerHeight?'hidden':'visible'
+   plane.classList.toggle('teaching',t>.83)
    if(!t)return
    // Curve toward the empty left margin first, then settle over the speech bubble.
    const ease=1-Math.pow(1-t,3)
@@ -114,6 +161,12 @@
    const x=x0+(x1-x0+drift)*ease-(small?Math.min(48,x1*.6)*arc:0)
    const y=y0+(y1-y0)*t
    const tilt=-arc*16+drift*.17*ease
+   const target=rects[index]
+   const dy=target.top+target.height*.38-y-71*scale
+   const dx=target.left-x-55*scale
+   const angle=small?68:Math.max(-26,Math.min(40,Math.atan2(dy,dx)*180/Math.PI-tilt))
+   plane.style.setProperty('--aim',angle.toFixed(1)+'deg')
+   plane.style.setProperty('--eye-y',(small?10:angle*.28).toFixed(1)+'px')
    plane.style.transform='translate3d('+x+'px,'+y+'px,0) rotate('+tilt+'deg) scale('+scale+') translate(-128px,-152px)'
  }
  function queue(){if(!frame)frame=requestAnimationFrame(position)}
