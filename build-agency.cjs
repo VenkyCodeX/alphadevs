@@ -162,7 +162,68 @@ const panel=pages.crm[2].split('<form id="lead">')[1].split('<button id="reset">
 pages.login[1]='Open your private lead board with the access key issued by AlphaDevs.'
 pages.login[2]='<section><h1>Client login</h1>'+p(pages.login[1])+'<form id="access"><label>Access key<input name="token" type="password" required autocomplete="off"></label><button>Sign in</button><output></output></form><div id="private" hidden><button id="logout">Sign out</button><output id="status"></output><div id="panel"><form id="lead">'+panel+'</div></div>'+a('contact.html?service=CRM%20access','Request access →')+link('crm','Try demo','secondary')+'</section>'
 pages.crm[2]=pages.crm[2].replace('<form','<output id="status"></output><form')
+pages['ai-automation'][2]=`<section class="autohero">
+<div class="intro">
+<small><em></em>AI &amp; automation</small>
+<h1>Your business,<br><span>on call 24/7.</span></h1>
+<p>Answer WhatsApp messages, check availability and collect booking requests while your team is away.</p>
+<div class="actions"><a class="btn" href="contact.html?service=AI%20%26%20automation">Book a free call ↗</a><a href="#options">Explore services ↓</a></div>
+</div>
+<div class="assistant" role="group" aria-label="Interactive automation example">
+<div class="types" role="group" aria-label="Choose a business example"><button type="button" aria-pressed="true">Bike rental</button><button type="button" aria-pressed="false">Clinic</button><button type="button" aria-pressed="false">Restaurant</button></div>
+<svg viewBox="0 0 560 334" class="bot" aria-hidden="true">
+<defs>
+ <linearGradient id="shell" x1=".15" y1=".1" x2=".84" y2=".94">
+ <stop stop-color="#88edff"/><stop offset=".16" stop-color="#f7fdff"/><stop offset=".52" stop-color="#c5d7fc"/><stop offset=".82" stop-color="#738fd9"/><stop offset="1" stop-color="#3c437e"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#36faff"/><stop offset=".55" stop-color="#627eff"/><stop offset="1" stop-color="#bd6dff"/></linearGradient>
+ <linearGradient id="glass" x2=".25" y2="1"><stop stop-color="#224783"/><stop offset=".33" stop-color="#081c3a"/><stop offset="1" stop-color="#060a23"/></linearGradient>
+ <radialGradient id="pool"><stop stop-color="#3eafff" stop-opacity=".85"/><stop offset="1" stop-color="#374cff" stop-opacity="0"/></radialGradient>
+ <g id="sat"><rect x="-27" y="-27" width="54" height="54" rx="16" fill="#0a1831" stroke="currentColor" stroke-opacity=".58"/><rect x="-24" y="-24" width="48" height="48" rx="14" stroke="currentColor" stroke-opacity=".1"/></g>
+</defs>
+<g fill="none" stroke="url(#rim)">
+ <ellipse cx="280" cy="159" rx="248" ry="93" transform="rotate(-10 280 159)" opacity=".34"/>
+ <ellipse cx="280" cy="159" rx="248" ry="93" transform="rotate(10 280 159)" opacity=".28" stroke-dasharray="3 6"/>
+ <circle cx="280" cy="158" r="147" opacity=".22"/>
+ <circle cx="280" cy="158" r="155" opacity=".4" stroke-dasharray="1 8" stroke-width="3" class="turn"/>
+ <ellipse cx="280" cy="304" rx="113" ry="22" fill="url(#pool)" opacity=".7"/><ellipse cx="280" cy="304" rx="85" ry="14" opacity=".72"/>
+</g>
+<g stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="node lit" transform="translate(89 98)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-12-10H12V7H-4L-11 13V7H-12ZM-6-3H6M-6 1H1"/></g><g class="node" transform="translate(465 79)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-10-9H10V8H-3L-9 13V8H-10ZM-5 0L-2 3L5-4"/></g><g class="node" transform="translate(482 215)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-11-9H11V11H-11ZM-11-3H11M-6-12V-6M6-12V-6M-4 3L-1 6L5 0"/></g><g class="node" transform="translate(75 231)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-11-6H11V11H-11ZM-5-6V-11H5V-6M-11 1H11M0-1V4"/></g>
+</g>
+<g class="hoverbot">
+ <path d="M223 194Q194 192 183 238C177 271 205 259 220 233L231 209Z" fill="url(#shell)" stroke="#64baff" stroke-width="2"/>
+ <g class="wave"><path d="M334 205Q364 222 377 182C385 152 407 164 399 194Q386 248 349 238L329 220Z" fill="url(#shell)" stroke="#ad96ff" stroke-width="2"/><path d="M373 193Q382 205 397 203" fill="none" stroke="#374c87" stroke-width="3"/></g>
+ <path d="M216 197C211 237 235 281 280 281S349 238 344 197Q280 174 216 197Z" fill="url(#shell)" stroke="url(#rim)" stroke-width="2"/>
+ <path d="M222 205Q280 239 338 205L341 191H219Z" fill="#253865"/>
+ <circle cx="280" cy="242" r="21" fill="#102044" stroke="url(#rim)" stroke-width="3"/>
+ <path d="M285 240C277 228 266 237 270 246S283 250 290 233M282 245Q286 252 292 249M285 233L291 232L291 238" fill="none" stroke="url(#rim)" stroke-width="3.5" stroke-linecap="round"/>
+ <g class="head">
+ <path d="M280 74V35" stroke="#859bdc" stroke-width="5"/>
+ <circle cx="280" cy="32" r="8" fill="#7affff" class="shine"/>
+ <rect x="162" y="103" width="236" height="63" rx="25" fill="#202e67" stroke="url(#rim)" stroke-width="4"/>
+ <rect x="175" y="56" width="210" height="152" rx="69" fill="url(#shell)" stroke="url(#rim)" stroke-width="2.5"/>
+ <path d="M207 80Q233 54 318 64" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>
+ <rect x="188" y="81" width="184" height="112" rx="51" fill="url(#glass)" stroke="#445e98" stroke-width="5"/>
+ <rect x="190" y="83" width="180" height="108" rx="49" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+ <path d="M202 119Q220 78 301 92Q220 98 202 119" fill="#99edff" opacity=".36"/>
+ <g fill="#6cffff" class="shine"><g class="blink"><rect x="237" y="116" width="17" height="29" rx="9"/><rect x="306" y="116" width="17" height="29" rx="9"/></g>
+ <path d="M267 154Q280 169 293 154" stroke="#7effff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+ </g>
+</g></svg>
+<div class="explain">
+<div class="status"><b>01 / 04 · Enquiry</b><span>Demo · 11:42 pm</span></div>
+<p id="narration">A rider asks on WhatsApp, “Can I get a scooter tomorrow from 9 am to 6 pm?”</p>
+<div class="controls"><button type="button" id="playback" aria-label="Pause demo">Ⅱ</button><button type="button" class="step" aria-label="Step 1, Enquiry" aria-pressed="true"></button><button type="button" class="step" aria-label="Step 2, Reply" aria-pressed="false"></button><button type="button" class="step" aria-label="Step 3, Availability" aria-pressed="false"></button><button type="button" class="step" aria-label="Step 4, Handoff" aria-pressed="false"></button><button type="button" id="advance" aria-label="Next step">→</button></div>
+</div></div></section>
+<section class="handoff"><div><small>Human oversight</small><h2>You decide what runs automatically.</h2></div>
+<div><h3>What the assistant handles</h3><p>It answers from your approved information, checks your connected calendar and records each request in your CRM or spreadsheet.</p>
+<h3>When your team steps in</h3><p>If a price changes, a slot is uncertain or someone asks for a person, the assistant can flag the conversation for staff. A pending request stays pending until someone approves it.</p></div></section>
+<section id="options"><small>Automation services</small><h2>What would you like to automate?</h2><div class="grid"><article id="item0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V17H10L4 21V17H3ZM8 9H16M8 12H12"/></svg><h3>WhatsApp AI chatbot</h3><p>Answer common questions and route exceptions to staff.</p><a class="" href="contact.html?service=WhatsApp%20AI%20chatbot">Request a quote →</a></article><article id="item1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5H21V21H3ZM3 10H21M7 3V7M17 3V7M9 15L11 17L16 13"/></svg><h3>Booking automation</h3><p>Collect dates and check a shared calendar before offering a slot.</p><a class="" href="contact.html?service=Booking%20automation">Request a quote →</a></article><article id="item2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V18Q3 13 10 13T17 18V21M10 3A4 4 0 1 0 10 11A4 4 0 1 0 10 3M20 7V13M17 10H23"/></svg><h3>Lead management</h3><p>Assign incoming enquiries and flag overdue callbacks.</p><a class="" href="contact.html?service=Lead%20management">Request a quote →</a></article><article id="item3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V11A9 9 0 0 1 21 11V17Q21 21 13 21M3 11H7V17H3ZM21 11H17V17H21"/></svg><h3>Customer support</h3><p>Group requests by urgency and track resolution.</p><a class="" href="contact.html?service=Customer%20support">Request a quote →</a></article><article id="item4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3H9V10H2ZM15 14H22V21H15ZM9 6H18V14M15 18H6V10"/></svg><h3>Custom workflows</h3><p>Connect your forms, spreadsheets and business apps with n8n.</p><a class="" href="contact.html?service=Custom%20workflows">Request a quote →</a></article><article id="item5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg><h3>Email follow-ups</h3><p>Send opted-in reminders based on a customer’s last action.</p><a class="" href="contact.html?service=Email%20follow-ups">Request a quote →</a></article></div><a href="pricing.html">Explore pricing →</a></section>
+<section class="answers"><h2>Before you connect</h2>
+<details><summary>Can I keep using my current tools?</summary><p>We check how your website, WhatsApp account and booking tools exchange information. If you manage bookings in Google Sheets, we can start there.</p></details>
+<details><summary>How do we avoid incorrect confirmations?</summary><p>We test unavailable dates, incomplete messages and overlapping requests before launch. You can require staff approval for every booking.</p></details>
+<details><summary>What does 24/7 cover?</summary><p>Automated replies and connected workflows can run after hours with always-on hosting and working integrations. Staff callbacks follow your business hours. We discuss hosting and messaging fees before setup.</p></details></section>`
 const files={}
-for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
+for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
 files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...Object.keys(files),...slugs.map(x=>'projects/'+x+'.html')].map(x=>'<url><loc>https://alphadevs.in/'+(x==='index.html'?'':x)+'</loc></url>').join('')+'</urlset>'
 for(const [name,html] of Object.entries(files))require('node:fs').writeFileSync(name,html)
