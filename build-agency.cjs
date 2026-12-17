@@ -56,50 +56,46 @@ const foot='<footer>'+logo+p('Hyderabad, India · '+a('tel:+916300003773','+91 6
 const flow=['Website enquiry','WhatsApp reply','Slot requested','CRM updated']
 // Build the alpha from short, independently moving sections of a continuous ribbon.
 function alphaArtwork(){
- const curves=[
-  [[433,103],[383,173],[324,353],[220,353]],
-  [[220,353],[157,353],[113,306],[113,234]],
-  [[113,234],[113,166],[160,111],[224,111]],
-  [[224,111],[342,111],[347,351],[444,351]]
+ // Coordinates follow the original 677 x 680 AlphaDevs artwork.
+ const parts=[
+  ['M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z','url(#alphaInk)',-34,18],
+  ['M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z','#0824ee',32,-34],
+  ['M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z','url(#tailInk)',33,22],
+  ['M434 395C455 396 455 426 434 426Z','#d69cff',44,21],
+  ['M436 400C449 401 449 420 436 420Z','#080919',44,21],
+  ['M437 393L456 385.5L452 405Q448 395 437 393Z','#0051b7',44,21]
  ]
- const point=(curve,t)=>{
-   const [a,b,c,d]=curve, u=1-t
-   const xy=a.map((v,k)=>u**3*v+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k])
-   const [x,y]=a.map((v,k)=>u*u*(b[k]-v)+2*u*t*(c[k]-b[k])+t*t*(d[k]-c[k]))
-   return offset=>[xy[0]-offset*y/Math.hypot(x,y),xy[1]+offset*x/Math.hypot(x,y)].map(v=>v.toFixed(1)).join(',')
- }
- let parts=''
- curves.forEach((curve,k)=>{
-   const count=[4,3,3,4][k]
-   for(let j=0;j<count;j++){
-     const i=[0,4,7,10][k]+j
-     const samples=Array.from({length:10},(_,n)=>point(curve,(j+.012+.976*n/9)/count))
-     const edge=w=>samples.map(p=>p(w))
-     const band=(a,b)=>'M'+edge(a).concat(edge(b).reverse()).join(' ')+'Z'
-     const angle=i*2.4,travel=72+(i%3)*19
-     const vars='--sx:'+Math.round(Math.cos(angle)*travel)+'px;--sy:'+Math.round(Math.sin(angle)*travel)+'px;--turn:'+((i*41)%96-48)+'deg;--delay:'+((i*5)%14*76)+'ms'
-     parts+='<g class="piece" style="'+vars+'"><path id="face'+i+'" d="'+band(-26,26)+'" fill="url(#metal)" stroke="#070f2b" stroke-width="2" transform="translate(0 12)"/>'+
-       '<use href="#face'+i+'" y="-6" stroke="#7fbfff"/>'+
-       '<path d="'+band(-26,26)+'" fill="url(#ribbon)" stroke="#bdefff" stroke-width="1.1"/>'+
-       '<path d="'+band(-26,-20)+'" fill="#fff" opacity=".38"/><path d="'+band(18,26)+'" fill="#0e1766" opacity=".36"/>'+
-       '<path d="M'+edge(-18).join(' ')+'" stroke="#fff" opacity=".68" fill="none"/>'+
-       '<path d="M'+samples[0](-20)+' L'+samples[9](18)+' '+samples[0](18)+'Z" fill="#fff" opacity=".09"/></g>'
-   }
- })
- const ticks=Array.from({length:96},(_,i)=>'<path transform="rotate('+i*3.75+' 280 232)" d="M280 25v'+(i%4?4:10)+'"/>').join('')
- const circuit=[0,1,2,3].map(i=>'<g transform="translate('+(i%2?560:0)+' '+(i>1?464:0)+') scale('+(i%2?-1:1)+' '+(i>1?-1:1)+')"><path d="M10 184h48l56-56h37M22 166h29l54-54h35M36 150h10l53-53h33"/><circle cx="10" cy="184" r="3" fill="#4fe5ff"/></g>').join('')
- return `<div class="art alpha-art"><svg viewBox="0 0 560 480" role="img" aria-label="AlphaDevs alpha symbol">
+ const icons=['M-10-7H10V7H-10ZM-5-3L-8 0L-5 3M5-3L8 0L5 3','M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10ZM7-10V-4M4-7H10','M-9 8V-8M-9 8H10M-5 3L0-3L4 0L10-8M5-8H10V-3','M0 10Q-8 1-8-2A8 8 0 1 1 8-2Q8 1 0 10ZM-3-2A3 3 0 1 0 3-2A3 3 0 1 0-3-2','M-9-9L5-5L9 4L4 9L-5 5ZM-9-9L0 0M-1 1A2 2 0 1 0 3 1A2 2 0 1 0-1 1','M-9-2V2M-5-6V6M0-10V10M5-6V6M9-2V2']
+ const tracks=Array.from({length:4},(_,i)=>`<g transform="translate(280 232) scale(${i%2?-1:1} ${i<2?1:-1})">
+ <path d="M-269 65h56l58 58h85M-251 80h35l56 56h100M-232 95h12l54 54h98M-266 24h58l32 32h60M-248 9h47l32 32h55"/>
+ <path class="signal" pathLength="100" d="M-70 123h-85l-58-58h-56"/>
+ <circle cx="-269" cy="65" r="3" fill="#63ebff"/><circle cx="-232" cy="95" r="2"/></g>`).join('')
+ const glyphs=icons.map((d,i)=>`<g transform="rotate(${i*60+25}) translate(207 0)">
+ <g class="upright"><g transform="rotate(${-i*60-25})"><g class="badge" style="--lag:${4+i*.17}s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="${d}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g>`).join('')
+ const body=parts.map(([d,color,x,y],i)=>`<g class="fragment" style="--x:${x}px;--y:${y}px;--lag:${i*.09}s">
+ <defs><path id="seg${i}" d="${d}"/></defs>
+ <g class="metal">
+ ${i<3?Array.from({length:7},(_,j)=>`<use href="#seg${i}" transform="translate(0 ${(7-j)*.86})" fill="url(#edge)" stroke="${j===0?'#548add':'#101b55'}" stroke-width=".6"/>`).join(''):''}
+ <path d="${d}" fill="${color}"/>
+ ${i<3?`<path d="${d}" fill="url(#polish)" stroke="url(#rim)" stroke-width=".85"/><path d="${d}" stroke="#d6ffff" stroke-width=".8" stroke-dasharray="9 240" fill="none" class="glint"/>`:''}
+ </g><path class="wire" pathLength="100" d="${d}" fill="none" stroke="#87faff" stroke-width="1.3"/></g>`).join('')
+ return `<div class="art alpha-art"><svg viewBox="0 0 560 480" role="img" aria-label="AlphaDevs rising arrow logo">
  <defs>
- <linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="96" y1="150" x2="445" y2="303">
- <stop stop-color="#65f9ff"/><stop offset=".19" stop-color="#00cafa"/><stop offset=".49" stop-color="#3776ff"/><stop offset=".78" stop-color="#7758ff"/><stop offset="1" stop-color="#bc7dff"/></linearGradient>
- <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="90" x2="455"><stop stop-color="#0074a7"/><stop offset=".55" stop-color="#092a8e"/><stop offset="1" stop-color="#5526af"/></linearGradient>
- <radialGradient id="aura"><stop stop-color="#244caa" stop-opacity=".48"/><stop offset="1" stop-color="#0e2e7e" stop-opacity="0"/></radialGradient>
- </defs>
- <circle cx="280" cy="232" r="232" fill="url(#aura)"/>
- <g fill="none" stroke="#62ceff" opacity=".35">${circuit}<circle cx="280" cy="232" r="198" opacity=".5"/><g class="ticks">${ticks}</g></g>
- <g class="orbit" fill="none" stroke="url(#ribbon)" stroke-width="2"><circle cx="280" cy="232" r="218" stroke-dasharray="127 93 12 453"/><circle cx="498" cy="232" r="4" fill="#c0fbff"/></g>
- <g class="mark">${parts}</g>
- <circle class="lock" cx="280" cy="232" r="185" fill="none" stroke="#65ecff" stroke-width="2"/>
+ <linearGradient id="alphaInk" x1=".25" y1="1" x2=".64" y2=".03"><stop stop-color="#00a6ef"/><stop offset=".46" stop-color="#0064de"/><stop offset="1" stop-color="#a000d5"/></linearGradient>
+ <linearGradient id="tailInk" x2="0" y2="1"><stop stop-color="#343edd"/><stop offset="1" stop-color="#0076df"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#003059"/><stop offset=".18" stop-color="#13c6ff"/><stop offset=".4" stop-color="#05267a"/><stop offset=".72" stop-color="#301586"/><stop offset="1" stop-color="#6042ff"/></linearGradient>
+ <linearGradient id="rim" x2=".7" y2="1"><stop stop-color="white"/><stop offset=".42" stop-color="#60efff"/><stop offset=".6" stop-color="#808fff"/><stop offset="1" stop-color="#bd99ff"/></linearGradient>
+ <linearGradient id="polish" x2=".65" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".52" stop-color="#fff" stop-opacity=".17"/><stop offset=".525" stop-color="#011c87" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="core"><stop stop-color="#007aff" stop-opacity=".3"/><stop offset="1" stop-color="#1634a0" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="280" cy="232" r="230" fill="url(#core)"/>
+ <g class="board" stroke="#459bff" stroke-width=".85" fill="none">${tracks}</g>
+ <g transform="translate(280 232)">
+ <g class="satellites"><circle r="207" fill="none" stroke="#85eaff" stroke-opacity=".33" stroke-width=".8"/>
+ <circle r="216" fill="none" stroke="#88cbff" stroke-opacity=".4" stroke-dasharray="1 9"/>${glyphs}</g>
+ <g class="lens"><g transform="scale(1.16) translate(-330.5 -320)">${body}</g></g>
+ <circle class="pulse" r="160" stroke="#7bfaff" stroke-width="1.4" fill="none"/></g>
  </svg><button type="button" class="replay" aria-label="Replay alpha assembly with sound" title="Replay with sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg>Replay with sound</button></div>`
 }
 const art=alphaArtwork()

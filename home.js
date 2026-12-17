@@ -92,10 +92,11 @@
      oscillator.start(t)
      oscillator.stop(t+duration+.01)
    }
-   note(0,82,164,.22,1.8)
-   ;[330,494,659,740,988,1318,1480].forEach((hz,i)=>note(.64+i*.152,hz,hz*1.004,.13,.34,'triangle'))
-   note(1.78,164,55,.42,.55)
-   ;[246.94,329.63,493.88,659.25].forEach((hz,i)=>note(1.8+i*.022,hz,hz,.12,1.32))
+   note(0,82,164,.22,3.1)
+   ;[330,494,659,740,988,1318,1480].forEach((hz,i)=>note(.28+i*.36,hz,hz*1.004,.13,.34,'triangle'))
+   note(2.85,164,55,.42,.55)
+   ;[246.94,329.63,493.88,659.25].forEach((hz,i)=>note(2.86+i*.07,hz,hz,.12,2.4))
+   ;[659,740,988,1109,1318,1480].forEach((hz,i)=>note(4+i*.17,hz,hz,.055,.52))
  }
  button.addEventListener('click',()=>{
    const svg=art.firstElementChild

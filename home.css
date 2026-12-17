@@ -205,20 +205,28 @@ header{
 @media(orientation:landscape) and (max-height:360px){.hero small{display:none}}
 
 .alpha-art>svg{animation:none;overflow:hidden}
-.alpha-art .mark{filter:drop-shadow(0 8px 14px #020624aa) drop-shadow(0 0 12px #317aff77)}
-.alpha-art .piece{transform-box:fill-box;transform-origin:center;animation:assemble 890ms cubic-bezier(.22,.78,.22,1) var(--delay) backwards}
-@keyframes assemble{
- 0%{opacity:.15;transform:translate(var(--sx),var(--sy)) rotate(var(--turn)) scale(.72)}
- 45%{opacity:1}
- 80%{transform:translate(0,0) rotate(0deg) scale(1.025)}
- 100%{transform:none}
-}
-.alpha-art .ticks,.alpha-art .orbit,.alpha-art .lock{transform-origin:280px 232px}
-.ticks{animation:spinAlpha 80s linear infinite reverse}
-.orbit{animation:spinAlpha 26s linear infinite}
-@keyframes spinAlpha{to{transform:rotate(360deg)}}
-.lock{opacity:0;animation:locked .78s ease-out 1.78s}
-@keyframes locked{from{opacity:.8;transform:scale(.68)}to{opacity:0;transform:scale(1.25)}}
+.alpha-art .fragment{transform-box:fill-box;transform-origin:center;animation:dock 2.45s cubic-bezier(.25,.7,.22,1) var(--lag) backwards}
+@keyframes dock{from{transform:translate(var(--x),var(--y)) rotate(-9deg)}70%{transform:translate(calc(var(--x)*.38),calc(var(--y)*.38))}to{transform:none}}
+.alpha-art .wire{opacity:0;stroke-dasharray:100;filter:drop-shadow(0 0 3px cyan);animation:etch 3.3s var(--lag) both}
+@keyframes etch{0%{opacity:.7;stroke-dashoffset:98}62%,80%{opacity:1;stroke-dashoffset:0}100%{opacity:0}}
+.alpha-art .metal{animation:forge 1s calc(2s + var(--lag)) backwards}
+@keyframes forge{from{opacity:0;filter:brightness(3)}to{opacity:1;filter:brightness(1)}}
+.alpha-art .lens{animation:pullBack 1.5s 3.1s ease-in-out backwards;filter:drop-shadow(0 7px 8px #00085a) drop-shadow(0 0 10px #266aff80)}
+@keyframes pullBack{from{transform:scale(1.18)}}
+.alpha-art .board{opacity:.55;animation:powerOn 1.6s 2.6s backwards}
+@keyframes powerOn{from{opacity:0;stroke-dasharray:0 500}to{opacity:.55;stroke-dasharray:500 500}}
+.alpha-art .signal,.alpha-art .glint{stroke:#c7ffff;filter:drop-shadow(0 0 3px #00faff);stroke-width:1.6;animation:current 4s linear infinite}
+.alpha-art .signal{stroke-dasharray:8 92;animation-duration:2.4s}
+@keyframes current{to{stroke-dashoffset:-500}}
+.alpha-art .pulse{opacity:0;animation:surge 1.15s 2.85s ease-out}
+@keyframes surge{from{opacity:.8;transform:scale(.5)}to{opacity:0;transform:scale(1.45)}}
+.satellites{animation:revolve 46s linear infinite,appear 1s 3.8s backwards;color:#69edff}
+.satellites>g:nth-child(even){color:#b499ff}
+.upright{animation:revolve 46s linear infinite reverse}
+@keyframes revolve{to{transform:rotate(360deg)}}
+.alpha-art .badge{animation:appear .65s var(--lag) backwards;filter:drop-shadow(0 0 5px #3786ff99)}
+@keyframes appear{from{opacity:0;transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){.alpha-art *{animation:none!important}.alpha-art .wire,.alpha-art .pulse{display:none}}
 .alpha-art .replay{position:absolute;right:0;bottom:0;display:flex;gap:8px;border:1px solid #608cd677;background:#0b142cef;border-radius:24px;font:500 12px Inter,Arial;min-height:36px;padding:8px 13px;color:#e3eeff;z-index:2}
 .replay svg{width:16px;height:16px;color:#57eaff;animation:none}
 .alpha-art .replay:hover{border-color:#55dbff}
