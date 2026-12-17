@@ -1,6 +1,21 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const hero = document.querySelector('.hero')
+  const header = document.querySelector('header')
+  const contactLink = header.querySelector('.btn')
+  if(contactLink?.textContent.endsWith('↗')){
+   const arrow = document.createElement('span')
+   arrow.setAttribute('aria-hidden','true')
+   arrow.textContent = '↗'
+   contactLink.replaceChildren(contactLink.textContent.slice(0,-1).trim(),arrow)
+  }
+  function updateHeader(){
+    header.classList.toggle('docked', hero.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom)
+  }
+  updateHeader()
+  window.addEventListener('scroll', updateHeader, {passive:true})
+  window.addEventListener('resize', updateHeader)
+  window.addEventListener('pageshow', updateHeader)
   const art = hero.querySelector('.art')
   hero.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reduced.matches) return

@@ -1,11 +1,4 @@
 const $=s=>document.querySelector(s)
-const contactLink = $('header .btn')
-if(contactLink?.textContent.endsWith('↗')){
- const arrow = document.createElement('span')
- arrow.setAttribute('aria-hidden','true')
- arrow.textContent = '↗'
- contactLink.replaceChildren(contactLink.textContent.slice(0,-1).trim(),arrow)
-}
 const nav=$('nav'),menu=$('#menu'),drops=[...nav.querySelectorAll('details')]
 const activeLink = [...nav.querySelectorAll('a')].find(a=>a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html'))
 activeLink?.setAttribute('aria-current','page')
