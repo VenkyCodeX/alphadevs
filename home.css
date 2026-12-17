@@ -133,3 +133,24 @@ header{
 #faq summary{color:#122343}
 #faq summary:hover{color:#244ab3}
 #faq p{color:#455573}
+
+/* Full-bleed white section with the same content width as the hero. */
+#problems{isolation:isolate;display:grid;grid-template-columns:40% 53%;justify-content:space-between;color:#101b36;border:0}
+#problems:before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:white;z-index:-1}
+#problems small{display:flex;align-items:center;gap:12px;color:#2853ba}
+#problems small:before{content:"";width:32px;height:2px;background:var(--grad)}
+#problems h2{line-height:1.1;text-wrap:balance}
+#problems span{color:#3357c8;background:linear-gradient(110deg,#0076bc,#414cd1 55%,#7132cf);background-clip:text}
+@supports (background-clip:text){#problems span{color:transparent}}
+#problems h2 span{display:block;width:fit-content}
+#problems p{color:#465570;margin:0}
+#problems>div p{font-size:clamp(17px,1.35vw,20px);max-width:40ch}
+#problems ol{margin:0;padding:0;list-style:none;border-top:1px solid #dce3ef}
+#problems li{display:grid;grid-template-columns:2.15em 1fr;gap:16px;padding:26px 0;border-bottom:1px solid #dce3ef}
+#problems li span{font:700 26px/1.05 'Space Grotesk',Arial,sans-serif;letter-spacing:-.04em;align-self:start}
+#problems h3{color:#101b36;font-size:clamp(19px,1.5vw,22px);line-height:1.3;margin:0 0 8px}
+@media(max-width:800px){
+  #problems{grid-template-columns:1fr;gap:30px}
+  #problems li{gap:10px;padding:21px 0;grid-template-columns:30px 1fr}
+  #problems li span{font-size:22px}
+}

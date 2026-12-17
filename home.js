@@ -35,7 +35,7 @@
         element.classList.add('arrive')
       }
     }, {rootMargin:'0px 0px -12px 0px'})
-    document.querySelectorAll('section > h2, .tile, .journey > div, #faq details, aside').forEach(element => reveal.observe(element))
+    document.querySelectorAll('#problems > div, #problems li, section > h2, .tile, .journey > div, #faq details, aside').forEach(element => reveal.observe(element))
   }
 
   const messages = document.querySelector('#messages')
