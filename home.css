@@ -227,15 +227,3 @@ header{
 .alpha-art .badge{animation:appear .65s var(--lag) backwards;filter:drop-shadow(0 0 5px #3786ff99)}
 @keyframes appear{from{opacity:0;transform:scale(.7)}}
 @media(prefers-reduced-motion:reduce){.alpha-art *{animation:none!important}.alpha-art .wire,.alpha-art .pulse{display:none}}
-.alpha-art .replay{position:absolute;right:0;bottom:0;display:flex;gap:8px;border:1px solid #608cd677;background:#0b142cef;border-radius:24px;font:500 12px Inter,Arial;min-height:36px;padding:8px 13px;color:#e3eeff;z-index:2}
-.replay svg{width:16px;height:16px;color:#57eaff;animation:none}
-.alpha-art .replay:hover{border-color:#55dbff}
-@media(max-width:800px){
- .opening .alpha-art>svg{height:calc(100% - 38px);top:0}
- .alpha-art .replay{right:auto;bottom:1px;min-height:32px;padding:6px 12px}
-}
-@media(orientation:landscape) and (max-height:520px){
- .opening .alpha-art>svg{height:auto}
- .alpha-art .replay{bottom:-10px;right:0;font-size:11px;min-height:29px;padding:5px 10px}
-}
-@media(prefers-reduced-motion:reduce){.alpha-art .replay{display:none}}

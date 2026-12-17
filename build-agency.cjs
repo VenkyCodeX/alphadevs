@@ -96,7 +96,7 @@ function alphaArtwork(){
  <circle r="216" fill="none" stroke="#88cbff" stroke-opacity=".4" stroke-dasharray="1 9"/>${glyphs}</g>
  <g class="lens"><g transform="scale(1.16) translate(-330.5 -320)">${body}</g></g>
  <circle class="pulse" r="160" stroke="#7bfaff" stroke-width="1.4" fill="none"/></g>
- </svg><button type="button" class="replay" aria-label="Replay alpha assembly with sound" title="Replay with sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg>Replay with sound</button></div>`
+ </svg></div>`
 }
 const art=alphaArtwork()
 const challenges = [
