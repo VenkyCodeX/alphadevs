@@ -123,6 +123,12 @@
    if(active===index)return
    active=index
    cards.forEach((card,i)=>card.classList.toggle('active',i===index))
+   if(index===cards.length){
+     bubble.querySelector('b').textContent='✓'
+     bubble.querySelector('span').textContent='Bye-bye'+(visitor?', '+visitor:'')+'!'
+     bubble.querySelector('p').textContent='Scroll back up anytime and I’ll walk you through the services again.'
+     return
+   }
    const card=cards[index]
    bubble.querySelector('b').textContent='0'+(index+1)+' / 06'
    bubble.querySelector('span').textContent=card.querySelector('h3').textContent
@@ -142,7 +148,9 @@
    const cursor=small?head+box.height+Math.min(110,(innerHeight-head-box.height)*.44):innerHeight*.5
    const rects=cards.map(el=>el.getBoundingClientRect())
    const index=rects.findIndex((r,i)=>i===rects.length-1||(r.bottom+rects[i+1].top)/2>cursor)
-   explain(index)
+   const finishLine=small?Math.min(head+285,Math.max(head+135,innerHeight*.43)):cursor-8
+   const finished=rects[rects.length-1].bottom<finishLine
+   explain(finished?cards.length:index)
    const x0=base.left+base.width/2,y0=base.top+base.width*152/560
    const x1=end.left+end.width/2,y1=end.top+end.height/2
    const start=Math.min(innerHeight*.36,base.height*.66+head)
@@ -151,7 +159,8 @@
    if(reduced.matches)t=1
    pilot.style.opacity=t>0&&!reduced.matches?'0':'1'
    plane.style.visibility=t===0||y1+end.height<0||t===1&&end.top>innerHeight?'hidden':'visible'
-   plane.classList.toggle('teaching',t>.83)
+   plane.classList.toggle('teaching',t>.83&&!finished)
+   plane.classList.toggle('farewell',finished)
    if(!t)return
    // Curve toward the empty left margin first, then settle over the speech bubble.
    const ease=1-Math.pow(1-t,3)

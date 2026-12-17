@@ -162,3 +162,17 @@ body:has(#welcome[open]) :is(.pilot,.flying){visibility:hidden!important}
 @media(max-width:800px),(max-height:565px){
  .flying.teaching{--turn-x:7px;--turn-y:9px;--eye-x:4px;--eye-y:10px;--narrow:.94}
 }
+
+.speech span{overflow-wrap:anywhere;min-width:0}
+.tour-end{padding:44px 0 56px;border-top:1px solid #334467;margin-top:16px}
+.tour-end h3{margin:0 0 22px}
+.tour-end>div{display:flex;flex-wrap:wrap;gap:14px 28px}
+.tour-end a:last-child{color:#ceddf3}
+.wave{animation-duration:var(--wave-time,5.7s)}
+.flying.farewell{--wave-time:2s}
+@media(min-width:801px) and (min-height:566px){
+ .tour-end{min-height:330px;display:flex;flex-direction:column;justify-content:center}
+}
+@media(max-width:800px),(max-height:565px){
+ .tour-end{padding:32px 0 44px;min-height:240px}
+}
