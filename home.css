@@ -113,3 +113,23 @@ header{
       radial-gradient(ellipse 85% 50% at 104% 9%,#1b4562,#122638 45%,transparent 95%);
   }
 }
+
+/* Light backdrop for the interactive booking example. */
+.journey{isolation:isolate;color:#101b36;border:0}
+.journey:before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(ellipse 45% 90% at 78% 54%,#dae4ff,transparent),linear-gradient(115deg,#fff,#f2f7ff 68%,#f6f5ff)}
+.journey>div:first-child>small{color:#284eaf}
+.journey>div:first-child>p{color:#455573}
+.journey .btn{background:linear-gradient(120deg,#105fcb,#6535cc)}
+.journey .secondary{background:#fff;border-color:#b3c4e6;color:#173577}
+.journey .secondary:hover{border-color:#4d6fcc}
+.journey .chat{color:#fff;box-shadow:0 20px 48px -18px #10256866}
+@media(max-width:1010px){.journey .secondary{margin-left:0}.journey .btn{margin-right:8px}}
+@media(max-width:800px){.journey{grid-template-columns:minmax(0,1fr)}}
+
+#faq{isolation:isolate;color:#101b36;border:0}
+#faq:before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:#f5f8ff}
+#faq small,#faq a,#faq summary:after,#faq details[open] summary:after{color:#244ab3}
+#faq details{border-color:#cbd6ea}
+#faq summary{color:#122343}
+#faq summary:hover{color:#244ab3}
+#faq p{color:#455573}
