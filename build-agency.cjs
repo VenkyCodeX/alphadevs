@@ -377,7 +377,59 @@ pages['local-growth'][2]=`<section class="near">
 <div><h3>02　Test the experience</h3><p>We set up your listing, card or menu. Try it on a phone before anything goes live or goes to print.</p></div>
 <div><h3>03　Keep it current</h3><p>We show you how to update hours, offers and contact details as your business changes.</p></div></div>
 <a href="pricing.html">Explore pricing →</a></section>`
+pages['creative-design'][2]=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="feather" x1=".1" y1=".1" x2="1" y2=".92"><stop stop-color="var(--light)"/><stop offset="1" stop-color="var(--bluewing)"/></linearGradient>
+<linearGradient id="breast" x1=".8" y1="0" x2=".12" y2="1"><stop stop-color="var(--light)"/><stop offset=".55" stop-color="var(--violet)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
+<g id="bird"><path d="M22 14L193 83L241 158L114 109Z" fill="url(#feather)"/><path d="M22 14L114 109L180 180L86 122Z" fill="var(--bluewing)"/><path d="M86 122L180 180L116 168Z" fill="var(--deep)"/><path d="M114 109L241 158L180 180Z" fill="var(--violet)"/><path d="M180 180L254 115L290 113L234 200L148 245Z" fill="url(#breast)"/><path d="M148 245L180 180L110 209L40 292Z" fill="var(--deep)"/><path d="M110 209L148 245L40 292Z" fill="url(#feather)"/><path d="M254 115L272 90L304 91L326 106L290 113Z" fill="var(--light)"/><path d="M326 106L386 82L314 102Z" fill="var(--light)"/><path d="M234 200L290 113L281 155Z" fill="var(--bluewing)"/><circle cx="294" cy="99" r="3.5" fill="#11213e"/></g>
+<g id="pencil" fill="none" stroke="currentColor"><circle cx="193" cy="165" r="107"/><circle cx="284" cy="113" r="28"/><path d="M0 5L397 162M0 304L338 70M26 315L313 85M0 32L229 226M180 5V300M0 180H400" opacity=".5" stroke-dasharray="5 4"/><path stroke-width="1.7" d="M22 14L193 83L241 158L114 109ZM22 14L114 109L180 180L86 122ZM86 122L180 180L116 168ZM114 109L241 158L180 180ZM180 180L254 115L290 113L234 200L148 245ZM148 245L180 180L110 209L40 292ZM110 209L148 245L40 292ZM254 115L272 90L304 91L326 106L290 113ZM326 106L386 82L314 102ZM234 200L290 113L281 155Z"/></g>
+</defs></svg><section class="creative"><div>
+<small><em></em>Creative design</small>
+<h1>Make your<br>brand <span>fly.</span></h1>
+<p>From a first sketch to a launch reel, we design logos, posters and videos that customers can recognise anywhere.</p>
+<div class="actions"><a class="btn" href="#studio">Try the design studio ↓</a><a href="#services">Our services →</a></div></div>
+<div class="artboard"><div class="canvas">
+<div class="tools"><span>●　●　●</span> Logo study / 01 <span>100%</span></div>
+<svg viewBox="0 0 510 367" role="img" aria-label="An origami hummingbird takes shape from a line sketch">
+<g transform="translate(56 29)">
+<g class="draft"><use href="#pencil"/></g>
+<g class="finish"><use href="#bird"/></g>
+<path d="M22 14L193 83L241 158L180 180L40 292L110 209L180 180L86 122Z" class="trace" fill="none" stroke="#66edff" stroke-width="2" pathLength="1"/>
+<g class="bounds" stroke="#7edfff"><rect x="20" y="11" width="367" height="283" fill="none" stroke-dasharray="4 5" opacity=".6"/><rect x="16" y="7" width="8" height="8" fill="#123259"/><rect x="383" y="7" width="8" height="8" fill="#123259"/><rect x="16" y="290" width="8" height="8" fill="#123259"/><rect x="383" y="290" width="8" height="8" fill="#123259"/></g>
+<g class="pointer"><path d="M0 0L12 39L18 24L34 19Z" fill="#61edff" stroke="#0a162d" stroke-width="2"/></g></g></svg>
+</div>
+<div class="swatch" aria-hidden="true"><span style="background:var(--light)"></span><span style="background:var(--bluewing)"></span><span style="background:var(--deep)"></span><span style="background:var(--violet)"></span><span style="background:var(--accent)"></span></div>
+<button class="replay" type="button" aria-label="Replay the logo drawing">↻ Replay</button></div></section>
+<section id="studio"><small>Interactive design studio</small><h2>One brand, three formats.</h2>
+<div class="bench"><div class="settings">
+<p>Meet Luma, a fictional running club. Pick a palette and see how the same identity carries through a logo, a poster and a short reel.</p>
+<div class="formats" role="group" aria-label="Choose a format"><button type="button" aria-pressed="true">Logo</button><button type="button" aria-pressed="false">Poster</button><button type="button" aria-pressed="false">Reel</button></div>
+<div class="field">Colour palette</div><div class="palettes" role="group" aria-label="Choose a colour palette"><button type="button" aria-pressed="true"><span style="background:linear-gradient(115deg,#46ecff 33%,#6056ff 33% 66%,#ef69ff 66%)"></span>Aurora</button><button type="button" aria-pressed="false"><span style="background:linear-gradient(115deg,#ffe381 33%,#d34428 33% 66%,#ff989d 66%)"></span>Sunset</button><button type="button" aria-pressed="false"><span style="background:linear-gradient(115deg,#bfff69 33%,#118e85 33% 66%,#52e1b4 66%)"></span>Lagoon</button></div>
+<p id="hint">Drag the divider to compare the construction lines with the finished logo.</p>
+<a href="#item0" class="format-link">Explore logo design ↓</a></div>
+<div class="studio-right">
+<div class="comparison">
+<svg viewBox="0 0 510 398" aria-hidden="true"><g transform="translate(56 26)"><use href="#bird"/></g></svg>
+<svg viewBox="0 0 510 398" class="sketch" aria-hidden="true"><g transform="translate(56 26)"><use href="#pencil"/></g></svg>
+<div class="wordmark">LUMA <span>RUN CLUB</span></div><div class="divider">↔</div>
+<input type="range" min="0" max="100" value="40" aria-label="Compare sketch on left with finished logo on right"></div>
+<div class="campaign" hidden><div class="print"><svg class="landscape" viewBox="0 0 360 450" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--deep)"/><stop offset=".42" stop-color="var(--violet)"/><stop offset=".76" stop-color="var(--accent)"/></linearGradient></defs>
+<rect width="360" height="450" fill="url(#sky)"/><circle cx="252" cy="241" r="75" fill="#fff4c8"/>
+<path d="M0 261L88 195L132 237L154 225L216 265L290 229L360 241V450H0Z" fill="var(--deep)" opacity=".68"/>
+<path d="M0 227Q140 296 210 289T360 235V450H0Z" fill="#121534" opacity=".64"/>
+<path d="M0 282Q108 250 212 297T360 276V450H0Z" fill="#0a1026"/>
+<path d="M213 287Q28 316 165 344T218 450H358Q380 369 207 344T213 287" fill="var(--light)"/>
+<path d="M215 287Q81 314 194 341T284 450" stroke="#121532" stroke-dasharray="6 7" fill="none" stroke-width="2"/></svg>
+<div class="mast"><svg viewBox="0 0 400 310" aria-hidden="true"><use href="#bird"/></svg>LUMA RUN CLUB</div>
+<div class="headline">CHASE<br>THE DAWN.</div>
+<div class="event">5K　/　HYDERABAD<br>SUNDAY　06:00 AM</div>
+<div class="endframe"><svg viewBox="0 0 400 310" aria-hidden="true"><use href="#bird"/></svg>RUN WITH US.<span>LUMA RUN CLUB</span></div>
+</div><div class="player" hidden><button type="button">Play</button><input type="range" aria-label="Reel position in seconds" min="0" max="8" step=".05" value="0"><span>0:00 / 0:08</span></div></div>
+</div></div></section>
+<section id="services"><small>Our services</small><h2>What we design</h2>
+<div class="grid"><article id="item0"><small>01</small><h3>Logo design</h3><p>A primary logo, a compact mark and colour variations for your storefront, website and social profiles.</p><button type="button">Preview logo ↑</button><a class="" href="contact.html?service=Logo%20design">Request a quote →</a></article><article id="item1"><small>02</small><h3>Poster design</h3><p>Launch posters and promotional graphics sized for print, social feeds and stories, with one clear call to action.</p><button type="button">Preview poster ↑</button><a class="" href="contact.html?service=Poster%20design">Request a quote →</a></article><article id="item2"><small>03</small><h3>Video editing</h3><p>Short edits from your footage with clean cuts, readable captions and a branded closing frame.</p><button type="button">Preview reel ↑</button><a class="" href="contact.html?service=Video%20editing">Request a quote →</a></article></div></section>
+<section class="process"><small>How we work</small><h2>From brief to final files</h2>
+<ol><li><h3>Share the brief</h3><p>Tell us who you want to reach, what they should remember and where the design will appear.</p></li><li><h3>Review a direction</h3><p>Compare colours, typography and layout in context. For video, review a rough cut before the final edit.</p></li><li><h3>Get the right formats</h3><p>We prepare agreed sizes and file types for your print supplier, website or social channels.</p></li></ol></section>`
 const files={}
-for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
+for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
 files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...Object.keys(files),...slugs.map(x=>'projects/'+x+'.html')].map(x=>'<url><loc>https://alphadevs.in/'+(x==='index.html'?'':x)+'</loc></url>').join('')+'</urlset>'
 for(const [name,html] of Object.entries(files))require('node:fs').writeFileSync(name,html)
