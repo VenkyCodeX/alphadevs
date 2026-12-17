@@ -2,7 +2,7 @@
 *{box-sizing:border-box;scroll-margin-top:100px}
 :root{color-scheme:dark;--blue:#00d4ff;--line:#2a2a2a;--grad:linear-gradient(135deg,#00d4ff,#7c3aed)}
 body{margin:0;color:white;background:#0a0a0a;font:16px/1.6 Inter,Arial,sans-serif}
-main,header>div,footer{margin-inline:10px}
+main,header>div,footer{margin-inline:30px}
 a{color:var(--blue);text-decoration:none}
 a:hover,summary:hover{color:white}
 header{position:sticky;top:0;z-index:10;background:#0a0a0af7;border-bottom:1px solid var(--line)}
