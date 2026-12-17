@@ -63,3 +63,14 @@
   }
   choices.hidden = false
 })()
+
+;(() => {
+ const panel = document.querySelector('#stack-copy')
+ const options = document.querySelectorAll('.stack-list button')
+ for (const option of options) option.addEventListener('click', () => {
+   for (const button of options) button.setAttribute('aria-pressed', String(button === option))
+   panel.querySelector('b').textContent = option.textContent
+   panel.querySelector('p').textContent = option.dataset.example
+   panel.style.setProperty('--ink', option.style.getPropertyValue('--ink'))
+ })
+})()

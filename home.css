@@ -227,3 +227,18 @@ header{
 .alpha-art .badge{animation:appear .65s var(--lag) backwards;filter:drop-shadow(0 0 5px #3786ff99)}
 @keyframes appear{from{opacity:0;transform:scale(.7)}}
 @media(prefers-reduced-motion:reduce){.alpha-art *{animation:none!important}.alpha-art .wire,.alpha-art .pulse{display:none}}
+
+/* Booking technology explorer */
+section.stack{padding-block:clamp(48px,5vw,76px);border:0}
+.stack-list{display:grid;grid-template-columns:repeat(6,1fr);margin-top:36px;gap:6px}
+.stack-list button{position:relative;gap:11px;background:transparent;border-radius:12px 12px 0 0;color:#c4cbd9;padding:21px 4px;font:600 clamp(14px,1.42vw,19px) 'Space Grotesk',Arial;letter-spacing:-.04em}
+.stack-list svg{width:36px;height:36px;color:var(--ink);transition:transform .3s}
+.stack-list button:is(:hover,[aria-pressed=true]){color:white;background:linear-gradient(0deg,color-mix(in srgb,var(--ink) 10%,transparent),transparent);box-shadow:none;transform:none}
+.stack-list button:hover svg{transform:translateY(-3px)}
+.stack-list button:after{content:'';position:absolute;bottom:0;inset-inline:0;height:2px;background:var(--ink);box-shadow:0 0 16px var(--ink);transform:scaleX(0);transition:transform .3s}
+.stack-list button[aria-pressed=true]:after{transform:scaleX(1)}
+#stack-copy{display:flex;align-items:center;gap:26px;padding:25px 4%;background:linear-gradient(110deg,#101824,#11111a);border:1px solid #ffffff16;border-radius:0 0 18px 18px}
+#stack-copy b{color:var(--ink,#58dfff);width:125px;flex:none;font:600 19px 'Space Grotesk',Arial}
+#stack-copy p{margin:0;color:#d0d3de;max-width:810px;min-height:3.4em}
+@media(max-width:1000px){.stack-list button{flex-direction:column;gap:6px;padding:14px 2px}#stack-copy p{min-height:5.1em}}
+@media(max-width:650px){.stack-list{grid-template-columns:repeat(3,1fr);margin-top:22px}.stack-list svg{width:30px;height:30px}#stack-copy{display:block;padding:20px}#stack-copy p{margin-top:8px;font-size:15px;min-height:6.8em}}

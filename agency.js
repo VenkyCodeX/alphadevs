@@ -1,19 +1,38 @@
 const $=s=>document.querySelector(s)
 const nav=$('nav'),menu=$('#menu'),drops=[...nav.querySelectorAll('details')]
+const activeLink = [...nav.querySelectorAll('a')].find(a=>a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html'))
+activeLink?.setAttribute('aria-current','page')
+activeLink?.closest('.drop')?.classList.add('current')
+const hoverNav=matchMedia('(hover:hover) and (min-width:1001px)')
 function closeMenu(){
  nav.classList.remove('open')
  menu.setAttribute('aria-expanded','false')
  drops.forEach(x=>x.open=false)
 }
-menu.onclick=()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open'))
+menu.onclick=()=>{
+ if(nav.classList.contains('open')) return closeMenu()
+ nav.classList.add('open')
+ menu.setAttribute('aria-expanded','true')
+}
 for(const d of drops){
  d.ontoggle=()=>{if(d.open)drops.forEach(x=>{if(x!==d)x.open=false})}
  d.querySelector('summary').onclick=e=>{if(matchMedia('(hover:hover) and (min-width:1001px)').matches&&e.detail&&d.open)e.preventDefault()}
- d.onmouseenter=()=>{if(matchMedia('(hover:hover) and (min-width:1001px)').matches)d.open=true}
- d.onmouseleave=()=>{if(matchMedia('(hover:hover) and (min-width:1001px)').matches)d.open=false}
+ let leaveTimer
+ d.onmouseenter=()=>{
+   clearTimeout(leaveTimer)
+   if(hoverNav.matches)d.open=true
+ }
+ d.onmouseleave=()=>{
+   if(hoverNav.matches) leaveTimer=setTimeout(()=>{d.open=false},170)
+ }
 }
 document.addEventListener('click',e=>{if(!e.target.closest('header'))closeMenu()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return
+ if(nav.classList.contains('open'))menu.focus()
+ else nav.querySelector('details[open]>summary')?.focus()
+ closeMenu()
+})
 const api=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:5000/api/':'https://alphadevs.onrender.com/api/'
 async function request(path,data){
  const r=await fetch(api+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(40000)}:{})
