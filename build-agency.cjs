@@ -54,7 +54,55 @@ const logo=link('index','<img src="images/AlphaDev_logo.png" width="40" height="
 const nav='<header><div>'+logo+'<nav>'+link('index','Home')+link('about','About')+drop('Services',services.map(([t,,items])=>'<div>'+link(slug(t),t)+items.split('|').map((x,i)=>a(slug(t)+'.html#item'+i,x)).join('')+'</div>'))+drop('Solutions',industries.map(([t])=>link(slug(t),t)))+link('showcase','Showcase')+drop('More',['Pricing','Tools','Blog','AI calling','CRM','Login'].map((x,i)=>link(i===3?'calling':slug(x),x)))+'</nav>'+btn('contact','Let’s talk')+'<button id="menu" aria-label="Menu" aria-expanded="false">☰</button></div></header>'
 const foot='<footer>'+logo+p('Hyderabad, India · '+a('tel:+916300003773','+91 63000 03773'))+['About','Services','Solutions','Calling','CRM','Showcase','Pricing','Tools','Blog','Compare','Partners','Login','Contact','Privacy'].map(x=>link(slug(x),x==='Privacy'?'Privacy, terms & deletion':x)).join(' ')+a(wa,'WhatsApp ↗')+'</footer>'
 const flow=['Website enquiry','WhatsApp reply','Slot requested','CRM updated']
-const art='<div class="art" aria-hidden="true"><svg viewBox="0 0 560 480"><defs><linearGradient id="edge"><stop stop-color="#00d4ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="face" x2="1" y2="1"><stop stop-color="#13576f"/><stop offset=".47" stop-color="#091629"/><stop offset="1" stop-color="#432493"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter><path id="layer" d="M100 192Q83 182 100 172L262 85Q280 76 298 85L460 172Q477 182 460 192L298 281Q280 290 262 281Z"/></defs>'+[0,1,2,3].map((x)=>'<g transform="translate('+(x%2?560:0)+' '+(x>1?480:0)+') scale('+(x%2?-1:1)+' '+(x>1?-1:1)+')"><path d="M15 87H82L165 132V210M0 103H77L150 143V220M42 67H91L186 119V195" stroke="url(#edge)" fill="none"/><circle cx="42" cy="67" r="4" fill="#00d4ff"/></g>').join('')+[112,56,0].map(y=>'<g transform="translate(0 '+y+')" stroke="url(#edge)"><use href="#layer" fill="none" stroke-width="11" filter="url(#glow)"/><use href="#layer" y="16" fill="#0a1532"/><use href="#layer" fill="url(#face)" stroke-width="2"/><use href="#layer" transform="translate(28 18) scale(.9)" fill="none" opacity=".42"/></g>').join('')+'<g transform="translate(280 181) scale(1 .65) rotate(-30)" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M-51 -31L-93 0L-51 31M51 -31L93 0L51 31M14 -47L-14 47"/></g></svg><span>✧　 AI automation</span><span>◎　 CRM sync</span></div>'
+// Build the alpha from short, independently moving sections of a continuous ribbon.
+function alphaArtwork(){
+ const curves=[
+  [[433,103],[383,173],[324,353],[220,353]],
+  [[220,353],[157,353],[113,306],[113,234]],
+  [[113,234],[113,166],[160,111],[224,111]],
+  [[224,111],[342,111],[347,351],[444,351]]
+ ]
+ const point=(curve,t)=>{
+   const [a,b,c,d]=curve, u=1-t
+   const xy=a.map((v,k)=>u**3*v+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k])
+   const [x,y]=a.map((v,k)=>u*u*(b[k]-v)+2*u*t*(c[k]-b[k])+t*t*(d[k]-c[k]))
+   return offset=>[xy[0]-offset*y/Math.hypot(x,y),xy[1]+offset*x/Math.hypot(x,y)].map(v=>v.toFixed(1)).join(',')
+ }
+ let parts=''
+ curves.forEach((curve,k)=>{
+   const count=[4,3,3,4][k]
+   for(let j=0;j<count;j++){
+     const i=[0,4,7,10][k]+j
+     const samples=Array.from({length:10},(_,n)=>point(curve,(j+.012+.976*n/9)/count))
+     const edge=w=>samples.map(p=>p(w))
+     const band=(a,b)=>'M'+edge(a).concat(edge(b).reverse()).join(' ')+'Z'
+     const angle=i*2.4,travel=72+(i%3)*19
+     const vars='--sx:'+Math.round(Math.cos(angle)*travel)+'px;--sy:'+Math.round(Math.sin(angle)*travel)+'px;--turn:'+((i*41)%96-48)+'deg;--delay:'+((i*5)%14*76)+'ms'
+     parts+='<g class="piece" style="'+vars+'"><path id="face'+i+'" d="'+band(-26,26)+'" fill="url(#metal)" stroke="#070f2b" stroke-width="2" transform="translate(0 12)"/>'+
+       '<use href="#face'+i+'" y="-6" stroke="#7fbfff"/>'+
+       '<path d="'+band(-26,26)+'" fill="url(#ribbon)" stroke="#bdefff" stroke-width="1.1"/>'+
+       '<path d="'+band(-26,-20)+'" fill="#fff" opacity=".38"/><path d="'+band(18,26)+'" fill="#0e1766" opacity=".36"/>'+
+       '<path d="M'+edge(-18).join(' ')+'" stroke="#fff" opacity=".68" fill="none"/>'+
+       '<path d="M'+samples[0](-20)+' L'+samples[9](18)+' '+samples[0](18)+'Z" fill="#fff" opacity=".09"/></g>'
+   }
+ })
+ const ticks=Array.from({length:96},(_,i)=>'<path transform="rotate('+i*3.75+' 280 232)" d="M280 25v'+(i%4?4:10)+'"/>').join('')
+ const circuit=[0,1,2,3].map(i=>'<g transform="translate('+(i%2?560:0)+' '+(i>1?464:0)+') scale('+(i%2?-1:1)+' '+(i>1?-1:1)+')"><path d="M10 184h48l56-56h37M22 166h29l54-54h35M36 150h10l53-53h33"/><circle cx="10" cy="184" r="3" fill="#4fe5ff"/></g>').join('')
+ return `<div class="art alpha-art"><svg viewBox="0 0 560 480" role="img" aria-label="AlphaDevs alpha symbol">
+ <defs>
+ <linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="96" y1="150" x2="445" y2="303">
+ <stop stop-color="#65f9ff"/><stop offset=".19" stop-color="#00cafa"/><stop offset=".49" stop-color="#3776ff"/><stop offset=".78" stop-color="#7758ff"/><stop offset="1" stop-color="#bc7dff"/></linearGradient>
+ <linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="90" x2="455"><stop stop-color="#0074a7"/><stop offset=".55" stop-color="#092a8e"/><stop offset="1" stop-color="#5526af"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#244caa" stop-opacity=".48"/><stop offset="1" stop-color="#0e2e7e" stop-opacity="0"/></radialGradient>
+ </defs>
+ <circle cx="280" cy="232" r="232" fill="url(#aura)"/>
+ <g fill="none" stroke="#62ceff" opacity=".35">${circuit}<circle cx="280" cy="232" r="198" opacity=".5"/><g class="ticks">${ticks}</g></g>
+ <g class="orbit" fill="none" stroke="url(#ribbon)" stroke-width="2"><circle cx="280" cy="232" r="218" stroke-dasharray="127 93 12 453"/><circle cx="498" cy="232" r="4" fill="#c0fbff"/></g>
+ <g class="mark">${parts}</g>
+ <circle class="lock" cx="280" cy="232" r="185" fill="none" stroke="#65ecff" stroke-width="2"/>
+ </svg><button type="button" class="replay" aria-label="Replay alpha assembly with sound" title="Replay with sound"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg>Replay with sound</button></div>`
+}
+const art=alphaArtwork()
 const challenges = [
   ['A message arrives after closing time', 'A rider asks on WhatsApp if a scooter is free tomorrow. Your shop is closed, so the question sits unanswered.'],
   ['The reply comes too late', 'By the time your team calls back in the morning, the rider has already paid a deposit elsewhere.'],
@@ -83,14 +131,10 @@ const featured=grid(services.map(([t,d],i)=>renderCard(slug(t),t,d,i)))
 const sample='<section class="journey"><div>'+title('Interactive example','A booking after hours')+p('It’s 9 pm. A rider wants a scooter for Saturday. Follow the enquiry from the first message to your team’s dashboard.')+demos+'</div><div class="chat"><div class="chathead">'+glyph(paths[1])+' Rental assistant <small>Demo</small></div><div id="messages" aria-live="polite"><p>Hi! Can I get a scooter on Saturday?</p><p>What time would you like to pick it up?</p></div><div id="choices" hidden><button>9 am</button><button>2 pm</button><button>6 pm</button></div><noscript>Choose a time in the CRM demo or contact us for a walkthrough.</noscript></div></section>'
 let home=pages.index[2]
 home=home.replace(serviceGrid,featured).replace(/<section><small>From enquiry[\s\S]*?<\/section>/,sample)
-  .replace('✧　 AI automation',glyph(paths[1])+'AI automation')
-  .replace('◎　 CRM sync',glyph('M4 12a8 8 0 0 1 14-5l2 3m0-5v5h-5M20 12a8 8 0 0 1-14 5l-2-3m0 5v-5h5')+'CRM sync')
   .replace('▷　Try CRM demo',glyph('M7 4v16l13-8z')+'Try CRM demo')
   .replace('Hyderabad, India','Digital agency · Hyderabad')
   .replace('What we build</h2>','What we build</h2>'+link('services','Explore all services →','all'))
   .replace('class="flow"','class="flow" aria-label="Booking steps"')
-  .replaceAll('<use href="#layer" fill="url(#face)" stroke-width="2"/>','<use href="#layer" fill="url(#face)" stroke-width="2"/><use class="trace" href="#layer" fill="none" stroke="white" stroke-width="2.5" pathLength="100"/>')
-  .replace('id="layer"','id="layer" pathLength="100"')
   .replace('id="projects"','id="projects" class="portfolio"')
   .replace('<section><small>Solutions','<section class="industries"><small>Solutions')
 pages.index[2]=home

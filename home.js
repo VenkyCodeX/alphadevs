@@ -63,3 +63,43 @@
   }
   choices.hidden = false
 })()
+
+// Generate a short assembly cue locally, only on a deliberate replay.
+;(() => {
+ const art = document.querySelector('.alpha-art')
+ const button = art.querySelector('.replay')
+ let audio, master
+ function sound(){
+   const Engine = window.AudioContext || window.webkitAudioContext
+   if(!Engine) return
+   audio ||= new Engine()
+   if(audio.state === 'suspended') audio.resume().catch(()=>{})
+   if(master) master.disconnect()
+   master=audio.createGain()
+   master.gain.value=.32
+   master.connect(audio.destination)
+   const start=audio.currentTime
+   function note(at,hz,end,volume,duration,type='sine'){
+     const oscillator=audio.createOscillator(), gain=audio.createGain()
+     const t=start+at
+     oscillator.type=type
+     oscillator.frequency.setValueAtTime(hz,t)
+     oscillator.frequency.exponentialRampToValueAtTime(end,t+duration*.75)
+     gain.gain.setValueAtTime(0,t)
+     gain.gain.linearRampToValueAtTime(volume,t+.018)
+     gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+     oscillator.connect(gain).connect(master)
+     oscillator.start(t)
+     oscillator.stop(t+duration+.01)
+   }
+   note(0,82,164,.22,1.8)
+   ;[330,494,659,740,988,1318,1480].forEach((hz,i)=>note(.64+i*.152,hz,hz*1.004,.13,.34,'triangle'))
+   note(1.78,164,55,.42,.55)
+   ;[246.94,329.63,493.88,659.25].forEach((hz,i)=>note(1.8+i*.022,hz,hz,.12,1.32))
+ }
+ button.addEventListener('click',()=>{
+   const svg=art.firstElementChild
+   svg.replaceWith(svg.cloneNode(true))
+   sound()
+ })
+})()

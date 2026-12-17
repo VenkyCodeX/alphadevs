@@ -203,3 +203,31 @@ header{
  .flow div:after{display:none}
 }
 @media(orientation:landscape) and (max-height:360px){.hero small{display:none}}
+
+.alpha-art>svg{animation:none;overflow:hidden}
+.alpha-art .mark{filter:drop-shadow(0 8px 14px #020624aa) drop-shadow(0 0 12px #317aff77)}
+.alpha-art .piece{transform-box:fill-box;transform-origin:center;animation:assemble 890ms cubic-bezier(.22,.78,.22,1) var(--delay) backwards}
+@keyframes assemble{
+ 0%{opacity:.15;transform:translate(var(--sx),var(--sy)) rotate(var(--turn)) scale(.72)}
+ 45%{opacity:1}
+ 80%{transform:translate(0,0) rotate(0deg) scale(1.025)}
+ 100%{transform:none}
+}
+.alpha-art .ticks,.alpha-art .orbit,.alpha-art .lock{transform-origin:280px 232px}
+.ticks{animation:spinAlpha 80s linear infinite reverse}
+.orbit{animation:spinAlpha 26s linear infinite}
+@keyframes spinAlpha{to{transform:rotate(360deg)}}
+.lock{opacity:0;animation:locked .78s ease-out 1.78s}
+@keyframes locked{from{opacity:.8;transform:scale(.68)}to{opacity:0;transform:scale(1.25)}}
+.alpha-art .replay{position:absolute;right:0;bottom:0;display:flex;gap:8px;border:1px solid #608cd677;background:#0b142cef;border-radius:24px;font:500 12px Inter,Arial;min-height:36px;padding:8px 13px;color:#e3eeff;z-index:2}
+.replay svg{width:16px;height:16px;color:#57eaff;animation:none}
+.alpha-art .replay:hover{border-color:#55dbff}
+@media(max-width:800px){
+ .opening .alpha-art>svg{height:calc(100% - 38px);top:0}
+ .alpha-art .replay{right:auto;bottom:1px;min-height:32px;padding:6px 12px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .opening .alpha-art>svg{height:auto}
+ .alpha-art .replay{bottom:-10px;right:0;font-size:11px;min-height:29px;padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){.alpha-art .replay{display:none}}
