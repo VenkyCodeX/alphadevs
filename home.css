@@ -26,7 +26,7 @@ body{overflow-x:clip}
 section{position:relative;padding:88px 0}
 section>small,.journey small:not(.chathead small),aside small{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 section>small:before,.journey>div>small:before,aside small:before{content:"";background:var(--grad);height:2px;width:32px}
-#services:before,.portfolio:before{content:"";position:absolute;inset:0 -30px;pointer-events:none;background:radial-gradient(ellipse at 24% 30%,#00d4ff0d,transparent 49%),radial-gradient(ellipse at 78% 69%,#7c3aed17,transparent 53%);z-index:-1}
+#services:before,.portfolio:before{content:"";position:absolute;inset:0 -10px;pointer-events:none;background:radial-gradient(ellipse at 24% 30%,#00d4ff0d,transparent 49%),radial-gradient(ellipse at 78% 69%,#7c3aed17,transparent 53%);z-index:-1}
 .all{position:absolute;right:0;top:135px;font-size:14px}
 .tile,.chat{isolation:isolate;position:relative;overflow:hidden;border-radius:20px;border:1px solid #282d39;background:linear-gradient(130deg,#151820,#101014 65%);transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .38s,box-shadow .38s}
 .tile:before,.tile:after{content:"";pointer-events:none;position:absolute;inset:0;opacity:0;transition:opacity .32s;z-index:-1}
