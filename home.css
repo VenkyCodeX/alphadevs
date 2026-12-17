@@ -19,7 +19,7 @@ body{overflow-x:clip}
 .btn{position:relative;overflow:hidden;box-shadow:0 6px 28px #1365ff2b}
 .btn:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#fff5,transparent 70%);transform:translateX(-110%);transition:transform .65s}
 .btn:hover:after,.btn:focus-visible:after{transform:translateX(110%)}
-.flow{position:relative}
+.flow{position:relative;padding-bottom:20px}
 .flow b{border-radius:50%;background:#00d4ff08;border:1px solid #00d4ff30;font:500 12px monospace;display:grid;place-items:center;width:34px;height:34px;flex-shrink:0}
 .flow div:before{content:"";position:absolute;bottom:-1px;width:14%;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#00d4ff,#7c3aed,transparent);animation:beat 8s ease-in-out infinite;animation-delay:inherit}
 @keyframes beat{0%,25%,100%{opacity:0}7%,19%{opacity:1}}
