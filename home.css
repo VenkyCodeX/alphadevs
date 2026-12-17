@@ -94,10 +94,7 @@ aside{margin:36px auto;padding:48px 16px}
 @media(max-width:380px){.flow{font-size:11px}.hero small{letter-spacing:1px}}
 
 /* Carry the showcase blue through the upper right of the homepage. */
-header{
-  background:linear-gradient(100deg,#0a0a0a 26%,#0e141e 58%,#17233b 100%);
-  border-bottom-color:#ffffff12;
-}
+.opening .hero:before{top:calc(-1px - var(--bar))}
 .hero:before{
   inset:0 calc(50% - 50vw);
   mask-image:none;
