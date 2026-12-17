@@ -2,7 +2,7 @@
 *{box-sizing:border-box;scroll-margin-top:100px}
 :root{color-scheme:dark;--blue:#00d4ff;--line:#2a2a2a;--grad:linear-gradient(135deg,#00d4ff,#7c3aed)}
 body{margin:0;color:white;background:#0a0a0a;font:16px/1.6 Inter,Arial,sans-serif}
-main,header>div,footer{margin-inline:10px}
+main,header>div,footer{width:min(1180px,90%);margin:auto}
 a{color:var(--blue);text-decoration:none}
 a:hover,summary:hover{color:white}
 header{position:sticky;top:0;z-index:10;background:#0a0a0af7;border-bottom:1px solid var(--line)}
@@ -41,23 +41,7 @@ strong{background:var(--grad);background-clip:text;color:transparent}
 h2{font-size:clamp(32px,4vw,50px)}
 h3{font-size:23px;letter-spacing:-.03em;color:white;margin:10px 0}
 p{color:#aaaebc;max-width:680px;margin:0 0 25px;line-height:1.7;overflow-wrap:anywhere}
-.hero p,section>p{font-size:clamp(17px,1.35vw,20px)}
-.hero p{max-width:30em}
-section>p{max-width:none}
-@media(min-width:986px){
- main .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
- .grid:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
- form[data-api="contact"],form[data-api="reviews"],#lead,#calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:end}
- form label:has(textarea),form textarea,form output,form button{grid-column:1/-1}
- form button{justify-self:start}
-}
-@media(min-width:1400px){
- .hero{min-height:clamp(680px,42vw,900px)}
- .hero h1{font-size:min(5.95vw,118px)}
- .hero .art{width:min(48%,1000px)}
-}
-@media(min-width:2300px){.hero{min-height:960px}}
+.hero p,section>p{font-size:clamp(17px,1.35vw,20px);max-width:510px}
 .flow{border-block:1px solid var(--line);padding:28px 0;font-size:15px}
 .flow div{display:flex;align-items:center;gap:12px;animation:highlight 8s infinite}
 .flow div:nth-child(2){animation-delay:2s}.flow div:nth-child(3){animation-delay:4s}.flow div:nth-child(4){animation-delay:6s}
@@ -71,7 +55,7 @@ i{font:28px monospace}
 article p,.tile p{margin:0 0 10px}
 section details{border-bottom:1px solid var(--line);padding:18px 0}
 section summary{font-size:20px}
-form,label,input,select,textarea,output{display:block;margin:12px 0;width:100%}
+form,label,input,select,textarea,output{display:block;margin:12px 0;width:100%;max-width:640px}
 input,textarea,select{font:inherit;padding:12px;background:#0a0a0a;border:1px solid #444;border-radius:8px}
 textarea{min-height:120px}
 output{white-space:pre-line;color:var(--blue)}
