@@ -95,8 +95,8 @@ if($('#audit'))$('#audit').onsubmit=e=>{
  $('output').textContent=Object.values(checks).filter(Boolean).length+'/7 signals present\n'+Object.entries(checks).map(([k,v])=>(v?'✓ ':'Review · ')+k).join('\n')
 }
 if($('#board')){
- const stages=['New','Callback','Booked'],sample=()=>[['Riya','Meta',0],['Arjun','Website',1],['Maya','WhatsApp',2]]
- let rows=sample(),key='',revision=0
+ const stages=['New','Callback','Booked'],sample=()=>[['Riya Shah','WhatsApp',0],['Arjun Rao','Website',1],['Maya Patel','Meta',2],['Kiran Kumar','Meta',0],['Tara Singh','WhatsApp',1],['Aman Ali','Website',2],['Neha Das','Website',0],['Dev Nair','WhatsApp',2]]
+ let rows=$('#access')?[]:sample(),key='',revision=0
  const f=$('#lead'),login=$('#access'),status=$('#status')
  function draw(){
  const board=$('#board');board.replaceChildren()
@@ -108,10 +108,12 @@ if($('#board')){
  select.setAttribute('aria-label',row[0]+' stage')
  stages.forEach((v,j)=>select.add(new Option(v,j,false,j===i)))
  select.onchange=()=>change(()=>row[2]=Number(select.value))
+ if(!login)select.demoRow=row
  col.append(el('p',row[0]+' · '+row[1]),select)
  }
  board.append(col)
  })
+ if(!login)board.dispatchEvent(new CustomEvent("demo-render",{detail:rows}))
  }
  async function change(fn){
  const old=structuredClone(rows)

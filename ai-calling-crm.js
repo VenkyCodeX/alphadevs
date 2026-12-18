@@ -1,18 +1,5 @@
 ;(()=>{
 const el = id => document.getElementById(id)
-const ribbons = el('ribbons')
-for (let i=0; i<48; i++) {
-  const path = document.createElementNS(ribbons.namespaceURI,'path')
-  const t = i/47, y = 240 + 10*Math.sin(t*6.28)
-  path.setAttribute('d', 'M5 '+y+' C140 '+(210+90*t)+' 154 '+(660*t-90)+' 300 240 S460 '+(150+180*t)+' 595 '+y)
-  path.setAttribute('opacity', .4+.45*Math.cos(t*3.14)**2)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    path.style.transformOrigin='center'
-    path.animate([{transform:'scaleY(.63)'},{transform:'scaleY(1.12)'}],{duration:2200,delay:-i*65,direction:'alternate',iterations:Infinity,easing:'ease-in-out'})
-  }
-  ribbons.append(path)
-}
-
 function show(lines,phase,pickup,owner,action,options) {
   el('phase').textContent=phase
   el('pickup').textContent=pickup
