@@ -863,7 +863,7 @@ pages['book-meeting']=['Book a free meeting','Choose a time for a free 20-minute
 <div id="result" hidden tabindex="-1"><small>AlphaDevs · 20 minutes</small><h2></h2><h3></h3><p></p><a id="calendar" hidden>Save to calendar ↓</a><a class="btn" href="index.html">Back to home →</a></div></div></section>`]
 const files={}
 for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='book-meeting'?'<link rel="stylesheet" href="meeting.css"><script defer src="meeting.js"></script>':'')+(['calling','ai-calling-crm'].includes(s)?'<link rel="stylesheet" href="caller.css"><script defer src="caller.js"></script>':'')+(['login','register'].includes(s)?'<link rel="stylesheet" href="access.css"><script defer src="access.js"></script>':'')+(s==='crm'?'<link rel="stylesheet" href="crm.css"><script defer src="crm.js"></script><script defer src="workspace.js"></script>':s==='showcase'?'<link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>':s==='solutions'||industries.some(([name])=>slug(name)===s)?'<link rel="stylesheet" href="industries.css"><script defer src="industries.js"></script>':s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+(['login','register','crm','book-meeting'].includes(s)?'':'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside>')+'</main>'+foot+'</body></html>'
-files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...Object.keys(files),...slugs.map(x=>'projects/'+x+'.html')].map(x=>'<url><loc>https://alphadevs.in/'+(x==='index.html'?'':x)+'</loc></url>').join('')+'</urlset>'
+
 require('node:fs').mkdirSync('projects',{recursive:true})
 portfolio.forEach(([group,headline,challenge,solution,...rest],i)=>{
  const next=(i+1)%portfolio.length
@@ -874,4 +874,61 @@ portfolio.forEach(([group,headline,challenge,solution,...rest],i)=>{
  '<aside>'+title('Next project',link(study(next),projects[next]+' →'))+btn('contact','Discuss your project')+'</aside>'
  files[study(i)+'.html']=files['showcase.html'].replace(/<main>[\s\S]*?<\/main>/,'<main>'+body+'</main>').replace(/<title>.*?<\/title>/,'<title>'+projects[i]+' | AlphaDevs</title>').replace(/<meta name="description"[^>]*>/,'<meta name="description" content="'+headline+'">').replace('https://alphadevs.in/showcase.html','https://alphadevs.in/'+study(i)+'.html').replace(/(href|src)="(?!https?:|tel:|mailto:|#)/g,'$1="../')
 })
+// Single source of canonical URLs for navigation, search and sharing.
+const origin='https://www.alphadevs.in'
+const primary=name=>origin+'/'+({'index.html':'','book-meeting.html':'book-meeting'}[name]??name)
+const skipSearch=new Set(['login.html','register.html'])
+const serviceCopy={
+ 'web-development':['Website Development in Hyderabad','Build a business website, online store or booking system with AlphaDevs in Hyderabad. Explore custom web apps, admin dashboards and maintenance.'],
+ 'ai-automation':['WhatsApp Chatbots & AI Automation in Hyderabad','Automate WhatsApp replies, booking requests and lead follow-ups. See how AlphaDevs connects your website, customer messages and CRM.'],
+ 'digital-marketing':['Digital Marketing Agency in Hyderabad','Explore Google Ads, Meta Ads, SEO and social media management from AlphaDevs. Track which campaigns bring enquiries and bookings.'],
+ 'local-growth':['Local SEO & Google Business Profile in Hyderabad','Help customers find you on Google Maps with a Google Business Profile, NFC review cards, QR menus and digital visiting cards from AlphaDevs.'],
+ 'creative-design':['Logo Design & Video Editing in Hyderabad','Explore logo design, promotional posters and video editing for your business. See how AlphaDevs takes your brand from sketch to launch.'],
+ 'ai-calling-crm':['AI Calling Agents & Custom CRM in Hyderabad','See how an AI calling agent handles callbacks, records customer details and sends appointment requests to your team in a custom CRM.']
+}
+const searchCopy={...serviceCopy,
+ index:['Web Development & AI Automation in Hyderabad','AlphaDevs builds websites, WhatsApp chatbots and custom CRMs for Hyderabad businesses. Explore our projects, try the CRM demo or book a free call.'],
+ services:['Web, AI Automation & Marketing Services in Hyderabad','Compare website development, WhatsApp automation, AI calling, custom CRM, digital marketing, local SEO and design services from AlphaDevs.'],
+ solutions:['Business Automation Solutions by Industry'],
+ 'bike-car-rentals':['Bike & Car Rental Booking Automation'],
+ clinics:['Clinic Appointment Booking & Reminders'],
+ 'real-estate':['Real Estate Lead Management & Site Visits'],
+ education:['Student Enquiry & Admission Automation'],
+ restaurants:['Restaurant QR Menus & Catering Enquiries'],
+ 'e-commerce':['E-commerce Order Tracking on WhatsApp'],
+ 'financial-services':['Callback Management for Financial Advisors'],
+ interiors:['Lead Management for Interior Designers'],
+ 'local-services':['Google Maps & Online Booking for Local Services'],
+ crm:['Interactive CRM Demo for Small Businesses','Try the AlphaDevs CRM dashboard with sample data. Explore calls, leads and appointments without creating an account or placing a real call.'],
+ calling:['AI Calling Demo – Listen to a Sample Call'],
+ showcase:['Website Portfolio & Client Projects'],
+ blog:['Guides to Booking Automation & Digital Marketing'],
+ about:['About AlphaDevs – Hyderabad Digital Agency'],
+ contact:['Contact AlphaDevs in Hyderabad'],
+ 'book-meeting':['Book a Free 20-Minute Discovery Call'],
+ pricing:['Website Development & Automation Pricing']
+}
+const escapeMeta=s=>s.replace(/&(?!(?:amp|quot|#39);)/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')
+const agency={'@type':'Organization','@id':origin+'/#agency',name:'AlphaDevs',url:origin+'/',logo:origin+'/images/AlphaDev_logo.png',telephone:'+916300003773',address:{'@type':'PostalAddress',addressLocality:'Hyderabad',addressRegion:'Telangana',addressCountry:'IN'}}
+const sitemap=[]
+for(const name of Object.keys(files).filter(n=>n.endsWith('.html'))){
+ const key=name.slice(0,-5),url=primary(name),copy=searchCopy[key]
+ let html=files[name].replace(/href="(\.\.\/)?index\.html"/g,'href="/"').replace(/href="book-meeting\.html/g,'href="/book-meeting')
+ const title=copy?copy[0]+' | AlphaDevs':html.match(/<title>(.*?)<\/title>/)[1]
+ const description=copy?.[1]||html.match(/name="description" content="([^"]*)"/)[1]
+ const tags=['<title>'+escapeMeta(title)+'</title>','<meta name="description" content="'+escapeMeta(description)+'">','<link rel="canonical" href="'+url+'">']
+ if(skipSearch.has(name))tags.push('<meta name="robots" content="noindex,follow">')
+ else {
+  sitemap.push('<url><loc>'+url+'</loc></url>')
+  for(const [prop,value] of Object.entries({'og:type':'website','og:site_name':'AlphaDevs','og:title':title,'og:description':description,'og:url':url,'og:image':agency.logo,'og:image:alt':'AlphaDevs'}))tags.push('<meta property="'+prop+'" content="'+escapeMeta(value)+'">')
+  tags.push('<meta name="twitter:card" content="summary">')
+  const graph=[]
+  if(key==='index')graph.push(agency,{'@type':'WebSite',name:'AlphaDevs',url,publisher:{'@id':agency['@id']}})
+  if(serviceCopy[key])graph.push({'@type':'Service',name:title.split(' | ')[0],description,url,provider:agency,areaServed:{'@type':'City',name:'Hyderabad'}})
+  if(graph.length)tags.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph})+'</script>')
+ }
+ files[name]=html.replace(/<title>.*?<\/title><meta name="description"[^>]+><link rel="canonical"[^>]+>/,tags.join(''))
+}
+files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+sitemap.join('')+'</urlset>'
+files['robots.txt']='User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n'
 for(const [name,html] of Object.entries(files))require('node:fs').writeFileSync(name,html)
