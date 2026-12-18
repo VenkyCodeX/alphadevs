@@ -32,7 +32,7 @@ h1{font-size:clamp(32px,3vw,43px);margin-bottom:12px}
 .sheet input,.sheet textarea,#private input,#private select{padding:14px;background:#090f1f;border:1px solid #34445f;color:white;font-size:16px;font-weight:400;margin-top:7px}
 .sheet input:focus,.sheet textarea:focus{outline:2px solid #58dbff;outline-offset:2px}
 .field{position:relative}.field input{padding-right:80px}
-#reveal{position:absolute;right:5px;top:3px;min-height:44px;padding:10px;background:transparent;color:#6edaff;font-size:13px}
+.reveal{position:absolute;right:5px;top:3px;min-height:44px;padding:10px;background:transparent;color:#6edaff;font-size:13px}
 .primary{width:100%;margin-top:14px;background:linear-gradient(110deg,#007cad,#3e5adf 58%,#7238ce)}
 .note,.support{display:block;font-size:14px;margin-top:20px;color:#b5c4dd;text-align:center}
 .support{padding-top:18px;border-top:1px solid #ffffff1c;color:#b8dafa}
@@ -47,3 +47,22 @@ h1{font-size:clamp(32px,3vw,43px);margin-bottom:12px}
 #private #board{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:880px){#gate{grid-template-columns:100%;gap:34px;padding:38px 0;min-height:0}.sheet,.welcome{width:min(100%,500px);margin:auto}.sheet{grid-row:1}.illustration,.welcome h2,.welcome small{display:none}.welcome{text-align:center}#private form{display:block}#private #board{grid-template-columns:100%}}
 @media(max-width:450px){.sheet{padding:20px}.tabs{margin-bottom:22px}.sheet p,.note{font-size:14px}#gate{padding-top:22px}}
+#legacy{margin-top:22px;border:0;padding:0;text-align:center}
+#legacy summary{font-size:14px;color:#9cdffb}
+#legacy form{text-align:left}
+.sheet h1{font-size:clamp(28px,2.6vw,38px)}
+.sheet input{padding:12px 14px;margin-top:5px}
+.sheet .field input{padding-right:78px}
+.sheet p{margin-bottom:18px}
+.sheet output{overflow-wrap:anywhere}
+.fine{color:#a6b5ce;font-size:12px;margin-top:16px;text-align:center}
+#private h1{overflow-wrap:anywhere}
+#private #lead{padding:20px}
+#private #board article{background:linear-gradient(135deg,#132741,#10152d)}
+#private #board h3{color:#82eeff}
+#private #board article:nth-child(2) h3{color:#bca6ff}
+#private #board article:last-child h3{color:#6df3c4}
+#private .bar{margin-bottom:25px}
+#private .bar small{margin:0}
+.sheet button:disabled{opacity:.65;cursor:wait}
+@media(min-width:881px){#gate{padding:36px 0}.sheet{padding-block:32px}.tabs{margin-bottom:22px}}

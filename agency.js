@@ -128,6 +128,16 @@ if($('#board')){
  draw();f.reset()
  }
  if(login){
+ const open=(result,token)=>{
+   key=token;rows=result.rows;revision=result.revision
+   $('#gate').hidden=true
+   $('#workspace-name').textContent=result.business||'My lead board'
+   $('#owner').textContent=result.workspaceId?'Private workspace · '+result.person:result.person?'Trial · '+result.person+' · This browser only':'Client workspace'
+   login.reset();login.hidden=true;$('#private').hidden=false
+   $('#panel').inert=false;status.textContent=rows.length?'':'Add your first lead below.'
+   draw()
+ }
+ window.accountBoard=result=>open(result,{workspaceId:result.workspaceId})
  login.onsubmit=async e=>{
  e.preventDefault()
  const token=login.elements.token.value.trim()
@@ -136,18 +146,18 @@ if($('#board')){
  login.querySelector('output').textContent='Opening workspace…'
  try{
  const result=await request('workspace',{key:token})
- key=token;rows=result.rows;revision=result.revision
- if($('#gate')){
- $('#gate').hidden=true
- $('#workspace-name').textContent=result.business||'My lead board'
- $('#owner').textContent=result.person?'Trial · '+result.person+' · This browser only':'Client workspace'
- }
- login.reset();login.hidden=true;$('#private').hidden=false;draw()
+ open(result,token)
   }catch(err){login.querySelector('output').textContent=err.publicMessage||'Unable to open workspace. Check your key or contact AlphaDevs.'}
  finally{if(submit)submit.disabled=false}
  }
- $('#logout').onclick=()=>location.reload()
- window.addEventListener('pagehide',()=>{key='';rows=[];draw();login.reset();login.querySelector('output').textContent='';if($('#gate')){$('#gate').hidden=false;$('#owner').textContent='';$('#workspace-name').textContent='My lead board'};$('#private').hidden=true;login.hidden=false})
+ $('#logout').onclick=async()=>{
+   $('#logout').disabled=true
+   try{
+     if(typeof key==='object')await window.accountRequest({action:'logout'})
+     location.replace('login.html')
+   }catch{status.textContent='Sign-out could not be confirmed. Please retry.';$('#logout').disabled=false}
+ }
+ window.addEventListener('pagehide',()=>{key='';rows=[];draw();f.reset();$('#filter').value='';status.textContent='';login.reset();login.querySelector('output').textContent='';if($('#gate')){$('#gate').hidden=false;$('#owner').textContent='';$('#workspace-name').textContent='My lead board'};$('#private').hidden=true;login.hidden=false})
  }else{$('#reset').onclick=()=>{rows=sample();$('#filter').value='';draw()};draw()}
  $('#filter').oninput=draw
  f.onsubmit=e=>{

@@ -266,20 +266,26 @@ const preview=`<div class="welcome"><small><em></em>AlphaDevs CRM</small>
 <a href="crm.html">Explore the demo dashboard →</a></div>`
 const tabs=active=>'<div class="tabs">'+['login','register'].map((id,i)=>'<a href="'+id+'.html" '+(active===id?'aria-current="page"':'')+'>'+(i?'Register':'Log in')+'</a>').join('')+'</div>'
 const support='<a class="support" href="https://wa.me/916300003773?text=Hello%20AlphaDevs%2C%20I%20would%20like%20to%20request%20CRM%20access." target="_blank" rel="noopener noreferrer">Request client access ↗</a>'
-pages.login=['CRM login','Sign in with your AlphaDevs workspace key.',`<section id="gate">${preview}<div class="sheet">${tabs('login')}
-<h1>Welcome back.</h1><p>Enter your client or trial key to open your lead board.</p>
-<form id="access" method="post"><label for="token">Workspace key</label><div class="field"><input id="token" name="token" type="password" required maxlength="128" autocomplete="current-password" placeholder="Paste your access key"><button id="reveal" type="button" aria-pressed="false">Show</button></div>
+const credentials=signup=>`<form id="credentials" method="post">
+${signup?'<label>Your name<input name="person" autocomplete="name" required maxlength="50" placeholder="Full name"></label><label>Business name<input name="business" autocomplete="organization" required maxlength="75" placeholder="Business or team"></label>':''}
+<label>Email address<input type="email" name="email" required maxlength="254" autocomplete="username" placeholder="you@example.com"></label>
+<label for="password">Password</label><div class="field"><input id="password" name="password" type="password" autocomplete="${signup?'new-password':'current-password'}" minlength="12" maxlength="128" required placeholder="${signup?'At least 12 characters':'Your password'}"><button type="button" class="reveal" aria-pressed="false">Show</button></div>
+<output role="status"></output><button class="primary" type="submit" disabled>${signup?'Create account':'Log in'} →</button></form>`
+pages.login=['CRM login','Sign in to your AlphaDevs CRM account.',`<section id="gate">${preview}<div class="sheet">${tabs('login')}
+<h1>Welcome back.</h1><p>Log in to manage your customer enquiries.</p>
+${credentials(false)}
+<div class="note">New to AlphaDevs? <a href="register.html">Create account</a></div>
+<details id="legacy"><summary>Have a workspace key?</summary>
+<form id="access" method="post"><label for="token">Workspace key</label><div class="field"><input id="token" name="token" type="password" required maxlength="128" autocomplete="current-password" placeholder="Paste your access key"><button id="reveal" class="reveal" type="button" aria-pressed="false">Show</button></div>
 <output role="status"></output><button type="submit" class="primary" disabled>Log in →</button></form>
-<div class="note">New to AlphaDevs? <a href="register.html">Create a trial workspace</a></div>${support}</div></section>
-<section id="private" hidden><div class="bar"><small>AlphaDevs CRM</small><button id="logout">Sign out</button></div><h1 id="workspace-name">My lead board</h1><p id="owner"></p><output id="status" role="status"></output><div id="panel"><form id="lead">${panel.replace('Sample lead','Lead name')}</div></section>`]
-pages.register=['Register for CRM','Create a trial workspace in this browser or request client access.',`<section id="gate">${preview}<div class="sheet">${tabs('register')}
-<div id="create"><h1>Start your trial.</h1><p>Set up a lead board on this browser. Use sample data only. Clearing site data removes the trial.</p>
-<form id="signup" method="post"><label>Your name<input name="person" required maxlength="50" autocomplete="given-name" placeholder="Your first name"></label>
-<label>Business name<input name="business" required maxlength="75" autocomplete="organization" placeholder="Your business"></label>
-<output role="status"></output><button class="primary" type="submit" disabled>Create trial workspace →</button></form>
-<div class="note">Already have a key? <a href="login.html">Log in</a></div>${support}</div>
-<div id="ready" hidden><small>Trial created</small><h1>Save your key.</h1><p>You’ll need this key to log in on this browser at this exact web address. We can’t recover a lost trial key.</p><label for="generated">Your private trial key</label><textarea id="generated" readonly rows="3" spellcheck="false"></textarea><button id="copy">Copy key</button><output role="status"></output><a href="login.html" class="btn primary">Continue to login →</a></div></div></section>`]
+${support}</details></div></section>
+<section id="private" hidden><div class="bar"><small>AlphaDevs CRM</small><button id="logout" type="button">Sign out</button></div><h1 id="workspace-name">My lead board</h1><p id="owner"></p><output id="status" role="status"></output><div id="panel"><form id="lead">${panel.replace('Sample lead','Lead name')}</div></section>`]
 
+pages.register=['Create a CRM account','Create your own private lead board for your business.',`<section id="gate">${preview}<div class="sheet">${tabs('register')}
+<h1>Create your account.</h1><p>Start with an empty lead board for your business.</p>
+${credentials(true)}
+<div class="note">Already registered? <a href="login.html">Log in</a></div>
+<div class="fine">Preview · Use sample leads only. Email verification and password recovery aren’t available yet.</div></div></section>`]
 
 pages['ai-automation'][2]=`<section class="autohero">
 <div class="intro">

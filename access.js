@@ -21,40 +21,47 @@
    localStorage.setItem(id,JSON.stringify({iv:encode(iv),body:encode(body)}))
    return value
  }
- if(q('#signup')){
-   const form=q('#signup'),btn=form.querySelector('button'),field=q('#generated')
-   form.onsubmit=async e=>{
-     e.preventDefault()
-     const person=form.elements.person.value.trim(),business=form.elements.business.value.trim()
-     if(!person||!business){form.querySelector('output').textContent='Please enter both names.';return}
-     btn.disabled=true
-     try{
-       const raw=crypto.getRandomValues(new Uint8Array(32))
-       await trial(raw,()=>({person,business,rows:[],revision:0}))
-       field.value='trial_'+encode(raw)
-       form.reset()
-       q('#create').hidden=true;q('#ready').hidden=false;field.focus()
-     }catch{form.querySelector('output').textContent='Trial storage is unavailable. Allow site storage and use HTTPS.'}
-     finally{btn.disabled=false}
-   }
-   btn.disabled=false
-   q('#copy').onclick=async()=>{
-     field.select()
-     try{await navigator.clipboard.writeText(field.value);q('#ready output').textContent='Copied. Keep it somewhere private.'}
-     catch{q('#ready output').textContent='Key selected. Copy it manually.'}
-   }
-   window.addEventListener('pagehide',()=>{field.value='';q('#create').hidden=false;q('#ready').hidden=true;q('#ready output').textContent=''})
-   return
+
+ const form=q('#credentials'),signup=Boolean(form.elements.business)
+ const submit=form.querySelector('[type=submit]'),out=form.querySelector('output')
+ const request=window.accountRequest=async data=>{
+   const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000),redirect:'error'})
+   if(!res.ok)throw error(({400:'Check your details. Use a password of 12 to 128 characters.',401:'Email or password is incorrect.',409:'Unable to register this email. If you already have an account, log in.',429:'Too many attempts. Please wait 15 minutes and try again.'})[res.status]||'Account service unavailable. Please retry shortly.')
+   return res.json()
  }
- const token=q('#token'),reveal=q('#reveal')
- function show(visible){
-   token.type=visible?'text':'password'
-   reveal.textContent=visible?'Hide':'Show'
-   reveal.setAttribute('aria-pressed',String(visible))
+ const failure=err=>out.textContent=err.publicMessage||'Could not reach the server. Please try again.'
+ function show(button,visible){
+   button.previousElementSibling.type=visible?'text':'password'
+   button.textContent=visible?'Hide':'Show'
+   button.setAttribute('aria-pressed',String(visible))
  }
- reveal.onclick=()=>show(token.type==='password')
+ document.querySelectorAll('.reveal').forEach(btn=>btn.onclick=()=>show(btn,btn.previousElementSibling.type==='password'))
+ function hide(){document.querySelectorAll('.reveal').forEach(btn=>show(btn,false))}
+ window.addEventListener('pagehide',()=>{form.reset();hide();out.textContent=''})
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+ async function restore(){
+   const data=await request({action:'load'})
+   window.accountBoard(data)
+   if(location.hash)history.replaceState(null,'',location.pathname)
+ }
+ form.onsubmit=async event=>{
+   event.preventDefault()
+   submit.disabled=true
+   hide()
+   out.textContent=signup?'Creating account…':'Signing in…'
+   try{
+     await request({...Object.fromEntries(new FormData(form)),action:signup?'register':'login'})
+     form.reset()
+     if(signup)location.replace('login.html#created')
+     else{await restore();out.textContent=''}
+   }catch(err){failure(err)}
+   finally{submit.disabled=false}
+ }
+ if(signup){submit.disabled=false;return}
+ const reveal=q('#reveal')
  window.openLeadBoard=async({key,rows,revision})=>{
-   show(false)
+   hide()
+   if(typeof key==='object')return request({action:'save',workspaceId:key.workspaceId,rows,revision})
    if(key.startsWith('trial_')){
      if(/^trial_[A-Za-z0-9_-]{43}$/.test(key)&&encode(decode(key.slice(6)))===key.slice(6)){
        const data=await trial(decode(key.slice(6)),rows?old=>{
@@ -67,11 +74,14 @@
    }
    if(key.length<32)throw error('Please paste your complete access key.')
    const res=await fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,rows,revision}),signal:AbortSignal.timeout(15000),redirect:'error'})
-   if(res.status===503)throw error('Client login isn’t connected on this deployment. You can still use a browser trial.')
+   if(res.status===503)throw error('Client login isn’t connected on this deployment. Use email login for new accounts.')
    if(!res.ok)throw error('Unable to open workspace. Check your key or contact AlphaDevs.')
    const result=await res.json()
    if(!result.success)throw error('Unable to open workspace.')
    return result.data
  }
- q('#access [type=submit]').disabled=false
+ restore().catch(err=>{
+   if(location.hash==='#created')out.textContent='Account created. Log in to continue. Please allow cookies for this site.'
+   else if(err.publicMessage!=='Email or password is incorrect.')failure(err)
+ }).finally(()=>{submit.disabled=false;q('#access [type=submit]').disabled=false})
 })()
