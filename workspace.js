@@ -3,6 +3,7 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const demo=new URLSearchParams(location.search).get('demo')==='1'
 const form=q('#editor'),modal=q('dialog')
 const paths={
+ shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6',
  chat:'M3 4h18v13H9l-6 4z M7 9h10 M7 12h6',
  staff:'M8 21v-3a6 6 0 0 1 12 0v3 M10 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M3 8v6 M0 11h6',
  expense:'M3 6h18v14H3z M3 6l13-4v4 M21 11h-7v5h7',
@@ -52,7 +53,7 @@ async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
  if(res.status===403&&data.action==='pulse')location.replace('workspace.html')
- if(!res.ok)throw Error(({403:'Access denied. Refresh or switch to your own workspace.',404:'Account not found. Check the account ID and email.',429:'Too many attempts. Please try again later.',400:'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
+ if(!res.ok)throw Error(({403:'Access denied. Refresh or switch to your own workspace.',404:'Account not found. Check the account ID and email.',429:'Too many attempts. Please try again later.',400:view==='Security'?'Check your confirmation or request a fresh code.':'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
  return res.json()
 }
 function toast(msg){clearTimeout(timer);q('#toast').textContent=msg;q('#toast').hidden=false;timer=setTimeout(()=>q('#toast').hidden=true,5000)}
@@ -83,7 +84,8 @@ function render(){
  q('#people').hidden=view!=='Workforce'
  clientLinks(overview)
  q('#delivery').hidden=view!=='Delivery'
- if(inboxView()||deliveryView()||peopleView()||opsView()||workView()||salesView())return
+ q('#security').hidden=view!=='Security'
+ if(inboxView()||securityView()||deliveryView()||peopleView()||opsView()||workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -186,6 +188,7 @@ q('#exit').onclick=async()=>{
 window.addEventListener('pagehide',()=>{q('#app').hidden=true;modal.close()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('hashchange',()=>{
+ if(demo&&state&&!busy&&state.role==='Owner'&&location.hash==='#security')go('Security')
  if(demo&&state&&!busy&&!restricted()&&location.hash==='#finance')go('Profit')
  if(demo&&state&&!busy&&location.hash==='#delivery')go('Delivery')
  if(demo&&state&&!busy&&location.hash==='#workforce')go('Workforce')
@@ -198,6 +201,7 @@ async function start(){
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo
   if(demo)q('#exit').lastChild.textContent='Exit demo'
+  if(demo&&location.hash==='#security')view='Security'
   if(demo&&location.hash==='#finance')view='Profit'
   if(demo&&location.hash==='#delivery')view='Delivery'
   if(demo&&location.hash==='#workforce')view='Workforce'

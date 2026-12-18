@@ -1,3 +1,4 @@
+const {audit,configured,notify,issue,hashCode,securityActions}=require('../account-tools.js')
 const {clientUpdate,portalData}=require('../delivery.js')
 const {staffChange,creditReceipt}=require('../workforce.js')
 const salesRecord=require('../sales.js')
@@ -18,15 +19,18 @@ async function init() {
     const db = client.db()
     const users = db.collection('crm_accounts')
     const sessions = db.collection('crm_sessions')
+    const snapshots=db.collection('crm_backups')
     const limits = db.collection('crm_limits')
     await Promise.all([
+      snapshots.createIndex({expires:1},{expireAfterSeconds:0}),
+      snapshots.createIndex({owner:1,at:-1}),
       users.createIndex({'team.id':1}),
       users.createIndex({email: 1}, {unique: true}),
       users.createIndex({googleId:1},{unique:true,sparse:true}),
       sessions.createIndex({expires: 1}, {expireAfterSeconds: 0}),
       limits.createIndex({expires: 1}, {expireAfterSeconds: 0})
     ])
-    return {users,sessions,limits}
+    return {users,sessions,limits,snapshots}
   } catch (err) {
     await client.close()
     throw err
@@ -54,24 +58,42 @@ module.exports = async (req,res) => {
   if(req.method!=='POST')return send(405)
   if(req.headers.origin!=='https://'+req.headers.host || req.headers['x-alphadevs']!=='crm' ||
      !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403)
-  if(!process.env.MONGO_URI)return send(503)
   const input=req.body||{}
   if(Buffer.byteLength(JSON.stringify(input))>24000)return send(413)
   const {action, password, rows, revision, workspaceId}=input
   const clientId=process.env.GOOGLE_CLIENT_ID
-  if(action==='providers')return send(200,{google:clientId||null})
+  if(action==='providers')return send(200,{google:clientId||null,mail:configured()&&!!process.env.MONGO_URI})
+  if(!process.env.MONGO_URI)return send(503)
   const raw=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
   const sid=raw && digest(raw)
   try {
     pending ||= init().catch(err=>{pending=null;throw err})
-    const {users,sessions,limits}=await pending
+    const {users,sessions,limits,snapshots}=await pending
+    if(action==='forgot'||action==='resetPassword'){
+      if(!configured())return send(503)
+      const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
+      if(!email||email.length>254)return send(400)
+      const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
+      if(!await allowed(limits,action+':ip:'+ip,20)||!await allowed(limits,action+':email:'+email,action==='forgot'?3:10))return send(429)
+      if(action==='forgot'){
+        const u=await users.findOne({email},{projection:{hash:1,email:1}})
+        await Promise.all([u?.hash?issue(users,u,'reset'):null,new Promise(resolve=>setTimeout(resolve,1100))])
+        return send(200)
+      }
+      if(typeof input.code!=='string'||!/^[a-f0-9]{32}$/.test(input.code)||typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+      const salt=randomBytes(16).toString('hex'),hash=(await passwordHash(password,salt)).toString('hex')
+      const match=await users.updateOne({email,resetKey:hashCode(input.code),resetUntil:{$gt:new Date()}},{$set:{salt,hash,verified:true,sessionKey:randomBytes(24).toString('hex')},$unset:{resetKey:'',resetUntil:'',verifyKey:'',verifyUntil:''},$push:audit('Password reset','Account owner')})
+      if(!match.matchedCount)return send(400)
+      await notify(email,'Password changed','Your password was reset and previous sessions were closed. If you did not make this change, recover your account immediately.')
+      return send(200)
+    }
     if(action==='logout'){
       if(sid)await sessions.deleteOne({_id:sid})
       setCookie('')
       return send(200)
     }
     if(['login','register','google','googleRegister'].includes(action)){
-      let owner
+      let owner,sessionKey
       const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
       if(!await allowed(limits,'ip:'+ip,60))return send(429)
       if(action==='google'||action==='googleRegister'){
@@ -85,8 +107,8 @@ module.exports = async (req,res) => {
         }catch{return send(401)}
         if(!profile?.email_verified||typeof profile.email!=='string'||typeof profile.sub!=='string'||!profile.sub)return send(401)
         const googleId=profile.sub
-        const existing=await users.findOne({googleId},{projection:{_id:1}})
-        if(existing)owner=existing._id
+        const existing=await users.findOne({googleId},{projection:{_id:1,sessionKey:1}})
+        if(existing){owner=existing._id;sessionKey=existing.sessionKey}
         else{
           if(action!=='googleRegister')return send(404)
           const person=(profile.name||profile.email.split('@')[0]).slice(0,50)
@@ -113,20 +135,25 @@ module.exports = async (req,res) => {
           owner=added.insertedId
         }catch(err){if(err.code===11000)return send(409);throw err}
       }else{
-        const user=await users.findOne({email},{projection:{salt:1,hash:1}})
+        const user=await users.findOne({email},{projection:{salt:1,hash:1,sessionKey:1}})
         const hash=await passwordHash(password,user?.salt||randomBytes(16).toString('hex'))
         if(!user?.hash||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return send(401)
-        owner=user._id
+        owner=user._id;sessionKey=user.sessionKey
       }
       }
+      if(action==='register'&&configured())await issue(users,{_id:owner,email:input.email.trim().toLowerCase()},'verify')
       const token=randomBytes(32).toString('base64url')
-      await sessions.insertOne({_id:digest(token),owner,expires:new Date(Date.now()+lifetime*1000)})
+      await sessions.insertOne({_id:digest(token),owner,sessionKey:sessionKey||null,expires:new Date(Date.now()+lifetime*1000)})
       if(sid)await sessions.deleteOne({_id:sid})
+      await users.updateOne({_id:owner},{$push:audit(action.toLowerCase().includes('register')?'Account created':'Signed in','Account owner')})
       setCookie(token)
       return send(200)
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
+    const identity=await users.findOne({_id:session.owner},{projection:{sessionKey:1}})
+    if(!identity||(identity.sessionKey||null)!==(session.sessionKey||null))return send(401)
+    if(['security','endSessions','sendCode','confirmCode','snapshot','restoreSnapshot'].includes(action))return await securityActions({users,limits,snapshots,input,session,send,allowed,setCookie})
     if(action==='portals'){
       const actor=String(session.owner)
       const accounts=await users.find({'delivery.account':actor},{projection:{business:1,leads:1,records:1,delivery:1}}).limit(50).toArray()
@@ -172,8 +199,10 @@ module.exports = async (req,res) => {
       }
       if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact'&&action!=='staff')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
+      const event=({staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
+      const log=audit(event,self?user.person:member.name)
       const commit=async(fields,response)=>{
-        const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
+        const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
         return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
       }
       if(action==='delivery'){
@@ -256,7 +285,7 @@ module.exports = async (req,res) => {
         catch{return send(400)}
         creditReceipt(record,records,leads,owner)
         const next=records.filter(x=>x.id!==record.id).concat(record)
-        const saved=await users.updateOne({...query,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1}})
+        const saved=await users.updateOne({...query,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1},$push:log})
         return saved.matchedCount?send(200,{record,revision:revision+1}):send(409)
       }
       const l=input.lead
@@ -285,7 +314,7 @@ module.exports = async (req,res) => {
       if((lead.archived||lead.stage!=='Won')&&user.delivery?.some(x=>x.leadId===lead.id&&x.account)){
         fields.delivery=user.delivery.map(x=>x.leadId===lead.id?{...x,account:''}:x)
       }
-      const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
+      const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
       return saved.matchedCount?send(200,{lead,revision:revision+1}):send(409)
     }
     if(action==='load'){
@@ -296,7 +325,7 @@ module.exports = async (req,res) => {
     }
     if(action!=='save'||!validRows(rows)||!Number.isSafeInteger(revision)||revision<0)return send(400)
     if(workspaceId!==String(session.owner))return send(409)
-    const result=await users.updateOne({_id:session.owner,revision,leads:{$exists:false}},{$set:{rows},$inc:{revision:1}})
+    const result=await users.updateOne({_id:session.owner,revision,leads:{$exists:false}},{$set:{rows},$inc:{revision:1},$push:audit("Lead board updated","Account owner")})
     return result.matchedCount?send(200,{revision:revision+1}):send(409)
   }catch{return send(503)}
 }
