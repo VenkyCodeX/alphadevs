@@ -35,6 +35,7 @@ document.addEventListener('keydown',e=>{
 })
 const api=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:5000/api/':'https://alphadevs.onrender.com/api/'
 async function request(path,data){
+ if(path==='workspace' && window.openLeadBoard)return window.openLeadBoard(data)
  const r=await fetch(api+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(40000)}:{})
  const json=await r.json()
  if(!r.ok||!json.success)throw Error('Request failed')
@@ -129,15 +130,24 @@ if($('#board')){
  if(login){
  login.onsubmit=async e=>{
  e.preventDefault()
- const token=login.elements.token.value
+ const token=login.elements.token.value.trim()
+ const submit=login.querySelector('[type=submit]')
+ if(submit)submit.disabled=true
+ login.querySelector('output').textContent='Opening workspace…'
  try{
  const result=await request('workspace',{key:token})
  key=token;rows=result.rows;revision=result.revision
+ if($('#gate')){
+ $('#gate').hidden=true
+ $('#workspace-name').textContent=result.business||'My lead board'
+ $('#owner').textContent=result.person?'Trial · '+result.person+' · This browser only':'Client workspace'
+ }
  login.reset();login.hidden=true;$('#private').hidden=false;draw()
- }catch{login.querySelector('output').textContent='Unable to open workspace. Check your key or contact AlphaDevs.'}
+  }catch(err){login.querySelector('output').textContent=err.publicMessage||'Unable to open workspace. Check your key or contact AlphaDevs.'}
+ finally{if(submit)submit.disabled=false}
  }
  $('#logout').onclick=()=>location.reload()
- window.addEventListener('pagehide',()=>{key='';rows=[];draw();$('#private').hidden=true;login.hidden=false})
+ window.addEventListener('pagehide',()=>{key='';rows=[];draw();login.reset();login.querySelector('output').textContent='';if($('#gate')){$('#gate').hidden=false;$('#owner').textContent='';$('#workspace-name').textContent='My lead board'};$('#private').hidden=true;login.hidden=false})
  }else{$('#reset').onclick=()=>{rows=sample();$('#filter').value='';draw()};draw()}
  $('#filter').oninput=draw
  f.onsubmit=e=>{
