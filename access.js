@@ -26,6 +26,7 @@
  const submit=form.querySelector('[type=submit]'),out=form.querySelector('output')
  const request=window.accountRequest=async data=>{
    const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000),redirect:'error'})
+   if(!res.ok&&data.action.startsWith('google'))throw error(({404:'Create an account with Google first.',409:'This email already has a workspace. Use your original sign-in method.',429:'Please wait 15 minutes before trying again.'})[res.status]||'Google sign-in failed. Please try again.')
    if(!res.ok)throw error(({400:'Check your details. Use a password of 12 to 128 characters.',401:'Email or password is incorrect.',409:'Unable to register this email. If you already have an account, log in.',429:'Too many attempts. Please wait 15 minutes and try again.'})[res.status]||'Account service unavailable. Please retry shortly.')
    return res.json()
  }
@@ -57,6 +58,30 @@
    }catch(err){failure(err)}
    finally{submit.disabled=false}
  }
+ async function googleAccess(){
+   const {google:client_id}=await request({action:'providers'})
+   if(!client_id)return
+   const script=document.createElement('script')
+   script.src='https://accounts.google.com/gsi/client'
+   script.onload=()=>{
+     const target=document.createElement('div')
+     target.className='google-access'
+     ;(q('#legacy')||form).before(target)
+     const identity=window.google.accounts.id
+     identity.initialize({client_id,callback:async({credential})=>{
+       submit.disabled=true
+       out.textContent='Verifying your Google account…'
+       try{
+         await request({action:signup?'googleRegister':'google',credential})
+         form.reset()
+         location.replace('login.html')
+       }catch(err){failure(err);submit.disabled=false}
+     }})
+     identity.renderButton(target,{theme:'filled_black',text:'continue_with',size:'large',width:Math.min(400,target.clientWidth)})
+   }
+   document.head.append(script)
+ }
+ googleAccess().catch(()=>{})
  if(signup){submit.disabled=false;return}
  const reveal=q('#reveal')
  window.openLeadBoard=async({key,rows,revision})=>{

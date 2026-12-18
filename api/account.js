@@ -18,6 +18,7 @@ async function init() {
     const limits = db.collection('crm_limits')
     await Promise.all([
       users.createIndex({email: 1}, {unique: true}),
+      users.createIndex({googleId:1},{unique:true,sparse:true}),
       sessions.createIndex({expires: 1}, {expireAfterSeconds: 0}),
       limits.createIndex({expires: 1}, {expireAfterSeconds: 0})
     ])
@@ -53,6 +54,8 @@ module.exports = async (req,res) => {
   const input=req.body||{}
   if(Buffer.byteLength(JSON.stringify(input))>24000)return send(413)
   const {action, password, rows, revision, workspaceId}=input
+  const clientId=process.env.GOOGLE_CLIENT_ID
+  if(action==='providers')return send(200,{google:clientId||null})
   const raw=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
   const sid=raw && digest(raw)
   try {
@@ -63,13 +66,37 @@ module.exports = async (req,res) => {
       setCookie('')
       return send(200)
     }
-    if(action==='login'||action==='register'){
+    if(['login','register','google','googleRegister'].includes(action)){
+      let owner
+      const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
+      if(!await allowed(limits,'ip:'+ip,60))return send(429)
+      if(action==='google'||action==='googleRegister'){
+        if(!clientId)return send(503)
+        if(typeof input.credential!=='string'||input.credential.length>8192)return send(400)
+        const {OAuth2Client}=require('google-auth-library')
+        let profile
+        try{
+          const ticket=await new OAuth2Client(clientId).verifyIdToken({idToken:input.credential,audience:clientId})
+          profile=ticket.getPayload()
+        }catch{return send(401)}
+        if(!profile?.email_verified||typeof profile.email!=='string'||typeof profile.sub!=='string'||!profile.sub)return send(401)
+        const googleId=profile.sub
+        const existing=await users.findOne({googleId},{projection:{_id:1}})
+        if(existing)owner=existing._id
+        else{
+          if(action!=='googleRegister')return send(404)
+          const person=(profile.name||profile.email.split('@')[0]).slice(0,50)
+          try{
+            const added=await users.insertOne({person,business:person+"'s workspace",googleId,
+              email:profile.email.trim().toLowerCase(),created:new Date(),rows:[],revision:0})
+            owner=added.insertedId
+          }catch(err){if(err.code===11000)return send(409);throw err}
+        }
+      }else{
       const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
       if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||
         typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
-      const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
-      if(!await allowed(limits,'ip:'+ip,60)||!await allowed(limits,'email:'+email,12))return send(429)
-      let owner
+      if(!await allowed(limits,'email:'+email,12))return send(429)
       if(action==='register'){
         const {person,business}=input
         if(typeof person!=='string'||!person.trim()||person.length>50||
@@ -84,8 +111,9 @@ module.exports = async (req,res) => {
       }else{
         const user=await users.findOne({email},{projection:{salt:1,hash:1}})
         const hash=await passwordHash(password,user?.salt||randomBytes(16).toString('hex'))
-        if(!user||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return send(401)
+        if(!user?.hash||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return send(401)
         owner=user._id
+      }
       }
       const token=randomBytes(32).toString('base64url')
       await sessions.insertOne({_id:digest(token),owner,expires:new Date(Date.now()+lifetime*1000)})
