@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="operations.js"></script><link rel="stylesheet" href="inbox.css"><script defer src="inbox.js"></script><link rel="stylesheet" href="people.css"><script defer src="workforce.js"></script><script defer src="people.js"></script><link rel="stylesheet" href="clients.css"><script defer src="delivery.js"></script><script defer src="clients.js"></script><script defer src="workspace.js"></script></head>
+<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="operations.js"></script><link rel="stylesheet" href="inbox.css"><script defer src="inbox.js"></script><link rel="stylesheet" href="people.css"><script defer src="workforce.js"></script><script defer src="people.js"></script><link rel="stylesheet" href="clients.css"><script defer src="delivery.js"></script><script defer src="clients.js"></script><link rel="stylesheet" href="finance.css"><script defer src="finance.js"></script><script defer src="workspace.js"></script></head>
 <body>
 <div id="loading" role="status">Opening workspace…</div>
 <div id="app" hidden>
@@ -76,7 +76,10 @@
 <label class="meeting wide">Private notes<textarea name="note" maxlength="600"></textarea></label>
 <label class="quote">Valid through<input name="until" type="date" required></label>
 <div class="wide quote"><div class="line labels"><span>Service</span><span>Qty</span><span>Rate (₹)</span></div><div id="lines"></div><button type="button" id="addItem">+ Add service</button></div>
-<label class="quote">Discount (₹)<input name="discount" type="number" min="0" required></label><strong id="sum" class="quote"></strong>
+<label class="quote">Discount (₹)<input name="discount" type="number" min="0" required></label><label class="quote">GST rate (%)<input type="number" name="taxRate" min="0" max="100" step="0.01" value="0" required></label>
+<label class="quote" id="gstMode">GST type<select name="gstMode"><option>CGST + SGST</option><option>IGST</option></select></label>
+<label class="quote" id="gstin">Supplier GSTIN<input name="gstin" maxlength="15" autocomplete="off"></label>
+<small class="wide quote">Optional GST applies after the discount and rounds to whole rupees. Verify the rate and invoice details before use.</small><strong id="sum" class="wide quote"></strong>
 <label class="wide quote">Terms shown on quotation<textarea name="terms" maxlength="700" rows="3"></textarea></label>
 <p class="wide" id="hint"></p></div>
 <output role="alert" id="recordError"></output><div class="actions"><button type="submit" class="primary">Save</button></div>
@@ -88,6 +91,6 @@
 <div class="actions"><button id="workSubmit" class="primary" type="submit">Save</button></div>
 </form></dialog>
 <dialog id="opBox" aria-labelledby="opTitle"><form id="opForm" method="dialog"><div class="heading"><h2 id="opTitle"></h2><button type="button" id="opClose" aria-label="Close">×</button></div><div class="fields" id="opFields"></div><output id="opError" role="alert"></output><div class="actions"><button type="submit" class="primary" id="opSave">Save</button></div></form></dialog>
-<dialog id="paper"><div id="printSheet"></div><div class="actions"><button id="hidePaper">Close</button><button class="primary" id="print">Print / Save PDF</button></div></dialog>
+<dialog id="paper"><div id="printSheet"></div><div class="actions"><button id="hidePaper">Close</button><button id="print">Print</button><button class="primary" id="downloadPdf">Download PDF</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <dialog id="portalBox" aria-label="Client portal"></dialog></body></html>

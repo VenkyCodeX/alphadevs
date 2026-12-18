@@ -186,6 +186,7 @@ q('#exit').onclick=async()=>{
 window.addEventListener('pagehide',()=>{q('#app').hidden=true;modal.close()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('hashchange',()=>{
+ if(demo&&state&&!busy&&!restricted()&&location.hash==='#finance')go('Profit')
  if(demo&&state&&!busy&&location.hash==='#delivery')go('Delivery')
  if(demo&&state&&!busy&&location.hash==='#workforce')go('Workforce')
 })
@@ -197,6 +198,7 @@ async function start(){
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo
   if(demo)q('#exit').lastChild.textContent='Exit demo'
+  if(demo&&location.hash==='#finance')view='Profit'
   if(demo&&location.hash==='#delivery')view='Delivery'
   if(demo&&location.hash==='#workforce')view='Workforce'
   render();q('#loading').hidden=true;q('#app').hidden=false
@@ -307,7 +309,14 @@ function items(){return all('#lines .line').map(({children:[i,n,r]})=>({item:i.v
 function calc(){
  const sum=items().reduce((s,x)=>s+x.qty*x.rate,0)
  field('discount').max=sum
- q('#sum').textContent='Total '+money(sum-Number(field('discount').value))
+ const net=Math.max(0,sum-Number(field('discount').value))
+ const bps=Math.round(Number(field('taxRate').value)*100)
+ const tax=Number.isSafeInteger(net)&&Number.isSafeInteger(bps)?gstAmount(net,bps):0
+ const show=bps>0&&current.kind==='Quote'
+ q('#gstMode').hidden=q('#gstin').hidden=!show
+ field('gstin').disabled=field('gstMode').disabled=!show
+ field('gstin').required=show
+ q('#sum').textContent=(show?'GST '+money(tax)+' · ':'')+'Total '+money(net+tax)
  q('#addItem').disabled=q('#lines').children.length>=12
 }
 rf.oninput=calc
@@ -338,9 +347,13 @@ function record(kind,l,old){
  field('status').replaceChildren();options(field('status'),statuses[kind]);field('status').value=old?.status||statuses[kind][0]
  field('duration').replaceChildren();options(field('duration'),[15,20,30,45,60,90])
  for(const [key,value] of Object.entries({date:day(),time:'10:00',duration:20,topic:'',place:'',note:'',until:day(14),discount:0,terms:''}))field(key).value=old?.[key]??value
+ field('taxRate').value=(old?.gstBps||0)/100
+ field('gstin').value=old?.gstin||''
+ field('gstMode').value=old?.gstMode||'CGST + SGST'
  field('until').min=old?.created||day()
  if(!meet)(old?.items||[{item:'',qty:1,rate:0}]).forEach(line)
  if(!old)chooseLead()
+ if(!meet)calc()
  q('#hint').textContent=meet?'Saved in this workspace only. No invitation will be sent.':'Statuses are manual. Saving a quote does not email it or change the deal stage.'
  box.showModal()
 }
@@ -351,7 +364,7 @@ rf.onsubmit=async e=>{
  if(busy)return
  busy=true;rf.inert=true
  try{
-  const input={...Object.fromEntries(new FormData(rf)),kind:current.kind,id:current.id,leadId:field('leadId').value,items:items(),duration:+field('duration').value,discount:+field('discount').value}
+  const input={...Object.fromEntries(new FormData(rf)),kind:current.kind,id:current.id,leadId:field('leadId').value,items:items(),duration:+field('duration').value,discount:+field('discount').value,gstBps:Math.round(+field('taxRate').value*100)}
   let r=salesRecord(input,state.leads,state.records,crypto.randomUUID(),day())
   if(!demo){
    const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
@@ -373,8 +386,10 @@ function paper(r){
  row('Service','Qty','Rate','Amount')
  for(const i of r.items)row(i.item,i.qty,money(i.rate),money(i.qty*i.rate))
  if(r.discount){row('Subtotal','','',money(r.subtotal));row('Discount','','','−'+money(r.discount))}
+ taxLines(r,row,sheet)
  sheet.append(el('h3','Total   '+money(r.total)))
  if(r.terms)sheet.append(el('h4','Terms'),el('p',r.terms))
+ brandPaper(r,sheet)
  q('#paper').showModal()
 }
 q('#hidePaper').onclick=()=>q('#paper').close()
@@ -456,6 +471,7 @@ function workView(){
     info.append(el('p',src.number+' · '+date(r.created)))
     if(!['Signed','Cancelled'].includes(r.status))action('Edit',()=>workEdit(kind,src,r))
    }
+   if(pay&&r.status==='Recorded')action('Receipt',()=>receipt(r))
    if(!pay)action('Preview',()=>workPaper(r))
   }
   row.append(person(l),info,buttons);entries.append(row)
@@ -511,7 +527,7 @@ function workEdit(kind,source,old){
   makeField('Payment due','due',day(14),'date').min=day()
   const terms=makeField('Payment instructions (optional)','terms',source?.terms||'','textarea',700);terms.required=false
   parent.onchange=()=>{terms.value=optionsList.find(x=>x.id===parent.value)?.terms||''}
-  tip('Uses the quoted services and discount. No GST calculation or invoice delivery. Check the details before issuing.')
+  tip('Uses the accepted quotation, including its discount and any configured GST. Check details before issuing.')
   submit='Issue invoice'
  }else if(pay){
   const value=makeField('Amount received (₹)','amount','','number')
@@ -589,6 +605,7 @@ function workPaper(r){
   row('Service','Qty','Rate','Amount')
   for(const i of src.items)row(i.item,i.qty,money(i.rate),money(i.rate*i.qty))
   if(src.discount)row('Discount','','','−'+money(src.discount))
+  taxLines(src,row,sheet)
   row('Total','','',money(r.total))
   row('Received','','',money(entry.received))
   sheet.append(el('h3',entry.status==='Cancelled'?'CANCELLED':'Balance due '+money(entry.remaining)))
@@ -597,6 +614,7 @@ function workPaper(r){
  }
  if(r.terms)sheet.append(el('h4','Terms'),el('p',r.terms))
  if(!invoice)sheet.append(el('p','\nService provider ____________________    Date __________\n\nClient _____________________________    Date __________'))
+ brandPaper(r,sheet)
  q('#paper').showModal()
 }
 start()

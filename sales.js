@@ -1,4 +1,7 @@
 'use strict'
+function gstAmount(net,bps){
+ return Number((BigInt(net)*BigInt(bps)+5000n)/10000n)
+}
 // Shared by the workspace and API. The server supplies the authoritative account and clock.
 function salesRecord(input, leads, records, newId, today){
  const fail=msg=>{throw new Error(msg)}
@@ -74,7 +77,16 @@ function salesRecord(input, leads, records, newId, today){
   })
   r.subtotal=r.items.reduce((sum,i)=>sum+i.qty*i.rate,0)
   r.discount=amount(input.discount,r.subtotal)
-  r.total=r.subtotal-r.discount
+  const net=r.subtotal-r.discount
+  r.gstBps=amount(input.gstBps===undefined?0:input.gstBps,10000)
+  if(r.gstBps){
+   if(!['IGST','CGST + SGST'].includes(input.gstMode))fail('Choose the GST type.')
+   r.gstMode=input.gstMode
+   r.gstin=text(input.gstin,15).toUpperCase()
+   if(!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/.test(r.gstin))fail('Check the 15-character supplier GSTIN.')
+  }
+  r.tax=gstAmount(net,r.gstBps)
+  r.total=net+r.tax
   r.terms=text(input.terms,700,false)
  }
  return r

@@ -114,7 +114,7 @@ function opsView(){
   return true
  }
  const allPayments=recordsOf('Payment').filter(p=>p.status==='Recorded')
- const months=[...new Set([day(),...allPayments.map(p=>p.date),...state.expenses.map(x=>x.date)].map(d=>d.slice(0,7)))].sort().reverse()
+ const months=[...new Set([day(),...allPayments.map(p=>p.date),...recordsOf('Invoice').map(x=>x.created),...state.expenses.map(x=>x.date)].map(d=>d.slice(0,7)))].sort().reverse()
  const select=q('#monthFilter'),previous=select.value||day().slice(0,7)
  select.replaceChildren(new Option('All time','all'))
  for(const m of months)select.add(new Option(new Date(m+'-01T00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'}),m))
@@ -136,6 +136,7 @@ function opsView(){
   }
   if(!list.length)group.append(el('p','No expenses recorded for this period.','nothing'))
  }else{
+  financialReport(select.value,payments,valid)
   const breakdown=panel('Spending by category')
   for(const category of categories){
    const value=sumOf(valid.filter(x=>x.category===category),'amount')
