@@ -52,19 +52,7 @@
       </a>
       <ul class="nav-links" id="navLinks">
         <li><a href="#hero" class="nav-link">Home</a></li>
-        <li class="nav-item-dropdown">
-          <a href="#services" class="nav-link nav-link-dropdown">
-            Services <i class="fa-solid fa-chevron-down nav-dropdown-arrow"></i>
-          </a>
-          <div class="nav-dropdown">
-            <a href="projects/services/web-development.html" class="nav-dropdown-item"><i class="fa-solid fa-code"></i><span>Web Development</span></a>
-            <a href="projects/services/ecommerce.html" class="nav-dropdown-item"><i class="fa-solid fa-cart-shopping"></i><span>E-Commerce Development</span></a>
-            <a href="projects/services/video-editing.html" class="nav-dropdown-item"><i class="fa-solid fa-film"></i><span>Video Editing</span></a>
-            <a href="projects/services/meta-ads.html" class="nav-dropdown-item"><i class="fa-brands fa-meta"></i><span>Meta Ads Management</span></a>
-            <a href="projects/services/google-ads.html" class="nav-dropdown-item"><i class="fa-brands fa-google"></i><span>Google Ads Management</span></a>
-            <a href="projects/services/logo-design.html" class="nav-dropdown-item"><i class="fa-solid fa-pen-nib"></i><span>Logo Designing</span></a>
-          </div>
-        </li>
+        <li><a href="#services" class="nav-link">Services</a></li>
         <li><a href="#projects" class="nav-link">Partners</a></li>
         <li><a href="#pricing" class="nav-link">Pricing</a></li>
         <li><a href="#faq" class="nav-link">FAQ</a></li>
@@ -81,54 +69,34 @@
 
   <!-- HERO -->
   <section id="hero">
-    <div class="hero-layout">
-      <!-- LEFT: Content -->
-      <div class="hero-content">
-        <div class="hero-badge reveal"><span class="badge-dot"></span><span>Available for New Projects</span></div>
-        <h1 class="hero-title reveal">
-          <span class="title-line-1">We Build</span>
-          <span class="title-line-2 gradient-text">Next-Gen</span>
-          <span class="title-line-3 gradient-text">Products</span>
-        </h1>
-        <div class="hero-typing reveal">
-          <span class="typing-label">specialize in:</span>
-          <span class="typing-text" id="typed-text"></span><span class="cursor">|</span>
-        </div>
-        <p class="hero-desc reveal">Transform your vision into reality with cutting-edge technology. We craft scalable web apps, mobile solutions, and AI-powered platforms that drive measurable business growth.</p>
-        <div class="hero-buttons reveal">
-          <a href="#contact" class="btn-primary btn-lg"><span>Start Your Project</span><i class="fa-solid fa-arrow-right"></i></a>
-          <a href="#projects" class="btn-secondary btn-lg"><span>View Our Work</span><i class="fa-solid fa-briefcase"></i></a>
-        </div>
-        <div class="hero-stats reveal">
-          <div class="stat-item"><span class="stat-value">10+</span><span class="stat-label">Projects Delivered</span></div>
-          <div class="stat-divider"></div>
-          <div class="stat-item"><span class="stat-value">8+</span><span class="stat-label">Happy Clients</span></div>
-          <div class="stat-divider"></div>
-          <div class="stat-item"><span class="stat-value">2+</span><span class="stat-label">Years Experience</span></div>
-        </div>
+    <div class="hero-bg">
+      <div class="hero-aurora">
+        <div class="aurora-1"></div><div class="aurora-2"></div><div class="aurora-3"></div>
       </div>
-      <!-- RIGHT: Showcase Card -->
-      <div class="hero-showcase">
-        <div class="hero-showcase-card">
-          <div class="showcase-card-header">
-            <div class="showcase-dots"><span></span><span></span><span></span></div>
-            <span class="showcase-label">alphadevs.in</span>
-          </div>
-          <div class="showcase-card-body">
-            <div class="showcase-icon-grid">
-              <div class="showcase-icon-item" style="--c:#00d4ff"><i class="fa-solid fa-code"></i><span>Web Dev</span></div>
-              <div class="showcase-icon-item" style="--c:#7c3aed"><i class="fa-solid fa-cart-shopping"></i><span>E-Commerce</span></div>
-              <div class="showcase-icon-item" style="--c:#ec4899"><i class="fa-solid fa-film"></i><span>Video Edit</span></div>
-              <div class="showcase-icon-item" style="--c:#f59e0b"><i class="fa-brands fa-meta"></i><span>Meta Ads</span></div>
-              <div class="showcase-icon-item" style="--c:#22c55e"><i class="fa-brands fa-google"></i><span>Google Ads</span></div>
-              <div class="showcase-icon-item" style="--c:#f43f5e"><i class="fa-solid fa-pen-nib"></i><span>Logo Design</span></div>
-            </div>
-            <div class="showcase-cta-row">
-              <a href="#contact" class="showcase-cta-btn">Start a Project <i class="fa-solid fa-arrow-right"></i></a>
-              <div class="showcase-rating"><i class="fa-solid fa-star"></i><span>5.0 · 8+ Clients</span></div>
-            </div>
-          </div>
-        </div>
+      <canvas id="particles-canvas"></canvas>
+      <div class="hero-grid"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge reveal"><span class="badge-dot"></span><span>Available for New Projects</span></div>
+      <h1 class="hero-title reveal">
+        <span class="title-line">We Build</span>
+        <span class="title-line gradient-text">Next-Gen Products</span>
+      </h1>
+      <div class="hero-typing reveal">
+        <span class="typing-label"> specialize in:</span>
+        <span class="typing-text" id="typed-text"></span><span class="cursor">|</span>
+      </div>
+      <p class="hero-desc reveal">Transform your vision into reality with cutting-edge technology. We craft scalable web apps, mobile solutions, and AI-powered platforms that drive measurable business growth.</p>
+      <div class="hero-buttons reveal">
+        <a href="#contact" class="btn-primary btn-lg"><span>Start Your Project</span><i class="fa-solid fa-arrow-right"></i></a>
+        <a href="#projects" class="btn-secondary btn-lg"><span>View Our Work</span><i class="fa-solid fa-briefcase"></i></a>
+      </div>
+      <div class="hero-stats reveal">
+        <div class="stat-item"><span class="stat-value">10+</span><span class="stat-label">Projects Delivered</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><span class="stat-value">8+</span><span class="stat-label">Happy Clients</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><span class="stat-value">2+</span><span class="stat-label">Years Experience</span></div>
       </div>
     </div>
     <div class="hero-scroll"><div class="scroll-content"><span>Scroll to explore</span><div class="scroll-animation"><div></div></div></div></div>

@@ -165,13 +165,7 @@ hamburger.addEventListener('click', () => {
 
 // Close menu when a link is clicked
 document.querySelectorAll('.nav-link').forEach(link => {
-  link.addEventListener('click', e => {
-    if (link.classList.contains('nav-link-dropdown') && window.innerWidth <= 768) {
-      e.preventDefault();
-      link.closest('.nav-item-dropdown').classList.toggle('open');
-      return;
-    }
-
+  link.addEventListener('click', () => {
     navLinks.classList.remove('active');
     hamburger.classList.remove('open');
     hamburger.setAttribute('aria-expanded', 'false');
