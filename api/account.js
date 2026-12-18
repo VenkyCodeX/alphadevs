@@ -1,3 +1,4 @@
+const {staffChange,creditReceipt}=require('../workforce.js')
 const salesRecord=require('../sales.js')
 const { MongoClient, ObjectId } = require('mongodb')
 const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypto')
@@ -125,13 +126,13 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    if(['dashboard','lead','record','member','expense','contact','pulse'].includes(action)){
+    if(['dashboard','lead','record','member','expense','contact','pulse','staff'].includes(action)){
       const actor=String(session.owner)
       const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
       if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
       const target=self?session.owner:new ObjectId(workspaceId)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,plans:1,tasks:1,shifts:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
@@ -150,15 +151,24 @@ module.exports = async (req,res) => {
         const ids=new Set(visible.map(l=>l.id))
         const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
         return send(200,{workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+          ownerName:user.person,plans:self?user.plans||[]:[],
+          tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
+          shifts:(user.shifts||[]).filter(x=>!limited||x.who===actor),
           leads:visible,history:(user.history||[]).filter(h=>ids.has(h.leadId)),
           team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
           records:limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
       }
-      if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact')||(action==='member'&&!self))return send(403)
+      if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact'&&action!=='staff')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
       const commit=async(fields,response)=>{
         const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
         return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
+      }
+      if(action==='staff'){
+        let patch
+        try{patch=staffChange(user,actor,role,owner,input.staff,new Date().toISOString(),randomBytes(16).toString('hex'))}
+        catch(e){if(['400','403','409','422'].includes(e.message))return send(Number(e.message));throw e}
+        return commit(patch,{})
       }
       if(action==='contact'){
         const {leadId,channel,note,due}=input
@@ -217,6 +227,7 @@ module.exports = async (req,res) => {
         let record
         try{record=salesRecord(input.record,leads,records,randomBytes(16).toString('hex'),new Date(Date.now()+19800000).toISOString().slice(0,10))}
         catch{return send(400)}
+        creditReceipt(record,records,leads,owner)
         const next=records.filter(x=>x.id!==record.id).concat(record)
         const saved=await users.updateOne({...query,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1}})
         return saved.matchedCount?send(200,{record,revision:revision+1}):send(409)

@@ -80,7 +80,8 @@ function render(){
  q('#subtitle').textContent=overview?'Sales overview · '+date(day())+' IST':({'Follow-ups':'Open leads by next follow-up date · India time','Archive':'Open a lead to restore it.','Won deals':'Total agreed value '+total(won)+' · Excludes payment tracking','Leads':'Select a name to edit contact details and notes.'})[view]
  q('#count').textContent=urgent;q('#count').hidden=!urgent
  all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===view);b.setAttribute('aria-pressed',String(b.dataset.page===view))})
- if(inboxView()||opsView()||workView()||salesView())return
+ q('#people').hidden=view!=='Workforce'
+ if(inboxView()||peopleView()||opsView()||workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -178,6 +179,9 @@ q('#exit').onclick=async()=>{
 }
 window.addEventListener('pagehide',()=>{q('#app').hidden=true;modal.close()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+window.addEventListener('hashchange',()=>{
+ if(demo&&state&&!busy&&location.hash==='#workforce')go('Workforce')
+})
 async function start(){
  try{
   state=demo?sample():await api({action:'dashboard',workspaceId:new URLSearchParams(location.search).get('team')||undefined})
@@ -186,6 +190,7 @@ async function start(){
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo
   if(demo)q('#exit').lastChild.textContent='Exit demo'
+  if(demo&&location.hash==='#workforce')view='Workforce'
   render();q('#loading').hidden=true;q('#app').hidden=false
  }catch{
   q('#loading').textContent='Could not open this workspace. '
@@ -344,6 +349,7 @@ rf.onsubmit=async e=>{
    const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
    state.revision=saved.revision;r=saved.record
   }
+  if(demo)creditReceipt(r,state.records,state.leads,state.workspaceId)
   state.records=state.records.filter(x=>x.id!==r.id).concat(r)
   box.close();q('#find').value=q('#filterRecords').value='';render()
   if(r.kind==='Quote')paper(r)
@@ -552,6 +558,7 @@ wf.onsubmit=async e=>{
    const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
    state.revision=saved.revision;r=saved.record
   }
+  if(demo)creditReceipt(r,state.records,state.leads,state.workspaceId)
   state.records=state.records.filter(x=>x.id!==r.id).concat(r)
   workBox.close()
   q('#find').value=q('#filterRecords').value=''

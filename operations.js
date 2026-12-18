@@ -9,7 +9,7 @@ function initOps(){
   state.team=[{name:'Ananya Rao',role:'Manager',id:'demo1'},{name:'Arjun Shah',role:'Sales',id:'demo2'},{name:'Maya Iyer',role:'Viewer',id:'demo3'}]
   state.leads.forEach((l,i)=>l.assignee=['demo2','demo3','demo1',''][i%4])
   state.expenses=[['Cloud hosting','Software',999],['Lead campaign','Marketing',1600],['Client visits','Travel',450]].map(([label,category,amount],i)=>({label,category,amount,date:day(),id:'cost'+i}))
-  rootDemo=state
+  seedPeople();rootDemo=state
  }
  const select=q('#spaces')
  if(demo){
@@ -58,7 +58,7 @@ function configureOps(){
  q('#role').textContent=state.role
  q('#owner').textContent=state.person;q('#org').textContent=state.business
  q('.avatar').textContent=initials(state.person)
- for(const btn of all('nav button'))btn.hidden=(btn.dataset.page==='Team'&&state.role!=='Owner')||(restricted()&&!['Overview','Inbox','Leads','Follow-ups','Won deals'].includes(btn.dataset.page))
+ for(const btn of all('nav button'))btn.hidden=(btn.dataset.page==='Team'&&state.role!=='Owner')||(restricted()&&!['Overview','Workforce','Inbox','Leads','Follow-ups','Won deals'].includes(btn.dataset.page))
  const filter=q('#assignedFilter');filter.hidden=restricted()||!state.team.length
  filter.replaceChildren(new Option('All assignees',''),new Option('Unassigned','none'))
  for(const m of state.team)filter.add(new Option(m.name,m.id))
