@@ -123,6 +123,38 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
+    if(['dashboard','lead'].includes(action)){
+      const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1,leads:1}})
+      if(!user)return send(401)
+      const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
+        id:'original-'+i,name,source,stage:['New','Callback','Booked'][stage],
+        email:'',phone:'',business:'',service:'',note:'',due:'',amount:0,archived:false,updated:''
+      }))
+      const owner=String(session.owner)
+      if(action==='dashboard')return send(200,{workspaceId:owner,person:user.person,business:user.business,revision:user.revision,leads})
+      if(workspaceId!==owner||revision!==user.revision)return send(409)
+      const l=input.lead
+      if(!l||typeof l.id!=='string'||typeof l.archived!=='boolean')return send(400)
+      const index=leads.findIndex(x=>x.id===l.id)
+      if(l.id&&index<0)return send(409)
+      if(!l.id&&leads.length>=2000)return send(422)
+      const lead={id:l.id||randomBytes(16).toString('hex'),archived:l.archived,updated:new Date().toISOString()}
+      for(const [field,max] of Object.entries({name:80,business:100,email:180,phone:25,service:80,note:1500,due:10,stage:20,source:24})){
+        if(typeof l[field]!=='string'||l[field].length>max)return send(400)
+        lead[field]=l[field].trim()
+      }
+      if(!lead.name||!['New','Callback','Booked','Proposal','Won','Lost'].includes(lead.stage)||
+        !['Website','WhatsApp','Meta','Phone','Referral','Google','Other'].includes(lead.source)||
+        !Number.isSafeInteger(l.amount)||l.amount<0||l.amount>999999999||
+        (lead.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email))||
+        (lead.phone&&!/^[+\d() .-]{7,25}$/.test(lead.phone))||
+        (lead.due&&(!/^\d{4}-\d{2}-\d{2}$/.test(lead.due)||!Number.isFinite(Date.parse(lead.due))||new Date(lead.due).toISOString().slice(0,10)!==lead.due)))return send(400)
+      lead.amount=l.amount
+      if(index===-1)leads.push(lead)
+      else leads[index]=lead
+      const saved=await users.updateOne({_id:session.owner,revision},{$set:{leads,rows:[]},$inc:{revision:1}})
+      return saved.matchedCount?send(200,{lead,revision:revision+1}):send(409)
+    }
     if(action==='load'){
       const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1}})
       if(!user)return send(401)
@@ -131,7 +163,7 @@ module.exports = async (req,res) => {
     }
     if(action!=='save'||!validRows(rows)||!Number.isSafeInteger(revision)||revision<0)return send(400)
     if(workspaceId!==String(session.owner))return send(409)
-    const result=await users.updateOne({_id:session.owner,revision},{$set:{rows},$inc:{revision:1}})
+    const result=await users.updateOne({_id:session.owner,revision,leads:{$exists:false}},{$set:{rows},$inc:{revision:1}})
     return result.matchedCount?send(200,{revision:revision+1}):send(409)
   }catch{return send(503)}
 }

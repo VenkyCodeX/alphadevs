@@ -41,9 +41,8 @@
  window.addEventListener('pagehide',()=>{form.reset();hide();out.textContent=''})
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
  async function restore(){
-   const data=await request({action:'load'})
-   window.accountBoard(data)
-   if(location.hash)history.replaceState(null,'',location.pathname)
+   await request({action:'load'})
+   location.replace('workspace.html')
  }
  form.onsubmit=async event=>{
    event.preventDefault()

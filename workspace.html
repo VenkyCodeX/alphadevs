@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="workspace.js"></script></head>
+<body>
+<div id="loading" role="status">Opening workspace…</div>
+<div id="app" hidden>
+<aside>
+<a class="brand" href="/"><img src="favicon.png" width="34" height="34" alt="">Alpha<span>Devs</span></a>
+<div class="sideLabel">Workspace</div>
+<nav aria-label="Workspace">
+<button data-page="Overview" data-icon="home">Overview</button>
+<button data-page="Leads" data-icon="users">Leads</button>
+<button data-page="Follow-ups" data-icon="clock">Follow-ups <b id="count"></b></button>
+<button data-page="Won deals" data-icon="trophy">Won deals</button>
+<button data-page="Archive" data-icon="box">Archive</button>
+</nav>
+<div class="profile"><div class="avatar"></div><div><strong id="owner"></strong><span id="org"></span></div></div>
+</aside>
+<main>
+<header><div><span>Sales</span> <i> / </i> <strong id="crumb">Overview</strong></div><button data-icon="exit" id="exit">Sign out</button></header>
+<div class="wrap">
+<div id="preview" hidden>Sample workspace · Changes reset on refresh. Use fictional details only.</div>
+<div class="top"><div><h1></h1><p id="subtitle"></p></div><button id="add" class="primary" data-icon="plus">Add lead</button></div>
+<div id="stats"></div>
+<div id="charts">
+<section><div class="heading"><h2>Sales pipeline</h2><button data-page="Leads">View leads →</button></div><div id="bars"></div></section>
+<section><div class="heading"><h2>Next follow-ups</h2><button data-page="Follow-ups">View all →</button></div><div id="queue"></div></section>
+</div>
+<section id="list"><div class="heading"><h2 id="listTitle"></h2><div class="filters"><input id="search" type="search" placeholder="Search leads…" aria-label="Search leads"><select id="source" aria-label="Filter source"></select><select id="stage" aria-label="Filter stage"></select></div></div>
+<div class="scroll"><table><thead><tr><th>Lead</th><th>Source</th><th>Stage</th><th>Follow-up</th><th>Deal value</th><th></th></tr></thead><tbody></tbody></table></div>
+<p id="empty" hidden></p><div class="pager"><span id="range"></span><button id="prev" aria-label="Previous page">‹</button><button id="next" aria-label="Next page">›</button></div></section>
+</div></main>
+</div>
+<dialog aria-labelledby="editorTitle"><form id="editor" method="dialog">
+<div class="heading"><h2 id="editorTitle"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+<div class="fields">
+<label>Name *<input name="name" required maxlength="80"></label>
+<label>Business<input name="business" maxlength="100"></label>
+<label>Phone<input name="phone" type="tel" maxlength="25" placeholder="+91"></label>
+<label>Email<input name="email" type="email" maxlength="180"></label>
+<label>Source<select name="source"></select></label><label>Stage<select name="stage"></select></label>
+<label class="wide">Service<input name="service" list="services" maxlength="80" placeholder="Choose or enter a service"></label>
+<datalist id="services"><option>Web development</option><option>E-commerce</option><option>AI automation</option><option>Digital marketing</option><option>Local growth</option><option>Creative design</option><option>AI calling &amp; CRM</option></datalist>
+<label>Deal value (₹)<input name="amount" type="number" min="0" max="999999999" step="1"></label>
+<label>Next follow-up (IST)<input name="due" type="date"></label>
+<label class="wide">Notes<textarea name="note" rows="3" maxlength="1500" placeholder="What did you discuss? What happens next?"></textarea></label></div>
+<output id="error" role="alert"></output>
+<div class="actions"><button type="button" id="archive">Archive</button><button type="submit" class="primary">Save lead</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
