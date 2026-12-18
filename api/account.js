@@ -1,3 +1,4 @@
+const {clientUpdate,portalData}=require('../delivery.js')
 const {staffChange,creditReceipt}=require('../workforce.js')
 const salesRecord=require('../sales.js')
 const { MongoClient, ObjectId } = require('mongodb')
@@ -126,13 +127,23 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    if(['dashboard','lead','record','member','expense','contact','pulse','staff'].includes(action)){
+    if(action==='portals'){
+      const actor=String(session.owner)
+      const accounts=await users.find({'delivery.account':actor},{projection:{business:1,leads:1,records:1,delivery:1}}).limit(50).toArray()
+      const portals=[]
+      for(const user of accounts)for(const x of user.delivery||[]){
+        const l=user.leads?.find(l=>l.id===x.leadId&&!l.archived&&l.stage==='Won')
+        if(x.account===actor&&l)portals.push(portalData(user,l,x))
+      }
+      return send(200,{portals})
+    }
+    if(['dashboard','lead','record','member','expense','contact','pulse','staff','delivery'].includes(action)){
       const actor=String(session.owner)
       const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
       if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
       const target=self?session.owner:new ObjectId(workspaceId)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,plans:1,tasks:1,shifts:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
@@ -151,6 +162,7 @@ module.exports = async (req,res) => {
         const ids=new Set(visible.map(l=>l.id))
         const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
         return send(200,{workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+          delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
           ownerName:user.person,plans:self?user.plans||[]:[],
           tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
           shifts:(user.shifts||[]).filter(x=>!limited||x.who===actor),
@@ -163,6 +175,21 @@ module.exports = async (req,res) => {
       const commit=async(fields,response)=>{
         const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
         return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
+      }
+      if(action==='delivery'){
+        const cmd=input.delivery
+        if(cmd?.kind==='access'){
+          if(!self)return send(403)
+          if(cmd.account!==''){
+            if(typeof cmd.account!=='string'||!/^[0-9a-f]{24}$/.test(cmd.account)||cmd.account===actor||typeof cmd.email!=='string')return send(400)
+            if(!await allowed(limits,'portal:'+actor,30))return send(429)
+            if(!await users.findOne({_id:new ObjectId(cmd.account),email:cmd.email.trim().toLowerCase()},{projection:{_id:1}}))return send(404)
+          }
+        }
+        let delivery
+        try{delivery=clientUpdate(user,cmd,randomBytes(16).toString('hex'),self)}
+        catch(e){if(['400','403','409','422'].includes(e.message))return send(Number(e.message));throw e}
+        return commit({delivery},{delivery:self?delivery:delivery.map(x=>({...x,account:!!x.account}))})
       }
       if(action==='staff'){
         let patch
@@ -254,7 +281,11 @@ module.exports = async (req,res) => {
       lead.amount=l.amount
       if(index===-1)leads.push(lead)
       else leads[index]=lead
-      const saved=await users.updateOne({...query,revision},{$set:{leads,rows:[]},$inc:{revision:1}})
+      const fields={leads,rows:[]}
+      if((lead.archived||lead.stage!=='Won')&&user.delivery?.some(x=>x.leadId===lead.id&&x.account)){
+        fields.delivery=user.delivery.map(x=>x.leadId===lead.id?{...x,account:''}:x)
+      }
+      const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
       return saved.matchedCount?send(200,{lead,revision:revision+1}):send(409)
     }
     if(action==='load'){

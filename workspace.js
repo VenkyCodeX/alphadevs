@@ -81,7 +81,9 @@ function render(){
  q('#count').textContent=urgent;q('#count').hidden=!urgent
  all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===view);b.setAttribute('aria-pressed',String(b.dataset.page===view))})
  q('#people').hidden=view!=='Workforce'
- if(inboxView()||peopleView()||opsView()||workView()||salesView())return
+ clientLinks(overview)
+ q('#delivery').hidden=view!=='Delivery'
+ if(inboxView()||deliveryView()||peopleView()||opsView()||workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -151,6 +153,10 @@ async function save(lead){
   const index=state.leads.findIndex(l=>l.id===lead.id)
   if(index<0)state.leads.push(lead)
   else state.leads[index]=lead
+  if(lead.archived||lead.stage!=='Won'){
+   const client=state.delivery?.find(x=>x.leadId===lead.id)
+   if(client)client.account=''
+  }
   modal.close()
   if(index<0)go(view==='Overview'||(view==='Customers'&&lead.stage==='Won')?view:'Leads')
   else render()
@@ -180,16 +186,18 @@ q('#exit').onclick=async()=>{
 window.addEventListener('pagehide',()=>{q('#app').hidden=true;modal.close()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('hashchange',()=>{
+ if(demo&&state&&!busy&&location.hash==='#delivery')go('Delivery')
  if(demo&&state&&!busy&&location.hash==='#workforce')go('Workforce')
 })
 async function start(){
  try{
   state=demo?sample():await api({action:'dashboard',workspaceId:new URLSearchParams(location.search).get('team')||undefined})
-  initSales();if(demo)seedWork();initOps();initInbox()
+  initSales();if(demo)seedWork();initOps();initInbox();initClients()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo
   if(demo)q('#exit').lastChild.textContent='Exit demo'
+  if(demo&&location.hash==='#delivery')view='Delivery'
   if(demo&&location.hash==='#workforce')view='Workforce'
   render();q('#loading').hidden=true;q('#app').hidden=false
  }catch{
