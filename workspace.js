@@ -3,6 +3,7 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const demo=new URLSearchParams(location.search).get('demo')==='1'
 const form=q('#editor'),modal=q('dialog')
 const paths={
+ chat:'M3 4h18v13H9l-6 4z M7 9h10 M7 12h6',
  staff:'M8 21v-3a6 6 0 0 1 12 0v3 M10 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M3 8v6 M0 11h6',
  expense:'M3 6h18v14H3z M3 6l13-4v4 M21 11h-7v5h7',
  profit:'M3 3v18h18 M7 15l5-6 4 3 5-7 M16 5h5v5',
@@ -50,6 +51,7 @@ const size=10
 async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
+ if(res.status===403&&data.action==='pulse')location.replace('workspace.html')
  if(!res.ok)throw Error(({403:'Access denied. Refresh or switch to your own workspace.',404:'Account not found. Check the account ID and email.',429:'Too many attempts. Please try again later.',400:'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
  return res.json()
 }
@@ -78,7 +80,7 @@ function render(){
  q('#subtitle').textContent=overview?'Sales overview · '+date(day())+' IST':({'Follow-ups':'Open leads by next follow-up date · India time','Archive':'Open a lead to restore it.','Won deals':'Total agreed value '+total(won)+' · Excludes payment tracking','Leads':'Select a name to edit contact details and notes.'})[view]
  q('#count').textContent=urgent;q('#count').hidden=!urgent
  all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===view);b.setAttribute('aria-pressed',String(b.dataset.page===view))})
- if(opsView()||workView()||salesView())return
+ if(inboxView()||opsView()||workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -179,7 +181,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 async function start(){
  try{
   state=demo?sample():await api({action:'dashboard',workspaceId:new URLSearchParams(location.search).get('team')||undefined})
-  initSales();if(demo)seedWork();initOps()
+  initSales();if(demo)seedWork();initOps();initInbox()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo

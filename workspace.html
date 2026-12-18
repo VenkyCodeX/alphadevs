@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="operations.js"></script><script defer src="workspace.js"></script></head>
+<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="operations.js"></script><link rel="stylesheet" href="inbox.css"><script defer src="inbox.js"></script><script defer src="workspace.js"></script></head>
 <body>
 <div id="loading" role="status">Opening workspace…</div>
 <div id="app" hidden>
@@ -11,6 +11,7 @@
 <nav aria-label="Workspace">
 <button data-page="Overview" data-icon="home">Overview</button>
 <button data-page="Leads" data-icon="users">Leads</button>
+<button data-page="Inbox" data-icon="chat">Inbox <b id="alerts"></b></button>
 <button data-page="Follow-ups" data-icon="clock">Follow-ups <b id="count"></b></button>
 <button data-page="Won deals" data-icon="trophy">Won deals</button>
 <button data-page="Customers" data-icon="customer">Customers</button>
@@ -33,7 +34,7 @@
 <div id="switches"><select id="spaces" aria-label="Choose workspace"></select><span id="role"></span><button id="copyId">My account ID</button></div>
 <div id="preview" hidden>Sample workspace · Changes reset on refresh. Use fictional details only.</div>
 <div class="top"><div><h1></h1><p id="subtitle"></p></div><button id="add" class="primary" data-icon="plus">Add lead</button></div>
-<div id="ops" hidden><div id="period"><label>Period <select id="monthFilter" aria-label="Report period"></select></label></div><div id="opCards"></div><div id="reports"></div></div><div id="sales" hidden><div id="summary"></div><section><div class="heading"><h2 id="salesTitle"></h2><div class="filters"><input id="find" type="search" placeholder="Search…" aria-label="Search contacts or records"><select id="filterRecords" aria-label="Filter by status"></select></div></div><div id="entries"></div></section></div>
+<button id="notice" hidden></button><div id="inbox" hidden></div><div id="ops" hidden><div id="period"><label>Period <select id="monthFilter" aria-label="Report period"></select></label></div><div id="opCards"></div><div id="reports"></div></div><div id="sales" hidden><div id="summary"></div><section><div class="heading"><h2 id="salesTitle"></h2><div class="filters"><input id="find" type="search" placeholder="Search…" aria-label="Search contacts or records"><select id="filterRecords" aria-label="Filter by status"></select></div></div><div id="entries"></div></section></div>
 <div id="stats"></div>
 <div id="charts">
 <section><div class="heading"><h2>Sales pipeline</h2><button data-page="Leads">View leads →</button></div><div id="bars"></div></section>

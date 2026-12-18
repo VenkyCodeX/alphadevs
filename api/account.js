@@ -125,17 +125,18 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    if(['dashboard','lead','record','member','expense'].includes(action)){
+    if(['dashboard','lead','record','member','expense','contact','pulse'].includes(action)){
       const actor=String(session.owner)
       const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
       if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
       const target=self?session.owner:new ObjectId(workspaceId)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
       const role=self?'Owner':member.role,limited=role==='Sales'||role==='Viewer'
+      if(action==='pulse')return send(200,{revision:user.revision,role})
       const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
         id:'original-'+i,name,source,stage:['New','Callback','Booked'][stage],
         email:'',phone:'',business:'',service:'',note:'',due:'',amount:0,archived:false,updated:''
@@ -145,17 +146,32 @@ module.exports = async (req,res) => {
         const me=self?user:await users.findOne({_id:session.owner},{projection:{person:1,business:1}})
         if(!me)return send(401)
         const shared=await users.find({'team.id':actor},{projection:{business:1}}).limit(100).toArray()
+        const visible=limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads
+        const ids=new Set(visible.map(l=>l.id))
         const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
         return send(200,{workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
-          leads:limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads,
+          leads:visible,history:(user.history||[]).filter(h=>ids.has(h.leadId)),
           team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
           records:limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
       }
-      if(role==='Viewer'||(limited&&action!=='lead')||(action==='member'&&!self))return send(403)
+      if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
       const commit=async(fields,response)=>{
         const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
         return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
+      }
+      if(action==='contact'){
+        const {leadId,channel,note,due}=input
+        const lead=leads.find(l=>l.id===leadId)
+        if(!lead||lead.archived||(limited&&lead.assignee!==actor))return send(403)
+        if(!['WhatsApp','Call','Email','Note'].includes(channel)||typeof note!=='string'||!note.trim()||note.length>800||
+          typeof due!=='string'||(due&&(!/^\d{4}-\d{2}-\d{2}$/.test(due)||!Number.isFinite(Date.parse(due))||new Date(due).toISOString().slice(0,10)!==due)))return send(400)
+        const history=user.history||[]
+        if(history.length>=2000)return send(422)
+        const item={leadId,channel,note:note.trim(),by:self?user.person:member.name,at:new Date().toISOString()}
+        lead.due=due
+        lead.updated=item.at
+        return commit({leads,rows:[],history:[...history,item]},{item,lead})
       }
       if(action==='member'){
         const m=input.member
