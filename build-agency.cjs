@@ -653,7 +653,105 @@ industries.forEach(([t,d,b],i)=>{
  '<section id="example"><div>'+title('Example workflow',d)+'<p>Choose a situation to see the sample reply and what happens behind the scenes.</p><div class="switch"><button aria-pressed="true">'+data[4]+'</button><button aria-pressed="false">'+data[8]+'</button></div></div><div aria-live="polite">'+scene(4)+scene(8)+'</div></section>'+
  '<section class="fit">'+title('For '+t,'How AlphaDevs can help')+'<div class="directory">'+data[12].map(j=>{const [name,desc]=services[j];return link(slug(name),'<h3>'+name+' ↗</h3>'+p(desc),'industry-link')}).join('')+'</div><div class="jump">'+link('calling','Hear a sample call →')+link('crm','Try the CRM →')+link('solutions','Explore all industries →')+'</div></section>']
 })
+const portfolio=[
+ [
+  "Rentals",
+  "A scooter booking starts on WhatsApp.",
+  "Riders in Ameerpet need to compare models and prices before making the trip to the rental desk.",
+  "We put the fleet, rates and a direct WhatsApp booking option together on a mobile-friendly website.",
+  "Browse the fleet|Compare bike photos and rates on a phone.",
+  "Choose a ride|Pick a model and the dates for the rental.",
+  "Request a booking|Send the request to the rental desk on WhatsApp.",
+  "https://sriganeshbikerental.in",
+  "Fleet catalogue · WhatsApp"
+ ],
+ [
+  "Rentals",
+  "Several rental shops, one place to search.",
+  "Comparing bikes across Hyderabad used to mean contacting each vendor separately.",
+  "Bike Rental Hub brings vendor listings into a shared catalogue with location search and online booking.",
+  "Search nearby|Start with a pickup location.",
+  "Compare options|Browse models across different vendors.",
+  "Book a bike|Send the selected bike and rental details to the vendor.",
+  "https://bikerentalhub.co.in",
+  "Marketplace · Location search"
+ ],
+ [
+  "Rentals",
+  "A console for the weekend.",
+  "A gaming setup is a big purchase for someone who only wants it for a few days.",
+  "The rental catalogue groups consoles, controllers and accessories so visitors can build a setup for their plans.",
+  "Pick a console|Browse the available gaming systems.",
+  "Find the extras|Check the accessories for the chosen setup.",
+  "Choose dates|Request the equipment for the rental period.",
+  "https://gamingrentalhub.com",
+  "Product catalogue · Booking"
+ ],
+ [
+  "Design & property",
+  "A room-by-room portfolio for Gauri Interiors.",
+  "A homeowner deciding on a designer needs to see relevant rooms and understand the services on offer.",
+  "The planned site pairs project galleries with service descriptions and a consultation enquiry form.",
+  "Explore rooms|Browse examples of completed interiors.",
+  "Review services|Identify the design work that fits the space.",
+  "Start a brief|Send project details to the design team.",
+  "https://gauri-interior.vercel.app/",
+  "Portfolio · In development"
+ ],
+ [
+  "Food & events",
+  "A digital shelf for homemade pickles.",
+  "Customers ordering through messages had to ask which varieties were available before choosing a jar.",
+  "We organised the range into a storefront where customers can browse the products and start a direct order.",
+  "Explore the range|Browse the pickles and condiments.",
+  "Compare jars|Check the product details before choosing.",
+  "Place an order|Move from the selected product to a direct order.",
+  "https://picklehouse.vercel.app/",
+  "Storefront · Direct orders"
+ ],
+ [
+  "Food & events",
+  "From wedding inspiration to an enquiry.",
+  "A couple planning a wedding and a team organising a corporate function need very different examples.",
+  "We brought event categories, galleries and contact options together so visitors can find relevant work before getting in touch.",
+  "Choose an event|Find weddings, corporate events or celebrations.",
+  "Look through the gallery|See examples of past events.",
+  "Enquire|Discuss a date and requirements with the planners.",
+  "https://suvarnaevents.vercel.app/",
+  "Event gallery · Enquiries"
+ ],
+ [
+  "Design & property",
+  "A quieter way to explore a property.",
+  "Visitors need room to study the property before deciding whether to enquire, especially on smaller screens.",
+  "This design study uses a simple layout, large visuals and a short path from browsing to contact.",
+  "First impression|See the property at a glance.",
+  "Explore details|Move through the visual presentation on mobile.",
+  "Get in touch|Find the enquiry option when ready.",
+  "https://taara-five.vercel.app/",
+  "Real estate · Design study"
+ ]
+]
+const artFor=i=>'<img width="640" height="360" alt="" src="projects/'+slugs[i]+'.svg">'
+const study=i=>'projects/'+slugs[i]
+const slides=portfolio.map(([group,headline],i)=>'<a class="feature" href="'+study(i)+'.html" '+(i?'hidden':'')+'>'+artFor(i)+'<div><span>'+projects[i]+'</span> ↗</div></a>').join('')
+const categories=['All projects',...new Set(portfolio.map(row=>row[0]))]
+const gallery=portfolio.map(([group,headline],i)=>'<a class="piece" data-group="'+group+'" href="'+study(i)+'.html"><div>'+artFor(i)+'</div><small>'+portfolio[i][8]+'</small><h3>'+projects[i]+' ↗</h3>'+p(headline)+'</a>').join('')
+const reviews=pages.showcase[2].match(/<section id="testimonials".*?<\/section>/)[0]
+pages.showcase[2]='<section class="exhibit"><div><small><em></em>Showcase</small><h1>Our work, <br><span>up close.</span></h1><p>From renting a scooter in Ameerpet to planning a wedding, explore how we design around the decisions customers make.</p><a href="#gallery" class="btn">Browse all seven projects ↓</a></div>'+
+ '<div class="slider"><div aria-live="polite">'+slides+'</div><div class="controls"><button aria-label="Previous project">←</button><span id="count">01 / 07</span><button aria-label="Next project">→</button></div></div></section>'+
+ '<section id="gallery"><small>Project archive</small><h2>Explore our projects</h2><div class="filters" role="group" aria-label="Filter projects">'+categories.map((name,i)=>'<button aria-pressed="'+(!i)+'">'+name+'</button>').join('')+'</div><div class="pieces" aria-live="polite">'+gallery+'</div></section>'+reviews
 const files={}
-for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='solutions'||industries.some(([name])=>slug(name)===s)?'<link rel="stylesheet" href="industries.css"><script defer src="industries.js"></script>':s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
+for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='showcase'?'<link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>':s==='solutions'||industries.some(([name])=>slug(name)===s)?'<link rel="stylesheet" href="industries.css"><script defer src="industries.js"></script>':s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
 files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...Object.keys(files),...slugs.map(x=>'projects/'+x+'.html')].map(x=>'<url><loc>https://alphadevs.in/'+(x==='index.html'?'':x)+'</loc></url>').join('')+'</urlset>'
+require('node:fs').mkdirSync('projects',{recursive:true})
+portfolio.forEach(([group,headline,challenge,solution,...rest],i)=>{
+ const next=(i+1)%portfolio.length
+ const visit=rest[3],category=rest[4]
+ const body='<section class="exhibit case"><div><small>'+link('showcase','← Showcase')+' / '+category+'</small><h1>'+projects[i]+'</h1>'+p(headline)+'<a class="btn" href="'+visit+'" target="_blank" rel="noopener noreferrer">'+(i===3||i===6?'View preview':'Visit website')+' ↗</a></div>'+artFor(i)+'</section>'+
+ '<section class="brief"><div>'+title('The challenge','What visitors need')+p(challenge)+'</div><div>'+title('Our approach',i===3?'The design plan':'What we built')+p(solution)+'</div></section>'+
+ '<section class="pathway">'+title(group,i===3?'The planned experience':'The customer journey')+'<div class="steps">'+rest.slice(0,3).map((item,j)=>{const [label,detail]=item.split('|');return '<article><small>0'+(j+1)+'</small><h3>'+label+'</h3>'+p(detail)+'</article>'}).join('')+'</div></section>'+
+ '<aside>'+title('Next project',link(study(next),projects[next]+' →'))+btn('contact','Discuss your project')+'</aside>'
+ files[study(i)+'.html']=files['showcase.html'].replace(/<main>[\s\S]*?<\/main>/,'<main>'+body+'</main>').replace(/<title>.*?<\/title>/,'<title>'+projects[i]+' | AlphaDevs</title>').replace(/<meta name="description"[^>]*>/,'<meta name="description" content="'+headline+'">').replace('https://alphadevs.in/showcase.html','https://alphadevs.in/'+study(i)+'.html').replace(/(href|src)="(?!https?:|tel:|mailto:|#)/g,'$1="../')
+})
 for(const [name,html] of Object.entries(files))require('node:fs').writeFileSync(name,html)
