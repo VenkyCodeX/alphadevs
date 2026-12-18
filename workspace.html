@@ -16,6 +16,10 @@
 <button data-page="Customers" data-icon="customer">Customers</button>
 <button data-page="Meetings" data-icon="calendar">Meetings</button>
 <button data-page="Quotations" data-icon="quote">Quotations</button>
+<button data-page="Invoices" data-icon="receipt">Invoices</button>
+<button data-page="Payments" data-icon="money">Payments</button>
+<button data-page="Agreements" data-icon="contract">Agreements</button>
+<button data-page="Projects" data-icon="tasks">Projects</button>
 <button data-page="Archive" data-icon="box">Archive</button>
 </nav>
 <div class="profile"><div class="avatar"></div><div><strong id="owner"></strong><span id="org"></span></div></div>
@@ -69,6 +73,12 @@
 <label class="wide quote">Terms shown on quotation<textarea name="terms" maxlength="700" rows="3"></textarea></label>
 <p class="wide" id="hint"></p></div>
 <output role="alert" id="recordError"></output><div class="actions"><button type="submit" class="primary">Save</button></div>
+</form></dialog>
+<dialog id="workBox" aria-labelledby="workTitle"><form id="workForm" method="dialog">
+<div class="heading"><h2 id="workTitle"></h2><button type="button" id="workClose" aria-label="Close">×</button></div>
+<div class="fields" id="workFields"></div>
+<output id="workError" role="alert"></output>
+<div class="actions"><button id="workSubmit" class="primary" type="submit">Save</button></div>
 </form></dialog>
 <dialog id="paper"><div id="printSheet"></div><div class="actions"><button id="hidePaper">Close</button><button class="primary" id="print">Print / Save PDF</button></div></dialog>
 <div id="toast" role="status" hidden></div>

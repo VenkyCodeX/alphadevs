@@ -3,6 +3,9 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const demo=new URLSearchParams(location.search).get('demo')==='1'
 const form=q('#editor'),modal=q('dialog')
 const paths={
+ receipt:'M5 3h14v18l-4-2-3 2-3-2-4 2z M8 7h8 M8 11h8 M8 15h4',
+ contract:'M14 4H4v17h16v-9 M9 15l1-4 9-9 3 3-9 9z M8 18h8',
+ tasks:'M3 6l2 2 4-4 M12 6h9 M3 14l2 2 4-4 M12 14h9 M12 20h9',
  customer:'M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M15 21v-2q0-5-6-5t-6 5v2 M15 12l2 2 5-6',
  calendar:'M3 5h18v16H3Z M7 3v4 M17 3v4 M3 10h18 M7 15h3 M14 15h3',
  quote:'M5 3h10l4 4v14H5Z M14 3v5h5 M9 12h6 M9 16h4',
@@ -72,7 +75,7 @@ function render(){
  q('#subtitle').textContent=overview?'Sales overview · '+date(day())+' IST':({'Follow-ups':'Open leads by next follow-up date · India time','Archive':'Open a lead to restore it.','Won deals':'Total agreed value '+total(won)+' · Excludes payment tracking','Leads':'Select a name to edit contact details and notes.'})[view]
  q('#count').textContent=urgent;q('#count').hidden=!urgent
  all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===view);b.setAttribute('aria-pressed',String(b.dataset.page===view))})
- if(salesView())return
+ if(workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -151,7 +154,7 @@ async function save(lead){
   else toast(message)
  }finally{busy=false;q('#app').inert=form.inert=false}
 }
-q('#add').onclick=addSales
+q('#add').onclick=()=>workKinds[view]?workEdit(workKinds[view]):addSales()
 q('#close').onclick=()=>modal.close()
 modal.oncancel=e=>{if(busy)e.preventDefault()}
 form.onsubmit=e=>{
@@ -171,7 +174,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 async function start(){
  try{
   state=demo?sample():await api({action:'dashboard'})
-  initSales()
+  initSales();if(demo)seedWork()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo
@@ -238,15 +241,21 @@ function salesView(){
   if(isClient){
    const count=rs=>rs.filter(x=>x.leadId===l.id).length
    info.append(el('strong',l.phone||l.email||l.service||'Contact details pending'),el('p',count(meetings)+' meetings · '+count(quotes)+' quotes · '+money(l.amount)))
-   buttons.append(action('Edit',()=>edit(l)),action('Meeting',()=>record('Meeting',l)),action('Quote',()=>record('Quote',l)))
+   buttons.append(action('Edit',()=>edit(l)),action('Meeting',()=>record('Meeting',l)),action('Quote',()=>record('Quote',l)),action('Project',()=>workEdit('Project',l)))
   }else{
    const meet=kind==='Meeting'
    const badge=color(el('span',item.status,'badge'),({Completed:4,Accepted:4,Sent:2,Cancelled:5,Declined:5,Draft:1})[item.status]??0)
    info.append(el('strong',meet?item.topic:item.number+' · '+money(item.total)),el('p',meet?date(item.date)+' · '+item.time+' IST · '+item.duration+' min':(item.until<day()?'Expired ':'Valid through ')+date(item.until)))
    if(meet&&item.place)info.append(el('p',item.place))
    buttons.append(badge)
-   if(!meet)buttons.append(action('Preview',()=>paper(item)))
-   buttons.append(action('Edit',()=>record(kind,l,item)))
+   if(!meet){
+    buttons.append(action('Preview',()=>paper(item)))
+    if(item.status==='Accepted'&&!l.archived){
+     if(!hasInvoice(item))buttons.append(action('Invoice',()=>workEdit('Invoice',item)))
+     buttons.append(action('Agreement',()=>workEdit('Agreement',item)))
+    }
+   }
+   if(meet||!state.records.some(x=>x.parentId===item.id))buttons.append(action('Edit',()=>record(kind,l,item)))
   }
   row.append(p,info,buttons);entries.append(row)
  }
@@ -254,7 +263,7 @@ function salesView(){
  if(!entries.childElementCount)entries.append(el('p',list.length?'No matches. Try another filter.':isClient?'Mark a lead as Won or add a customer.':'Add your first '+kind.toLowerCase()+' to get started.','nothing'))
  return true
 }
-q('#find').oninput=q('#filterRecords').onchange=salesView
+q('#find').oninput=q('#filterRecords').onchange=()=>workView()||salesView()
 function addSales(){
  const k=labels[view]
  if(k==='Customer')edit({...blank,stage:'Won'})
@@ -350,4 +359,222 @@ function paper(r){
 q('#hidePaper').onclick=()=>q('#paper').close()
 q('#print').onclick=()=>window.print()
 
+const workKinds={Invoices:'Invoice',Payments:'Payment',Agreements:'Agreement',Projects:'Project'}
+const workStates={Invoice:['Unpaid','Partial','Overdue','Paid','Cancelled'],Payment:['Recorded','Voided'],Agreement:['Draft','In review','Signed','Cancelled'],Project:['Planned','In progress','On hold','Completed']}
+const recordsOf=k=>state.records.filter(x=>x.kind===k)
+const sourceOf=r=>state.records.find(x=>x.id===r.parentId)
+const leadOf=r=>state.leads.find(l=>l.id===r.leadId)
+const hasInvoice=r=>recordsOf('Invoice').some(x=>x.parentId===r.id&&x.status!=='Cancelled')
+function seedWork(){
+ const create=x=>{
+  const r=salesRecord({id:'',...x},state.leads,state.records,crypto.randomUUID(),day())
+  state.records.push(r);return r
+ }
+ const quote=recordsOf('Quote').find(x=>x.status==='Accepted')
+ const base={leadId:quote.leadId,parentId:quote.id}
+ const inv=create({...base,kind:'Invoice',due:day(7),terms:'Balance due on handover.'})
+ create({...base,kind:'Payment',parentId:inv.id,amount:8000,date:day(),method:'UPI',ref:'DEMO-001'})
+ create({...base,kind:'Agreement',title:'Website design and delivery',status:'Draft',scope:'Design, development and launch of a mobile-friendly website.',timeline:'First review in 7 working days.',terms:'Advance of ₹8,000, with the balance due on handover.'})
+ create({leadId:quote.leadId,kind:'Project',title:'Website launch',status:'In progress',due:day(10),note:'Review the mobile layout with the client.',tasks:['Collect photos','Confirm layout','Build website','Launch'].map((title,i)=>({title,done:i<2}))})
+}
+const sumOf=(a,key)=>a.reduce((s,x)=>s+x[key],0)
+function ledger(){
+ const paid=new Map()
+ for(const r of recordsOf('Payment'))if(r.status==='Recorded')paid.set(r.parentId,(paid.get(r.parentId)||0)+r.amount)
+ return recordsOf('Invoice').map(x=>{
+  const received=paid.get(x.id)||0,remaining=x.status==='Cancelled'?0:x.total-received
+  return {...x,received,remaining,status:x.status==='Cancelled'?'Cancelled':!remaining?'Paid':x.due<day()?'Overdue':received?'Partial':'Unpaid'}
+ })
+}
+function workView(){
+ const kind=workKinds[view]
+ if(!kind)return false
+ q('#list').hidden=q('#stats').hidden=q('#charts').hidden=true
+ const panel=q('#sales'),filter=q('#filterRecords'),entries=q('#entries'),summary=q('#summary')
+ panel.hidden=filter.hidden=false
+ const isInv=kind==='Invoice',pay=kind==='Payment',project=kind==='Project'
+ q('#subtitle').textContent={Invoice:'Issue invoices from accepted quotations and track balances.',Payment:'Manually recorded receipts · No money moves through this dashboard.',Agreement:'Prepare drafts and track signatures collected outside the CRM.',Project:'Manage customer deadlines, tasks and progress.'}[kind]
+ q('#add').lastChild.textContent=(pay?'Record ':'Add ')+kind.toLowerCase()
+ if(panel.dataset.view!==view){
+  panel.dataset.view=view;filter.replaceChildren();options(filter,workStates[kind],'All statuses');q('#find').value=''
+ }
+ const docs=(isInv?ledger():recordsOf(kind)).reverse()
+ const count=s=>docs.filter(x=>x.status===s).length
+ const active=docs.filter(x=>!['Completed','Cancelled','Voided'].includes(x.status))
+ const metrics=isInv?[['Invoiced',money(sumOf(active,'total'))],['Collected',money(sumOf(active,'received'))],['Outstanding',money(sumOf(active,'remaining'))]]:
+ pay?[['Collected',money(sumOf(active,'amount'))],['Payments',active.length],['Voided',count('Voided')]]:
+ project?[['Active projects',active.length],['Past deadline',active.filter(x=>x.due<day()).length],['Completed',count('Completed')]]:
+ [['Drafts',count('Draft')],['In review',count('In review')],['Signed',count('Signed')]]
+ summary.replaceChildren();entries.replaceChildren()
+ metrics.forEach(([name,value],i)=>{const e=color(el('div','','stat'),[0,4,2][i]);e.append(el('span',name),el('strong',value));summary.append(e)})
+ const term=q('#find').value.trim().toLowerCase()
+ const activeLeads=new Map(state.leads.map(l=>[l.id,l]))
+ for(const r of docs){
+  const l=activeLeads.get(r.leadId),src=sourceOf(r)
+  if(!l||filter.value&&filter.value!==r.status||![l.name,l.business,r.title,r.number,r.ref,r.method,src?.number].join(' ').toLowerCase().includes(term))continue
+  const row=el('div','','entry'),info=el('div','','details'),buttons=el('div','','buttons')
+  const badge=color(el('span',r.status,'badge'),['Paid','Signed','Completed','Recorded'].includes(r.status)?4:['Overdue','Cancelled','Voided'].includes(r.status)?5:['Partial','On hold'].includes(r.status)?1:0)
+  buttons.append(badge)
+  const action=(title,fn)=>{const b=el('button',title);b.onclick=fn;buttons.append(b)}
+  if(project){
+   const done=r.tasks.filter(t=>t.done).length
+   info.append(el('strong',r.title),el('p',date(r.due)+' · '+done+'/'+r.tasks.length+' tasks',r.status!=='Completed'&&r.due<day()?'late':''))
+   const bar=el('progress');bar.max=r.tasks.length||1;bar.value=r.status==='Completed'?bar.max:done;bar.setAttribute('aria-label','Tasks completed')
+   info.append(bar);action('Manage',()=>workEdit(kind,l,r))
+  }else{
+   info.append(el('strong',r.number+' · '+(isInv?money(r.total):pay?money(r.amount):r.title)))
+   if(isInv){
+    info.append(el('p','Due '+date(r.due)+' · '+money(r.remaining)+' left'))
+    if(r.remaining&&!l.archived)action('Record payment',()=>workEdit('Payment',r))
+    if(!r.received&&r.remaining)action('Cancel',()=>workEdit(kind,src,r))
+   }else if(pay){
+    info.append(el('p',src.number+' · '+r.method+' · '+date(r.date)),el('p',r.ref))
+    if(r.reason)info.append(el('p','Voided · '+r.reason))
+    else action('Void',()=>workEdit(kind,src,r))
+   }else{
+    info.append(el('p',src.number+' · '+date(r.created)))
+    if(!['Signed','Cancelled'].includes(r.status))action('Edit',()=>workEdit(kind,src,r))
+   }
+   if(!pay)action('Preview',()=>workPaper(r))
+  }
+  row.append(person(l),info,buttons);entries.append(row)
+ }
+ q('#salesTitle').textContent=view+' · '+entries.childElementCount
+ if(!entries.childElementCount)entries.append(el('p',docs.length?'No matching records.':isInv?'Accept a quotation to start invoicing.':pay?'Record a payment against an outstanding invoice.':project?'Create a project for a contact.':'Start a draft from an accepted quotation.','nothing'))
+ return true
+}
+const workBox=q('#workBox'),wf=q('#workForm'),fields=q('#workFields'),control=k=>wf.elements.namedItem(k)
+let job
+function makeField(label,name,value='',type='text',max=100){
+ const wrap=el('label',label,'wide'),input=el(Array.isArray(type)?'select':type==='textarea'?'textarea':'input')
+ input.name=name;input.required=true
+ if(Array.isArray(type))options(input,type)
+ else if(type==='textarea')input.rows=3
+ else input.type=type
+ input.maxLength=max;input.value=value;wrap.append(input);fields.append(wrap)
+ return input
+}
+function taskLine(t={title:'',done:false}){
+ if(all('#workFields .taskLine').length>=30)return
+ const row=el('div','','taskLine'),check=el('input'),title=el('input'),remove=el('button','×')
+ check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label','Completed')
+ title.placeholder='Task name';title.required=true;title.maxLength=100;title.value=t.title;title.setAttribute('aria-label','Task name')
+ remove.type='button';remove.setAttribute('aria-label','Remove task');remove.onclick=()=>row.remove()
+ row.append(check,title,remove);q('#taskList').append(row)
+}
+function workEdit(kind,source,old){
+ const isInv=kind==='Invoice',pay=kind==='Payment',project=kind==='Project'
+ const optionsList=old?[source]:project?state.leads.filter(l=>!l.archived):pay?ledger().filter(x=>x.remaining&&!leadOf(x).archived):recordsOf('Quote').filter(x=>x.status==='Accepted'&&!leadOf(x).archived&&(!isInv||!hasInvoice(x)))
+ if(!optionsList.length){
+  go(project?'Leads':pay?'Invoices':'Quotations')
+  toast(project?'Add an active lead first.':pay?'Issue an invoice with an outstanding balance first.':isInv?'Choose an accepted, uninvoiced quote for an active contact.':'Accept a quotation for an active contact first.')
+  return
+ }
+ job={kind,old,optionsList}
+ fields.replaceChildren();q('#workError').textContent=''
+ q('#workTitle').textContent=old?(pay?'Void payment':isInv?'Cancel invoice':'Edit '+kind.toLowerCase()):pay?'Record payment':'New '+kind.toLowerCase()
+ const parent=makeField(project?'Contact':pay?'Invoice':'Accepted quotation','parentId','',[])
+ if(!source)parent.add(new Option('Select…',''))
+ for(const item of optionsList){
+  const l=project?item:leadOf(item)
+  parent.add(new Option([item.number,l.name,l.business,project?'':money(pay&&!old?item.remaining:item.total)].filter(Boolean).join(' · '),item.id))
+ }
+ parent.value=source?.id||'';parent.disabled=!!old
+ let submit='Save '+kind.toLowerCase()
+ const tip=msg=>fields.append(el('p',msg,'wide'))
+ if(old&&(pay||isInv)){
+  submit=pay?'Confirm void':'Confirm cancellation'
+  tip(old.number+' · '+money(pay?old.amount:old.total)+' · This record will remain in the history. This action cannot be undone.')
+  if(pay)makeField('Reason for voiding','reason','','text',180)
+ }else if(isInv){
+  makeField('Payment due','due',day(14),'date').min=day()
+  const terms=makeField('Payment instructions (optional)','terms',source?.terms||'','textarea',700);terms.required=false
+  parent.onchange=()=>{terms.value=optionsList.find(x=>x.id===parent.value)?.terms||''}
+  tip('Uses the quoted services and discount. No GST calculation or invoice delivery. Check the details before issuing.')
+  submit='Issue invoice'
+ }else if(pay){
+  const value=makeField('Amount received (₹)','amount','','number')
+  value.min=1
+  parent.onchange=()=>{const inv=optionsList.find(x=>x.id===parent.value);value.value='';value.max=inv?.remaining||0;value.placeholder=inv?'Up to '+money(inv.remaining):''}
+  parent.onchange()
+  makeField('Date received','date',day(),'date').max=day()
+  makeField('Method','method','UPI',['UPI','Bank transfer','Cash','Card','Other'])
+  makeField('Payment reference (optional)','ref','','text',90).required=false
+  tip('Only record money already received. Do not enter card details or banking credentials.')
+  submit='Record payment'
+ }else if(project){
+  makeField('Project name','title',old?.title||source?.service||'')
+  makeField('Status','status',old?.status||'Planned',workStates.Project)
+  makeField('Deadline','due',old?.due||day(14),'date')
+  const list=el('div','','wide');list.id='taskList';fields.append(list)
+  const add=el('button','+ Add task','wide');add.type='button';add.onclick=()=>taskLine();fields.append(add)
+  old?.tasks.forEach(taskLine)
+  makeField('Private notes (optional)','note',old?.note||'','textarea',800).required=false
+ }else{
+  makeField('Agreement title','title',old?.title||'Service agreement')
+  makeField('Status','status',old?.status||'Draft',workStates.Agreement)
+  const scope=makeField('Scope and deliverables','scope',old?.scope||'','textarea',1200)
+  makeField('Delivery schedule','timeline',old?.timeline||'','text',350)
+  const terms=makeField('Payment and other terms','terms',old?.terms||'','textarea',1500)
+  parent.onchange=()=>{const quote=optionsList.find(x=>x.id===parent.value);scope.value=quote?.items.map(i=>i.qty+' × '+i.item).join('\n')||'';terms.value=quote?.terms||''}
+  if(!old)parent.onchange()
+  tip('Prepare a draft for review. Mark Signed only after offline signature. Signed and cancelled records are locked.')
+ }
+ q('#workSubmit').textContent=submit
+ workBox.showModal()
+}
+
+q('#workClose').onclick=()=>workBox.close()
+workBox.oncancel=e=>{if(busy)e.preventDefault()}
+wf.onsubmit=async e=>{
+ e.preventDefault()
+ if(busy)return
+ busy=wf.inert=true
+ try{
+  const {kind,old,optionsList}=job
+  const parent=optionsList.find(x=>x.id===control('parentId').value)
+  const input={...Object.fromEntries(new FormData(wf)),id:old?.id||'',kind,parentId:parent.id,leadId:kind==='Project'?parent.id:parent.leadId}
+  if(kind==='Payment'){
+   if(old)input.status='Voided'
+   else input.amount=Number(input.amount)
+  }
+  if(old&&kind==='Invoice')input.status='Cancelled'
+  if(kind==='Project')input.tasks=all('#taskList .taskLine').map(row=>({title:row.children[1].value,done:row.children[0].checked}))
+  let r=salesRecord(input,state.leads,state.records,crypto.randomUUID(),day())
+  if(!demo){
+   const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
+   state.revision=saved.revision;r=saved.record
+  }
+  state.records=state.records.filter(x=>x.id!==r.id).concat(r)
+  workBox.close()
+  q('#find').value=q('#filterRecords').value=''
+  go(Object.keys(workKinds).find(k=>workKinds[k]===kind))
+  if(kind==='Invoice'&&!old||kind==='Agreement')workPaper(r)
+  else toast(kind+' '+(r.status==='Cancelled'?'cancelled':r.status==='Voided'?'voided':'saved')+(demo?' in demo':''))
+ }catch(err){q('#workError').textContent=err.message}
+ finally{busy=wf.inert=false}
+}
+function workPaper(r){
+ const sheet=q('#printSheet'),src=sourceOf(r),invoice=r.kind==='Invoice'
+ sheet.replaceChildren()
+ const head=el('div','','paperHead')
+ head.append(el('strong',state.business),el('span',r.number))
+ sheet.append(head,el('h2',(demo?'Sample · ':'')+(invoice?'Invoice':r.title)),el('p',src.number+' · '+date(r.created)+' · '+r.status),el('h4',invoice?'Bill to':'Client'),el('strong',[src.recipient.name,src.recipient.business].filter(Boolean).join(' · ')),el('p',src.recipient.email))
+ if(invoice){
+  const entry=ledger().find(x=>x.id===r.id)
+  const row=(...v)=>{const div=el('div','','paperRow');for(const x of v)div.append(el('span',x));sheet.append(div)}
+  sheet.append(el('h4','Due '+date(r.due)))
+  row('Service','Qty','Rate','Amount')
+  for(const i of src.items)row(i.item,i.qty,money(i.rate),money(i.rate*i.qty))
+  if(src.discount)row('Discount','','','−'+money(src.discount))
+  row('Total','','',money(r.total))
+  row('Received','','',money(entry.received))
+  sheet.append(el('h3',entry.status==='Cancelled'?'CANCELLED':'Balance due '+money(entry.remaining)))
+ }else{
+  sheet.append(el('h4','Scope'),el('p',r.scope),el('h4','Delivery schedule'),el('p',r.timeline),el('h4','Agreed fee'),el('p',money(src.total)))
+ }
+ if(r.terms)sheet.append(el('h4','Terms'),el('p',r.terms))
+ if(!invoice)sheet.append(el('p','\nService provider ____________________    Date __________\n\nClient _____________________________    Date __________'))
+ q('#paper').showModal()
+}
 start()
