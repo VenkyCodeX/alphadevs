@@ -1,0 +1,41 @@
+body{background:radial-gradient(ellipse at 86% 12%,#103452,transparent 48%),radial-gradient(ellipse at 16% 84%,#1b1441,transparent 48%),#080b12}
+#meet{display:grid;grid-template-columns:.83fr 1.17fr;gap:6%;align-items:center;min-height:calc(100svh - 82px);padding:50px 0;border:none}
+#meet [hidden]{display:none!important}
+#meet small{color:#44ddff;margin-bottom:16px}
+#meet h1{font-size:clamp(42px,4.5vw,68px)}
+#meet strong{background:linear-gradient(110deg,#aa87ff,#21ddff);background-clip:text;color:transparent}
+#meet p{color:#bbc8da;max-width:414px;font-size:17px}
+.facts{display:grid;gap:16px;margin:26px 0;border-block:1px solid #ffffff24;padding:24px 0}
+.facts span,.month,.slothead{display:flex;align-items:center;gap:12px}
+.facts svg{stroke:#58dcff;stroke-width:1.6;fill:none;width:22px}
+.facts b{font-weight:400}
+.planner{min-width:0;background:linear-gradient(140deg,#c5eaff10,#7854fd0b),#10182bba;border:1px solid #d4e9ff36;border-radius:28px;padding:clamp(22px,3vw,42px);box-shadow:0 30px 80px #02040d55;backdrop-filter:blur(22px)}
+#meet h2{font-size:32px;margin-bottom:22px}
+#meet h3{font-size:19px;margin:0 auto 0 0;letter-spacing:-.03em}
+#meet .planner p{font-size:14px;max-width:none;margin:18px 0 0}
+#meet button:not([type=submit]){background:#0b162780;border:1px solid #799dc94a;min-height:40px;padding:5px;color:#edf4ff}
+#meet button:disabled{opacity:.32;cursor:default;transform:none;box-shadow:none}
+#meet button:enabled:hover,#meet button:focus-visible{border-color:#36d6ff;background:#213862}
+#meet button[aria-pressed=true]{background:linear-gradient(120deg,#087ba8,#6743df);border-color:#76dfff}
+.month button{width:40px;font-size:22px}
+#dates,#times,.pair{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+#dates{margin:15px 0 22px}
+#dates span,.slothead span{font-size:12px;color:#aabdd6}
+#meet #dates button:not([aria-pressed=true]):not(:hover){background:none;border-color:transparent}
+.slothead{border-top:1px solid #ffffff20;padding:18px 0 14px}
+#times{grid-template-columns:repeat(4,1fr);gap:8px}
+#times button{font-size:13px}
+#meet form{margin:0;padding:0;background:none;border:none}
+#meet label{font-size:14px;margin:14px 0 0}
+#meet input,#meet select{background:#09122699;border:1px solid #7193bc77;margin:5px 0 0;font-size:16px;color:white;min-width:0}
+#meet option{background:#10182b}
+#meet #opt input{display:inline;width:auto}
+#meet #back{width:100%;color:#54ddff}
+.pair{grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+#info [type=submit]{width:100%;margin-top:12px}
+#info output{color:#ffccc0}
+#calendar,.planner .btn{display:block;margin-top:22px;text-align:center}
+#meet #retry{padding:10px 22px;margin-top:16px}
+@media(max-width:960px){#meet{grid-template-columns:1fr;gap:28px;max-width:650px;margin:auto;padding:34px 0}.facts{display:flex;gap:10px 18px;flex-wrap:wrap;margin:14px 0;padding:14px 0;font-size:14px}#meet h1 br{display:none}#meet h1 strong{margin-left:.2em}}
+@media(max-width:550px){.planner{padding:22px 15px;border-radius:22px}#times{grid-template-columns:repeat(3,1fr);gap:6px}#dates{gap:2px}#meet h1{font-size:38px}#meet h2{font-size:27px}.pair{display:block}#times button{font-size:12px}#meet #dates button{padding:2px;font-size:14px}.facts span{gap:6px}#meet .intro p{font-size:15px}}
+@media(max-width:360px){#times{grid-template-columns:repeat(2,1fr)}}
