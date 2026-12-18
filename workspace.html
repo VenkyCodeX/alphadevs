@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="workspace.js"></script></head>
+<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="workspace.js"></script></head>
 <body>
 <div id="loading" role="status">Opening workspace…</div>
 <div id="app" hidden>
@@ -13,6 +13,9 @@
 <button data-page="Leads" data-icon="users">Leads</button>
 <button data-page="Follow-ups" data-icon="clock">Follow-ups <b id="count"></b></button>
 <button data-page="Won deals" data-icon="trophy">Won deals</button>
+<button data-page="Customers" data-icon="customer">Customers</button>
+<button data-page="Meetings" data-icon="calendar">Meetings</button>
+<button data-page="Quotations" data-icon="quote">Quotations</button>
 <button data-page="Archive" data-icon="box">Archive</button>
 </nav>
 <div class="profile"><div class="avatar"></div><div><strong id="owner"></strong><span id="org"></span></div></div>
@@ -22,6 +25,7 @@
 <div class="wrap">
 <div id="preview" hidden>Sample workspace · Changes reset on refresh. Use fictional details only.</div>
 <div class="top"><div><h1></h1><p id="subtitle"></p></div><button id="add" class="primary" data-icon="plus">Add lead</button></div>
+<div id="sales" hidden><div id="summary"></div><section><div class="heading"><h2 id="salesTitle"></h2><div class="filters"><input id="find" type="search" placeholder="Search…" aria-label="Search contacts or records"><select id="filterRecords" aria-label="Filter by status"></select></div></div><div id="entries"></div></section></div>
 <div id="stats"></div>
 <div id="charts">
 <section><div class="heading"><h2>Sales pipeline</h2><button data-page="Leads">View leads →</button></div><div id="bars"></div></section>
@@ -48,5 +52,24 @@
 <output id="error" role="alert"></output>
 <div class="actions"><button type="button" id="archive">Archive</button><button type="submit" class="primary">Save lead</button></div>
 </form></dialog>
+<dialog id="recordBox" aria-labelledby="recordTitle"><form id="recordForm" method="dialog">
+<div class="heading"><h2 id="recordTitle"></h2><button type="button" id="dismiss" aria-label="Close">×</button></div>
+<div class="fields">
+<label class="wide">Contact<select required name="leadId"></select></label>
+<label>Status<select name="status"></select></label>
+<label class="meeting">Date<input type="date" required name="date"></label>
+<label class="meeting">Start time · IST<input type="time" required name="time"></label>
+<label class="meeting">Minutes<select name="duration"></select></label>
+<label class="meeting wide">Topic<input required name="topic" maxlength="120"></label>
+<label class="meeting wide">Venue or meeting link<input name="place" maxlength="250"></label>
+<label class="meeting wide">Private notes<textarea name="note" maxlength="600"></textarea></label>
+<label class="quote">Valid through<input name="until" type="date" required></label>
+<div class="wide quote"><div class="line labels"><span>Service</span><span>Qty</span><span>Rate (₹)</span></div><div id="lines"></div><button type="button" id="addItem">+ Add service</button></div>
+<label class="quote">Discount (₹)<input name="discount" type="number" min="0" required></label><strong id="sum" class="quote"></strong>
+<label class="wide quote">Terms shown on quotation<textarea name="terms" maxlength="700" rows="3"></textarea></label>
+<p class="wide" id="hint"></p></div>
+<output role="alert" id="recordError"></output><div class="actions"><button type="submit" class="primary">Save</button></div>
+</form></dialog>
+<dialog id="paper"><div id="printSheet"></div><div class="actions"><button id="hidePaper">Close</button><button class="primary" id="print">Print / Save PDF</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

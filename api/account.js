@@ -1,3 +1,4 @@
+const salesRecord=require('../sales.js')
 const { MongoClient } = require('mongodb')
 const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypto')
 const derive = require('node:util').promisify(scrypt)
@@ -123,16 +124,25 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    if(['dashboard','lead'].includes(action)){
-      const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1,leads:1}})
+    if(['dashboard','lead','record'].includes(action)){
+      const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1,leads:1,records:1}})
       if(!user)return send(401)
       const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
         id:'original-'+i,name,source,stage:['New','Callback','Booked'][stage],
         email:'',phone:'',business:'',service:'',note:'',due:'',amount:0,archived:false,updated:''
       }))
       const owner=String(session.owner)
-      if(action==='dashboard')return send(200,{workspaceId:owner,person:user.person,business:user.business,revision:user.revision,leads})
+      if(action==='dashboard')return send(200,{workspaceId:owner,person:user.person,business:user.business,revision:user.revision,leads,records:user.records||[]})
       if(workspaceId!==owner||revision!==user.revision)return send(409)
+      if(action==='record'){
+        const records=user.records||[]
+        let record
+        try{record=salesRecord(input.record,leads,records,randomBytes(16).toString('hex'),new Date(Date.now()+19800000).toISOString().slice(0,10))}
+        catch{return send(400)}
+        const next=records.filter(x=>x.id!==record.id).concat(record)
+        const saved=await users.updateOne({_id:session.owner,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1}})
+        return saved.matchedCount?send(200,{record,revision:revision+1}):send(409)
+      }
       const l=input.lead
       if(!l||typeof l.id!=='string'||typeof l.archived!=='boolean')return send(400)
       const index=leads.findIndex(x=>x.id===l.id)
