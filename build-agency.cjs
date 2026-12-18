@@ -59,7 +59,92 @@ pages.about=['About AlphaDevs','Meet Venkat Makkalwar and see how AlphaDevs buil
 const wa='https://wa.me/916300003773'
 page('contact','Talk to AlphaDevs','Request a free 20-minute consultation. We’ll confirm the time with you.',a(wa,'WhatsApp ↗','btn')+a('tel:+916300003773','+91 63000 03773','secondary')+p(a('mailto:alphadevs@alphadevs.in','alphadevs@alphadevs.in'))+'<form data-api="contact"><label>Name<input name="name" required maxlength="90"></label><label>Email<input type="email" name="email" required></label><label>Service or project<input name="subject" maxlength="130" required></label><label>Preferred time in India (optional)<input type="datetime-local" name="slot"></label><label>What would you like to improve?<textarea name="message" required maxlength="2000"></textarea></label><button>Send request ↗</button><output></output></form>')
 page('calling','AI calling','Listen to a simulated rental enquiry using your device’s voice. Live calls require a phone provider, customer consent and calendar setup.','<article><label>Language<select id="lang"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="te-IN">Telugu</option></select></label><p id="script"></p><button id="play">▶ Play sample</button> <button id="stop">Stop</button><output></output></article>'+btn('crm','Explore the CRM'))
-page('crm','Custom CRM','Interactive demo with sample data. Changes stay in this tab until you reload. Use fictional names only.','<form id="lead"><label>Sample lead<input required maxlength="45" name="person"></label><label>Source<select name="source"><option>WhatsApp</option><option>Meta</option><option>Website</option></select></label><button>Add lead</button></form><label>Filter by name<input id="filter"></label><div id="board" class="grid"></div><button id="reset">Reset demo</button>'+link('login','Client access →','secondary'))
+pages.crm=['Custom CRM','Follow a customer from first message to booking and try the AlphaDevs CRM with sample data.',`<section class="crm-top"><div class="pitch">
+<small><em></em>AlphaDevs CRM</small>
+<h1>From first hello<br>to <span>booked.</span></h1>
+<p>See who messaged you, who needs a call and who’s booked. Your whole team shares one customer list.</p>
+<div class="row"><a class="btn" href="#demo">Try the CRM ↓</a><a href="login.html">Client login ↗</a></div></div>
+<div class="film" data-step="0" role="group" aria-label="A scooter rental enquiry becomes a booking">
+<svg class="story" viewBox="0 0 680 425" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="coat" x2=".8" y2="1"><stop stop-color="#38f3fc"/><stop offset=".6" stop-color="#078bd4"/><stop offset="1" stop-color="#1446aa"/></linearGradient>
+<linearGradient id="suit" x2=".8" y2="1"><stop stop-color="#c799ff"/><stop offset=".6" stop-color="#7c53e9"/><stop offset="1" stop-color="#47279c"/></linearGradient>
+<linearGradient id="hair" x2=".8" y2="1"><stop stop-color="#393165"/><stop offset="1" stop-color="#110f2f"/></linearGradient>
+<linearGradient id="skin" x2=".3" y2="1"><stop stop-color="#ffd5a4"/><stop offset="1" stop-color="#e78960"/></linearGradient>
+<linearGradient id="screen" x2=".7" y2="1"><stop stop-color="#203f6d"/><stop offset="1" stop-color="#101635"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#5bf7ff"/><stop offset="1" stop-color="#a282ff"/></linearGradient>
+<g id="spark"><path d="M0-10Q1 0 9 0Q0 1 0 10Q-1 0-9 0Q0-1 0-10" fill="#a5fcff"/></g>
+<g id="face">
+<path fill="#bc674a" d="M-26 2h42v47q-20 12-42-4Z"/>
+<path fill="url(#skin)" d="M-50-24Q-46-82 16-69Q51-64 49-17L56 0 49 5Q49 39 24 42Q-17 43-36 19Z"/>
+<path d="M-9-20q7-5 16-3m25-1q6-2 11 2" stroke="#352044" stroke-width="5"/>
+<g fill="#291834" class="blink"><ellipse cx="2" cy="-8" rx="3.8" ry="5.6"/><ellipse cx="39" cy="-8" rx="3.8" ry="5.6"/></g>
+<path d="M23-6l3 9-5 1" stroke="#cb694d" stroke-width="2"/>
+<path fill="white" d="M10 14q12 4 24-1-9 18-24 1"/>
+<ellipse cx="-10" cy="6" rx="8" ry="4" fill="#f48668"/>
+<circle cx="-39" cy="-1" r="12" fill="#f3ac82"/>
+</g>
+</defs>
+<g opacity=".42" stroke="#6d91d8"><circle cx="340" cy="212" r="197" stroke-dasharray="2 9"/><circle cx="340" cy="212" r="169" opacity=".45"/></g>
+<path d="M26 387H654" stroke="url(#rim)" stroke-width="2"/>
+<g class="stars"><use href="#spark" x="69" y="129"/><use href="#spark" x="584" y="60"/><use href="#spark" x="228" y="51"/><use href="#spark" x="627" y="260"/></g>
+<g class="device">
+<rect x="232" y="46" width="216" height="339" rx="38" fill="#0b102b" stroke="url(#rim)" stroke-width="3"/>
+<rect x="241" y="55" width="198" height="320" rx="31" fill="url(#screen)"/>
+<path d="M317 70h46" stroke="#0b102b" stroke-width="10"/>
+<g transform="translate(51 28) scale(.82)"><path d="M275 315H405" stroke="#526996" stroke-width="5"/><g fill="#526996"><circle cx="275" cy="315" r="10"/><circle cx="340" cy="315" r="10"/><circle cx="405" cy="315" r="10"/></g><circle class="marker" cx="275" cy="315" r="13" fill="#6cf4ea" stroke="white" stroke-width="3"/></g>
+<path d="M314 359h52" stroke="#c1d5fd" stroke-width="4"/>
+<g class="frame f0">
+<path d="M278 115h124q26 0 26 26v74q0 27-27 27h-90l-41 26 5-27q-23-4-23-26v-74q0-26 26-26" fill="#6cf4ea"/>
+<g stroke="#08365b" stroke-width="8"><circle cx="299" cy="202" r="15"/><circle cx="382" cy="202" r="15"/><path d="M286 181h32l11 20h15q21-8 20-35l-5-15h-13m18 15 18 36m-93-33h30"/></g>
+<text x="384" y="162" font-family="Arial" font-weight="bold" font-size="34" fill="#08365b">?</text></g>
+<g class="frame f1"><g class="ring" stroke="#b3a0ff" stroke-width="4"><circle cx="340" cy="189" r="90"/><circle cx="340" cy="189" r="76"/></g><circle cx="340" cy="189" r="64" fill="#875cf6"/>
+<path fill="#fff" d="M300 158q-2 56 68 72q11 0 14-19l-24-13-11 10q-19-10-25-25l10-9-12-25q-20 0-20 9"/>
+<path d="M345 167q14 3 17 17m-16-32q26 3 31 31" stroke="#fff" stroke-width="5"/></g>
+<g class="frame f2"><rect x="272" y="122" width="136" height="135" rx="20" fill="#effaff"/><path d="M272 162v-20q0-20 20-20h96q20 0 20 20v20" fill="#23cdb0"/><path d="M301 111v24m78-24v24" stroke="white" stroke-width="11"/><path class="tick" d="M307 206l22 21 44-45" stroke="#008871" stroke-width="13"/><use href="#spark" x="410" y="99"/><use href="#spark" x="269" y="275"/></g>
+</g>
+<path d="M219 249Q290 281 454 251" stroke="#8ceeff" stroke-width="3" stroke-dasharray="4 10" class="trail"/>
+<g transform="translate(125 218)">
+<path d="M-77 119Q-88 104-71 28Q-66-91 6-88Q58-87 60-34L42 89Z" fill="url(#hair)" stroke="#6e82bd" stroke-width="2"/>
+<path d="M-24 41H16L56 65 76 169H-85Q-88 57-24 41" fill="url(#coat)"/>
+<use href="#face"/>
+<path d="M-54 0Q-80-59-25-79Q52-103 57-38Q16-37-4-61Q-15-30-32-14L-34 32Q-65 20-54 0" fill="url(#hair)"/>
+<circle cx="-39" cy="10" r="5" fill="#ffda78"/>
+<path d="M-33 42Q-4 75 21 45" stroke="#74ffff" stroke-width="7"/>
+<g class="mobile"><g transform="rotate(14 96 65)"><rect x="73" y="23" width="46" height="82" rx="9" fill="#161934" stroke="#73deff" stroke-width="3"/><circle cx="105" cy="35" r="5" fill="#7584ce"/></g>
+<path d="M57 107l3-38q6-6 12 3l4 17 28-18q14-6 10 8l-11 29-30 21Z" fill="url(#skin)"/></g>
+<path d="M-48 101L1 142 63 113" stroke="url(#coat)" stroke-width="49"/>
+<path d="M-50 90L0 120 51 97" stroke="#5ae7fa" stroke-width="3"/>
+</g>
+<g transform="translate(549 217)">
+<path d="M-12 42h37q82 6 79 128H-75l11-95Z" fill="url(#suit)"/>
+<g transform="scale(-1 1)"><use href="#face"/>
+<path d="M-45-12Q-81-78-31-75Q-12-104 39-81L61-85Q70-41 28-43L-13-50-30-6Z" fill="url(#hair)"/>
+<path d="M12 28Q-15 15-24 7Q-7 49 28 43Q45 42 47 19Q32 30 12 28" fill="#423151"/>
+<path d="M-52-7Q-66-95 13-94Q50-91 54-56" stroke="#87a5ed" stroke-width="7"/>
+<rect x="-66" y="-22" width="34" height="51" rx="15" fill="#1c2051" stroke="#b9acff" stroke-width="4"/>
+<path d="M-51 24q0 21 55 8" stroke="#b6c7ff" stroke-width="4"/><circle cx="3" cy="32" r="6" fill="#60f0ff"/></g>
+<path d="M-18 48l18 34 31-36" stroke="#ddc9ff" stroke-width="6"/>
+<path d="M65 103l-12 46h-67" stroke="#6444bc" stroke-width="38"/></g>
+<path d="M395 292h126l29 87H419Z" fill="url(#screen)" stroke="#96adff" stroke-width="3"/><path d="M419 381h163" stroke="#aabfff" stroke-width="10"/>
+<image href="images/AlphaDev_logo.png" x="446" y="311" width="50" height="46"/>
+</svg>
+<div class="timeline"><button aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v10q0 2-2 2H9l-6 4v-4q-1 0-1-2V6q0-2 2-2ZM7 9h10M7 13h6"/></svg>Message</button><button aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4q0 15 16 17l2-5-6-3-2 3q-4-2-5-6l3-2-3-6Z"/></svg>Call back</button><button aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>Booked</button><button id="pause" aria-label="Pause story">Ⅱ</button></div>
+<div class="caption">Riya messages the shop about a scooter.</div></div></section>
+<section id="demo">
+<small>Interactive demo</small><h2>Run the rental desk.</h2>
+<p>Start with Riya. Tap <b>Call back</b>, then <b>Mark booked</b> to move her card. Use sample names only. Nothing is sent or saved.</p>
+<div class="app">
+<div class="toolbar"><h3>My customers</h3><button id="reset">↻ Reset</button><button id="open" aria-expanded="false" aria-controls="lead">＋ Add lead</button></div>
+<form id="lead" hidden><label>Sample name<input required maxlength="45" name="person" autocomplete="off" placeholder="e.g. Kiran"></label><label>Source<select name="source"><option>WhatsApp</option><option>Meta</option><option>Website</option></select></label><button>Add to list</button></form>
+<div class="search"><input id="filter" aria-label="Filter by name" placeholder="Search by name" type="search"><output id="status" role="status">3 customers</output></div>
+<div id="pipeline"><div class="lane"><h3><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v10q0 2-2 2H9l-6 4v-4q-1 0-1-2V6q0-2 2-2ZM7 9h10M7 13h6"/></svg>New message<span></span></h3><div class="list"></div></div><div class="lane"><h3><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4q0 15 16 17l2-5-6-3-2 3q-4-2-5-6l3-2-3-6Z"/></svg>Call back<span></span></h3><div class="list"></div></div><div class="lane"><h3><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>Booked<span></span></h3><div class="list"></div></div></div>
+</div></section>
+<section class="setup"><div><small>Custom CRM</small><h2>Make it yours.</h2><p>Tell us where your customers reach you and what your team does next. We’ll design the board around those steps.</p><a class="btn" href="contact.html?service=Custom%20CRM">Plan my CRM ↗</a></div><div>
+<details open><summary>Where do messages go?</summary><p>We can connect WhatsApp, ad forms and your website so new enquiries appear together with their source.</p></details>
+<details><summary>Who makes the next call?</summary><p>Assign a teammate and a callback time to each enquiry. The next person can see the conversation history before they call.</p></details>
+<details><summary>What happens after booking?</summary><p>Connect your calendar to share confirmed visits with staff and schedule reminders for customers who opt in.</p></details>
+<a href="ai-calling-crm.html">Explore AI calling &amp; CRM →</a></div></section>`]
 page('login','Client access','Open the private CRM address assigned to your business. If you need access, request it with your registered email.',a('contact.html?service=CRM%20access','Request access ↗','btn')+link('crm','Open public demo →','secondary'))
 page('tools','Free tools','Check a page, compare campaigns or plan your next video.',grid([tile('crm','CRM sandbox','Try moving a lead to booked.'),tile('audit','SEO, AEO & GEO check','Check page markup and save a PDF report.'),tile('ads','Ad calculator','Measure campaign costs and returns.'),tile('video','Video starter kit','Get a printable shot list and editing prompts.')]))
 page('ads','Ad calculator','Compare Meta and Google campaigns using the same numbers.','<form id="calc">'+['Spend in ₹','Leads','Sales','Revenue in ₹'].map((x,i)=>'<label>'+x+'<input type="number" required min="0" step="any" value="'+[5000,100,10,20000][i]+'"></label>').join('')+'<button>Calculate</button><output></output></form>')
@@ -161,10 +246,10 @@ home=home.replace(serviceGrid,featured).replace(/<section><small>From enquiry[\s
   .replace('id="projects"','id="projects" class="portfolio"')
   .replace('<section><small>Solutions','<section class="industries"><small>Solutions')
 pages.index[2]=home
-const panel=pages.crm[2].split('<form id="lead">')[1].split('<button id="reset">')[0]
+const panel="<label>Sample lead<input required maxlength=\"45\" name=\"person\"></label><label>Source<select name=\"source\"><option>WhatsApp</option><option>Meta</option><option>Website</option></select></label><button>Add lead</button></form><label>Filter by name<input id=\"filter\"></label><div id=\"board\" class=\"grid\"></div>"
 pages.login[1]='Open your private lead board with the access key issued by AlphaDevs.'
 pages.login[2]='<section><h1>Client login</h1>'+p(pages.login[1])+'<form id="access"><label>Access key<input name="token" type="password" required autocomplete="off"></label><button>Sign in</button><output></output></form><div id="private" hidden><button id="logout">Sign out</button><output id="status"></output><div id="panel"><form id="lead">'+panel+'</div></div>'+a('contact.html?service=CRM%20access','Request access →')+link('crm','Try demo','secondary')+'</section>'
-pages.crm[2]=pages.crm[2].replace('<form','<output id="status"></output><form')
+
 pages['ai-automation'][2]=`<section class="autohero">
 <div class="intro">
 <small><em></em>AI &amp; automation</small>
@@ -742,7 +827,7 @@ pages.showcase[2]='<section class="exhibit"><div><small><em></em>Showcase</small
  '<div class="slider"><div aria-live="polite">'+slides+'</div><div class="controls"><button aria-label="Previous project">←</button><span id="count">01 / 07</span><button aria-label="Next project">→</button></div></div></section>'+
  '<section id="gallery"><small>Project archive</small><h2>Explore our projects</h2><div class="filters" role="group" aria-label="Filter projects">'+categories.map((name,i)=>'<button aria-pressed="'+(!i)+'">'+name+'</button>').join('')+'</div><div class="pieces" aria-live="polite">'+gallery+'</div></section>'+reviews
 const files={}
-for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='showcase'?'<link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>':s==='solutions'||industries.some(([name])=>slug(name)===s)?'<link rel="stylesheet" href="industries.css"><script defer src="industries.js"></script>':s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside></main>'+foot+'</body></html>'
+for(const [s,[t,d,b]] of Object.entries(pages))files[s+'.html']='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+t+' | AlphaDevs</title><meta name="description" content="'+d+'"><link rel="canonical" href="https://alphadevs.in/'+(s==='index'?'':s+'.html')+'"><link rel="icon" href="images/AlphaDev_logo.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script>'+(s==='crm'?'<link rel="stylesheet" href="crm.css"><script defer src="crm.js"></script>':s==='showcase'?'<link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>':s==='solutions'||industries.some(([name])=>slug(name)===s)?'<link rel="stylesheet" href="industries.css"><script defer src="industries.js"></script>':s==='ai-calling-crm'?'<link rel="stylesheet" href="ai-calling-crm.css"><script defer src="ai-calling-crm.js"></script>':s==='creative-design'?'<link rel="stylesheet" href="creative-design.css"><script defer src="creative-design.js"></script>':s==='local-growth'?'<link rel="stylesheet" href="local-growth.css"><script defer src="local-growth.js"></script>':s==='digital-marketing'?'<link rel="stylesheet" href="digital-marketing.css"><script defer src="digital-marketing.js"></script>':s==='web-development'?'<link rel="stylesheet" href="web-development.css"><script defer src="web-development.js"></script>':s==='ai-automation'?'<link rel="stylesheet" href="ai-automation.css"><script defer src="ai-automation.js"></script>':s==='about'?'<link rel="stylesheet" href="about.css"><script defer src="about.js"></script>':s==='index'?'<link rel="stylesheet" href="home.css"><script defer src="home.js"></script>':'')+'</head><body>'+nav+'<main>'+b+(s==='crm'?'':'<aside>'+title('Get in touch','What would you like to build?')+btn('contact','Discuss your project')+'</aside>')+'</main>'+foot+'</body></html>'
 files['sitemap.xml']='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...Object.keys(files),...slugs.map(x=>'projects/'+x+'.html')].map(x=>'<url><loc>https://alphadevs.in/'+(x==='index.html'?'':x)+'</loc></url>').join('')+'</urlset>'
 require('node:fs').mkdirSync('projects',{recursive:true})
 portfolio.forEach(([group,headline,challenge,solution,...rest],i)=>{
