@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="workspace.js"></script></head>
+<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="operations.js"></script><script defer src="workspace.js"></script></head>
 <body>
 <div id="loading" role="status">Opening workspace…</div>
 <div id="app" hidden>
@@ -20,6 +20,9 @@
 <button data-page="Payments" data-icon="money">Payments</button>
 <button data-page="Agreements" data-icon="contract">Agreements</button>
 <button data-page="Projects" data-icon="tasks">Projects</button>
+<button data-page="Team" data-icon="staff">Team</button>
+<button data-page="Expenses" data-icon="expense">Expenses</button>
+<button data-page="Profit" data-icon="profit">Profit</button>
 <button data-page="Archive" data-icon="box">Archive</button>
 </nav>
 <div class="profile"><div class="avatar"></div><div><strong id="owner"></strong><span id="org"></span></div></div>
@@ -27,15 +30,16 @@
 <main>
 <header><div><span>Sales</span> <i> / </i> <strong id="crumb">Overview</strong></div><button data-icon="exit" id="exit">Sign out</button></header>
 <div class="wrap">
+<div id="switches"><select id="spaces" aria-label="Choose workspace"></select><span id="role"></span><button id="copyId">My account ID</button></div>
 <div id="preview" hidden>Sample workspace · Changes reset on refresh. Use fictional details only.</div>
 <div class="top"><div><h1></h1><p id="subtitle"></p></div><button id="add" class="primary" data-icon="plus">Add lead</button></div>
-<div id="sales" hidden><div id="summary"></div><section><div class="heading"><h2 id="salesTitle"></h2><div class="filters"><input id="find" type="search" placeholder="Search…" aria-label="Search contacts or records"><select id="filterRecords" aria-label="Filter by status"></select></div></div><div id="entries"></div></section></div>
+<div id="ops" hidden><div id="period"><label>Period <select id="monthFilter" aria-label="Report period"></select></label></div><div id="opCards"></div><div id="reports"></div></div><div id="sales" hidden><div id="summary"></div><section><div class="heading"><h2 id="salesTitle"></h2><div class="filters"><input id="find" type="search" placeholder="Search…" aria-label="Search contacts or records"><select id="filterRecords" aria-label="Filter by status"></select></div></div><div id="entries"></div></section></div>
 <div id="stats"></div>
 <div id="charts">
 <section><div class="heading"><h2>Sales pipeline</h2><button data-page="Leads">View leads →</button></div><div id="bars"></div></section>
 <section><div class="heading"><h2>Next follow-ups</h2><button data-page="Follow-ups">View all →</button></div><div id="queue"></div></section>
 </div>
-<section id="list"><div class="heading"><h2 id="listTitle"></h2><div class="filters"><input id="search" type="search" placeholder="Search leads…" aria-label="Search leads"><select id="source" aria-label="Filter source"></select><select id="stage" aria-label="Filter stage"></select></div></div>
+<section id="list"><div class="heading"><h2 id="listTitle"></h2><div class="filters"><select id="assignedFilter" aria-label="Filter by teammate"></select><input id="search" type="search" placeholder="Search leads…" aria-label="Search leads"><select id="source" aria-label="Filter source"></select><select id="stage" aria-label="Filter stage"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Lead</th><th>Source</th><th>Stage</th><th>Follow-up</th><th>Deal value</th><th></th></tr></thead><tbody></tbody></table></div>
 <p id="empty" hidden></p><div class="pager"><span id="range"></span><button id="prev" aria-label="Previous page">‹</button><button id="next" aria-label="Next page">›</button></div></section>
 </div></main>
@@ -48,7 +52,7 @@
 <label>Phone<input name="phone" type="tel" maxlength="25" placeholder="+91"></label>
 <label>Email<input name="email" type="email" maxlength="180"></label>
 <label>Source<select name="source"></select></label><label>Stage<select name="stage"></select></label>
-<label class="wide">Service<input name="service" list="services" maxlength="80" placeholder="Choose or enter a service"></label>
+<label class="wide" id="assignLabel">Assigned to<select name="assignee"></select></label><label class="wide">Service<input name="service" list="services" maxlength="80" placeholder="Choose or enter a service"></label>
 <datalist id="services"><option>Web development</option><option>E-commerce</option><option>AI automation</option><option>Digital marketing</option><option>Local growth</option><option>Creative design</option><option>AI calling &amp; CRM</option></datalist>
 <label>Deal value (₹)<input name="amount" type="number" min="0" max="999999999" step="1"></label>
 <label>Next follow-up (IST)<input name="due" type="date"></label>
@@ -80,6 +84,7 @@
 <output id="workError" role="alert"></output>
 <div class="actions"><button id="workSubmit" class="primary" type="submit">Save</button></div>
 </form></dialog>
+<dialog id="opBox" aria-labelledby="opTitle"><form id="opForm" method="dialog"><div class="heading"><h2 id="opTitle"></h2><button type="button" id="opClose" aria-label="Close">×</button></div><div class="fields" id="opFields"></div><output id="opError" role="alert"></output><div class="actions"><button type="submit" class="primary" id="opSave">Save</button></div></form></dialog>
 <dialog id="paper"><div id="printSheet"></div><div class="actions"><button id="hidePaper">Close</button><button class="primary" id="print">Print / Save PDF</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

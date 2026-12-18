@@ -32,3 +32,21 @@ aside{overflow-y:auto}#summary{display:grid;grid-template-columns:repeat(3,1fr);
 @media(min-width:741px) and (max-height:870px){aside{padding-top:16px}.brand{margin-bottom:20px}nav button{padding-block:10px;margin-bottom:3px}.profile{padding-top:12px}}
 @media(max-width:740px){#summary .stat{padding:9px 6px}.entry .buttons{max-width:none;gap:5px}.buttons button{padding:7px}#workFields label{display:block}}
 @media print{#printSheet{line-height:1.4}#printSheet h4{break-after:avoid}}
+#switches,#period,#opCards,.costRow{display:flex;align-items:center;gap:12px}
+#switches{margin-bottom:19px;flex-wrap:wrap}
+#switches select,#period select{width:auto;max-width:100%;font-size:13px;padding:8px}
+#role{font-size:12px;color:#304dbb;background:#e2eaff;border-radius:20px;padding:5px 12px}
+#copyId{color:#425ec6;font-size:13px;margin-left:auto}
+#period{justify-content:flex-end;margin-top:16px}
+#period label{display:flex;align-items:center;gap:8px}
+#opCards{margin:20px 0;align-items:stretch}
+#opCards .stat{flex:1;color:#58647a;border-top:3px solid var(--ink)}
+#opCards strong{color:#142042}
+#opClose{font-size:22px}#opError{color:#b22929;padding:0 20px 10px;display:block}
+#reports{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#reports section{overflow:auto}#reports .entry{grid-template-columns:1fr 1.1fr 1fr}#reports .buttons{justify-content:flex-end}
+.costRow{padding:12px 20px}.costRow span{width:90px}.costRow progress{flex:1;min-width:0;accent-color:#5455db}.costRow strong{min-width:70px;text-align:right}
+.voidExpense{text-decoration:line-through;color:#65718b}.person span.assigned{color:#375ac4}
+#reports .trend td,#reports .trend th{display:table-cell;padding:12px}
+@media(min-width:741px){aside{padding-top:16px}.brand{margin-bottom:22px}nav button{padding-block:9px;margin-bottom:2px}.profile{padding-top:10px}#list .heading{flex-wrap:wrap}}
+@media(max-width:740px){#opCards{gap:5px}#opCards .stat{font-size:11px;padding:10px 6px}#opCards .stat strong{font-size:16px}#switches{gap:6px}#switches select{max-width:60%}#reports .entry{align-items:flex-start}#reports .trend td,#reports .trend th{font-size:12px;padding:8px}.costRow{padding:10px}#ops .person{max-width:100%}#reports .buttons{justify-content:flex-start}.filters select{min-width:108px}#opFields label{display:block}}

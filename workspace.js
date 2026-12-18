@@ -3,6 +3,9 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const demo=new URLSearchParams(location.search).get('demo')==='1'
 const form=q('#editor'),modal=q('dialog')
 const paths={
+ staff:'M8 21v-3a6 6 0 0 1 12 0v3 M10 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M3 8v6 M0 11h6',
+ expense:'M3 6h18v14H3z M3 6l13-4v4 M21 11h-7v5h7',
+ profit:'M3 3v18h18 M7 15l5-6 4 3 5-7 M16 5h5v5',
  receipt:'M5 3h14v18l-4-2-3 2-3-2-4 2z M8 7h8 M8 11h8 M8 15h4',
  contract:'M14 4H4v17h16v-9 M9 15l1-4 9-9 3 3-9 9z M8 18h8',
  tasks:'M3 6l2 2 4-4 M12 6h9 M3 14l2 2 4-4 M12 14h9 M12 20h9',
@@ -47,7 +50,7 @@ const size=10
 async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
- if(!res.ok)throw Error(({400:'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
+ if(!res.ok)throw Error(({403:'Access denied. Refresh or switch to your own workspace.',404:'Account not found. Check the account ID and email.',429:'Too many attempts. Please try again later.',400:'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
  return res.json()
 }
 function toast(msg){clearTimeout(timer);q('#toast').textContent=msg;q('#toast').hidden=false;timer=setTimeout(()=>q('#toast').hidden=true,5000)}
@@ -62,7 +65,7 @@ function due(l){
  return el('span',l.due===day()?'Today':l.due===day(1)?'Tomorrow':date(l.due),l.due<day()?'late':l.due===day()?'today':'')
 }
 function go(name){
- view=name;page=0;q('#search').value=q('#stage').value=q('#source').value=''
+ view=name;page=0;q('#assignedFilter').value=q('#search').value=q('#stage').value=q('#source').value=''
  render();window.scrollTo(0,0)
 }
 all('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page))
@@ -75,7 +78,7 @@ function render(){
  q('#subtitle').textContent=overview?'Sales overview · '+date(day())+' IST':({'Follow-ups':'Open leads by next follow-up date · India time','Archive':'Open a lead to restore it.','Won deals':'Total agreed value '+total(won)+' · Excludes payment tracking','Leads':'Select a name to edit contact details and notes.'})[view]
  q('#count').textContent=urgent;q('#count').hidden=!urgent
  all('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===view);b.setAttribute('aria-pressed',String(b.dataset.page===view))})
- if(workView()||salesView())return
+ if(opsView()||workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -100,7 +103,7 @@ function render(){
  }
  const term=q('#search').value.trim().toLowerCase(),stage=q('#stage').value,source=q('#source').value
  const base=view==='Archive'?state.leads.filter(l=>l.archived):view==='Follow-ups'?follow:view==='Won deals'?won:active
- const list=base.filter(l=>(!stage||(stage==='Open'?open(l):l.stage===stage))&&(!source||source===l.source)&&[l.name,l.business,l.phone,l.email,l.service,l.note].some(s=>s.toLowerCase().includes(term)))
+ const list=base.filter(l=>matchAssignee(l)&&(!stage||(stage==='Open'?open(l):l.stage===stage))&&(!source||source===l.source)&&[l.name,l.business,l.phone,l.email,l.service,l.note].some(s=>s.toLowerCase().includes(term)))
  if(view!=='Follow-ups')list.sort((a,b)=>b.updated.localeCompare(a.updated))
  q('#listTitle').textContent=overview?'Recent leads':view+' · '+list.length
  q('#stage').hidden=view==='Won deals'
@@ -108,8 +111,8 @@ function render(){
  page=Math.min(page,Math.max(0,Math.ceil(list.length/size)-1))
  for(const l of list.slice(page*size,page*size+size)){
   const row=el('tr'),name=el('button'),stageBox=color(el('select'),stages.indexOf(l.stage)),more=el('button','Edit')
-  name.append(person(l));if(l.due&&open(l)){const when=due(l);when.classList.add('mobileDate');name.querySelector('.person div:last-child').append(when)};name.onclick=more.onclick=()=>edit(l)
-  stageBox.setAttribute('aria-label','Stage for '+l.name);options(stageBox,stages);stageBox.value=l.stage;stageBox.disabled=l.archived
+  name.append(person(l));if(l.assignee&&!restricted()){const title=state.team.find(x=>x.id===l.assignee)?.name;if(title)name.querySelector('.person div:last-child').append(el('span','→ '+title,'assigned'))};if(l.due&&open(l)){const when=due(l);when.classList.add('mobileDate');name.querySelector('.person div:last-child').append(when)};name.onclick=more.onclick=()=>edit(l)
+  stageBox.setAttribute('aria-label','Stage for '+l.name);options(stageBox,stages);stageBox.value=l.stage;stageBox.disabled=l.archived||state.role==='Viewer';if(state.role==='Viewer')more.textContent='View'
   stageBox.onchange=()=>save({...l,stage:stageBox.value})
   for(const value of [name,l.source,stageBox,due(l),l.amount?money(l.amount):'—',more]){const cell=el('td');cell.append(value);row.append(cell)}
   body.append(row)
@@ -125,16 +128,18 @@ q('#next').onclick=()=>{page++;render()}
 function edit(l){
  editing=l
  for(const field of form.elements)if(field.name)field.value=l[field.name]
- q('#archive').hidden=!l.id;q('#archive').textContent=l.archived?'Restore':'Archive'
+ configureLead(l);q('#archive').hidden=!l.id||restricted();q('#archive').textContent=l.archived?'Restore':'Archive'
  q('#editorTitle').textContent=(l.id?'Edit ':'Add ')+(view==='Customers'?'customer':'lead')
  q('#error').textContent='';modal.showModal();form.elements.namedItem('name').focus()
 }
 async function save(lead){
+ if(state.role==='Viewer')return
  if(busy)return
  busy=true;q('#app').inert=form.inert=true
  try{
   if(demo){
    if(!lead.name.trim())throw Error('Enter a name.')
+   if(restricted())lead.assignee=state.actor
    lead.id ||= crypto.randomUUID();lead.updated=new Date().toISOString()
   }else{
    const result=await api({action:'lead',lead,workspaceId:state.workspaceId,revision:state.revision})
@@ -154,7 +159,7 @@ async function save(lead){
   else toast(message)
  }finally{busy=false;q('#app').inert=form.inert=false}
 }
-q('#add').onclick=()=>workKinds[view]?workEdit(workKinds[view]):addSales()
+q('#add').onclick=()=>view==='Team'?memberForm():view==='Expenses'?expenseForm():workKinds[view]?workEdit(workKinds[view]):addSales()
 q('#close').onclick=()=>modal.close()
 modal.oncancel=e=>{if(busy)e.preventDefault()}
 form.onsubmit=e=>{
@@ -173,16 +178,16 @@ window.addEventListener('pagehide',()=>{q('#app').hidden=true;modal.close()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 async function start(){
  try{
-  state=demo?sample():await api({action:'dashboard'})
-  initSales();if(demo)seedWork()
+  state=demo?sample():await api({action:'dashboard',workspaceId:new URLSearchParams(location.search).get('team')||undefined})
+  initSales();if(demo)seedWork();initOps()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo
   if(demo)q('#exit').lastChild.textContent='Exit demo'
   render();q('#loading').hidden=true;q('#app').hidden=false
  }catch{
-  q('#loading').textContent='Could not open the workspace. '
-  const link=el('a','Return to login');link.href='login.html';q('#loading').append(link)
+  q('#loading').textContent='Could not open this workspace. '
+  const link=el('a','Open my workspace');link.href='login.html';q('#loading').append(link)
  }
 }
 const rf=q('#recordForm'),box=q('#recordBox'),field=k=>rf.elements.namedItem(k)

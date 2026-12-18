@@ -1,5 +1,5 @@
 const salesRecord=require('../sales.js')
-const { MongoClient } = require('mongodb')
+const { MongoClient, ObjectId } = require('mongodb')
 const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypto')
 const derive = require('node:util').promisify(scrypt)
 const digest = value => createHash('sha256').update(value).digest('hex')
@@ -18,6 +18,7 @@ async function init() {
     const sessions = db.collection('crm_sessions')
     const limits = db.collection('crm_limits')
     await Promise.all([
+      users.createIndex({'team.id':1}),
       users.createIndex({email: 1}, {unique: true}),
       users.createIndex({googleId:1},{unique:true,sparse:true}),
       sessions.createIndex({expires: 1}, {expireAfterSeconds: 0}),
@@ -124,28 +125,90 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    if(['dashboard','lead','record'].includes(action)){
-      const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1,leads:1,records:1}})
-      if(!user)return send(401)
+    if(['dashboard','lead','record','member','expense'].includes(action)){
+      const actor=String(session.owner)
+      const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
+      if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
+      const target=self?session.owner:new ObjectId(workspaceId)
+      const query=self?{_id:target}:{_id:target,'team.id':actor}
+      const user=await users.findOne(query,{projection:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1}})
+      if(!user)return send(403)
+      const team=user.team||[],member=team.find(m=>m.id===actor)
+      if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
+      const role=self?'Owner':member.role,limited=role==='Sales'||role==='Viewer'
       const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
         id:'original-'+i,name,source,stage:['New','Callback','Booked'][stage],
         email:'',phone:'',business:'',service:'',note:'',due:'',amount:0,archived:false,updated:''
       }))
-      const owner=String(session.owner)
-      if(action==='dashboard')return send(200,{workspaceId:owner,person:user.person,business:user.business,revision:user.revision,leads,records:user.records||[]})
+      const owner=String(target)
+      if(action==='dashboard'){
+        const me=self?user:await users.findOne({_id:session.owner},{projection:{person:1,business:1}})
+        if(!me)return send(401)
+        const shared=await users.find({'team.id':actor},{projection:{business:1}}).limit(100).toArray()
+        const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
+        return send(200,{workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+          leads:limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads,
+          team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
+          records:limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
+      }
+      if(role==='Viewer'||(limited&&action!=='lead')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
+      const commit=async(fields,response)=>{
+        const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1}})
+        return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
+      }
+      if(action==='member'){
+        const m=input.member
+        if(!m||typeof m.id!=='string'||!/^[0-9a-f]{24}$/.test(m.id)||m.id===actor)return send(400)
+        const previous=team.find(x=>x.id===m.id)
+        const next=team.filter(x=>x.id!==m.id)
+        if(m.remove===true){
+          if(!previous)return send(409)
+          const updated=leads.map(l=>l.assignee===m.id?{...l,assignee:''}:l)
+          return commit({team:next,leads:updated,rows:[]},{team:next})
+        }
+        if(!['Manager','Sales','Viewer'].includes(m.role)||next.length>=50)return send(400)
+        if(previous)next.push({...previous,role:m.role})
+        else{
+          if(typeof m.email!=='string'||!await allowed(limits,'team:'+actor,30))return send(429)
+          const person=await users.findOne({_id:new ObjectId(m.id),email:m.email.trim().toLowerCase()},{projection:{person:1,email:1}})
+          if(!person)return send(404)
+          next.push({id:m.id,email:person.email,name:person.person,role:m.role})
+        }
+        return commit({team:next},{team:next})
+      }
+      if(action==='expense'){
+        const list=user.expenses||[],x=input.expense
+        if(!x||typeof x.id!=='string')return send(400)
+        const old=list.find(e=>e.id===x.id)
+        if(x.id&&!old||old?.voided||!old&&list.length>=2000)return send(409)
+        let expense
+        if(old&&x.voided===true){
+          if(typeof x.reason!=='string'||!x.reason.trim()||x.reason.length>150)return send(400)
+          expense={...old,voided:true,reason:x.reason.trim(),changedBy:actor}
+        }else{
+          if(typeof x.label!=='string'||!x.label.trim()||x.label.length>100||
+            !['Software','Marketing','Team','Travel','Office','Other'].includes(x.category)||
+            !Number.isSafeInteger(x.amount)||x.amount<1||x.amount>999999999||
+            typeof x.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Number.isFinite(Date.parse(x.date))||
+            new Date(x.date).toISOString().slice(0,10)!==x.date||x.date>new Date(Date.now()+19800000).toISOString().slice(0,10))return send(400)
+          expense={id:old?.id||randomBytes(16).toString('hex'),label:x.label.trim(),date:x.date,amount:x.amount,category:x.category,changedBy:actor}
+        }
+        return commit({expenses:list.filter(e=>e.id!==expense.id).concat(expense)},{expense})
+      }
       if(action==='record'){
         const records=user.records||[]
         let record
         try{record=salesRecord(input.record,leads,records,randomBytes(16).toString('hex'),new Date(Date.now()+19800000).toISOString().slice(0,10))}
         catch{return send(400)}
         const next=records.filter(x=>x.id!==record.id).concat(record)
-        const saved=await users.updateOne({_id:session.owner,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1}})
+        const saved=await users.updateOne({...query,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1}})
         return saved.matchedCount?send(200,{record,revision:revision+1}):send(409)
       }
       const l=input.lead
       if(!l||typeof l.id!=='string'||typeof l.archived!=='boolean')return send(400)
       const index=leads.findIndex(x=>x.id===l.id)
+      if(limited&&(l.archived||(l.id&&(leads[index]?.assignee!==actor||leads[index].archived))||(l.assignee&&l.assignee!==actor)))return send(403)
       if(l.id&&index<0)return send(409)
       if(!l.id&&leads.length>=2000)return send(422)
       const lead={id:l.id||randomBytes(16).toString('hex'),archived:l.archived,updated:new Date().toISOString()}
@@ -159,10 +222,12 @@ module.exports = async (req,res) => {
         (lead.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email))||
         (lead.phone&&!/^[+\d() .-]{7,25}$/.test(lead.phone))||
         (lead.due&&(!/^\d{4}-\d{2}-\d{2}$/.test(lead.due)||!Number.isFinite(Date.parse(lead.due))||new Date(lead.due).toISOString().slice(0,10)!==lead.due)))return send(400)
+      lead.assignee=limited?actor:(l.assignee??leads[index]?.assignee??'')
+      if(typeof lead.assignee!=='string'||lead.assignee&&!team.some(m=>m.id===lead.assignee))return send(400)
       lead.amount=l.amount
       if(index===-1)leads.push(lead)
       else leads[index]=lead
-      const saved=await users.updateOne({_id:session.owner,revision},{$set:{leads,rows:[]},$inc:{revision:1}})
+      const saved=await users.updateOne({...query,revision},{$set:{leads,rows:[]},$inc:{revision:1}})
       return saved.matchedCount?send(200,{lead,revision:revision+1}):send(409)
     }
     if(action==='load'){
