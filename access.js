@@ -58,7 +58,14 @@
    finally{submit.disabled=false}
  }
  async function googleAccess(){
-   const {google:client_id}=await request({action:'providers'})
+   const {google:client_id,staging,available}=await request({action:'providers'})
+   if(staging){
+     const status=document.createElement('p')
+     status.setAttribute('role','status')
+     status.style.cssText='border-left:3px solid #3bd3ff;padding:8px 12px;background:#14334f;color:#e6f5ff;border-radius:6px;font-size:14px'
+     status.textContent=available?'Test workspace · Use fictional details and a unique test password. Changes persist separately from production.':'Test database offline · Use the sample workspace for now.'
+     form.before(status)
+   }
    if(!client_id)return
    const script=document.createElement('script')
    script.src='https://accounts.google.com/gsi/client'

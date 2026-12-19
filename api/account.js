@@ -11,12 +11,24 @@ const lifetime = 8 * 3600
 const passwordHash = (password, salt) => derive(password, salt, 32, {
   N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024
 })
+// Preview builds must never inherit a production database, even if an env target changes.
+const staging=process.env.VERCEL_ENV==='preview'||(!process.env.VERCEL_ENV&&!!process.env.CRM_STAGE_DB)
+const stageName='alphadevs_crm_stage10'
+function connectionString(){
+  if(!staging)return process.env.MONGO_URI
+  if(process.env.CRM_STAGE_DB!==stageName)return
+  try{
+    const uri=new URL(process.env.CRM_STAGE_URI)
+    if(uri.protocol==='mongodb+srv:'&&uri.pathname==='/'+stageName)return process.env.CRM_STAGE_URI
+  }catch{}
+}
+const mongoUri=connectionString()
 let pending
 async function init() {
-  const client = new MongoClient(process.env.MONGO_URI, {maxPoolSize: 5, serverSelectionTimeoutMS: 6500})
+  const client = new MongoClient(mongoUri, {maxPoolSize: 5, serverSelectionTimeoutMS: 6500})
   try {
     await client.connect()
-    const db = client.db()
+    const db = staging?client.db(stageName):client.db()
     const users = db.collection('crm_accounts')
     const sessions = db.collection('crm_sessions')
     const snapshots=db.collection('crm_backups')
@@ -25,6 +37,7 @@ async function init() {
       snapshots.createIndex({expires:1},{expireAfterSeconds:0}),
       snapshots.createIndex({owner:1,at:-1}),
       users.createIndex({'team.id':1}),
+      users.createIndex({'delivery.account':1}),
       users.createIndex({email: 1}, {unique: true}),
       users.createIndex({googleId:1},{unique:true,sparse:true}),
       sessions.createIndex({expires: 1}, {expireAfterSeconds: 0}),
@@ -62,8 +75,8 @@ module.exports = async (req,res) => {
   if(Buffer.byteLength(JSON.stringify(input))>24000)return send(413)
   const {action, password, rows, revision, workspaceId}=input
   const clientId=process.env.GOOGLE_CLIENT_ID
-  if(action==='providers')return send(200,{google:clientId||null,mail:configured()&&!!process.env.MONGO_URI})
-  if(!process.env.MONGO_URI)return send(503)
+  if(action==='providers')return send(200,{google:clientId||null,mail:configured()&&!!mongoUri,staging,available:!!mongoUri})
+  if(!mongoUri)return send(503)
   const raw=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
   const sid=raw && digest(raw)
   try {
@@ -188,7 +201,7 @@ module.exports = async (req,res) => {
         const visible=limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads
         const ids=new Set(visible.map(l=>l.id))
         const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
-        return send(200,{workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+        return send(200,{staging,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
           delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
           ownerName:user.person,plans:self?user.plans||[]:[],
           tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),

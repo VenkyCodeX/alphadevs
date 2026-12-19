@@ -199,7 +199,8 @@ async function start(){
   initSales();if(demo)seedWork();initOps();initInbox();initClients()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)
-  q('#preview').hidden=!demo
+  q('#preview').hidden=!demo&&!state.staging
+  if(!demo&&state.staging)q('#preview').textContent='Test workspace · Changes are saved to a separate test database. Use fictional details only.'
   if(demo)q('#exit').lastChild.textContent='Exit demo'
   if(demo&&location.hash==='#security')view='Security'
   if(demo&&location.hash==='#finance')view='Profit'
