@@ -1,0 +1,35 @@
+#voice{margin-top:20px;overflow-wrap:anywhere}
+.vcHero,.vcMetrics,.vcGrid,.vcTools,.vcList button{display:grid;gap:16px}
+.vcHero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 85% 70%,#203f81,transparent 52%),linear-gradient(115deg,#081832,#171842);border-radius:20px;color:white;padding:30px;grid-template-columns:1.65fr 1fr;align-items:center}
+.vcHero small{color:#62ebff;font-weight:700;letter-spacing:1.5px;font-size:11px}
+#voice .vcHero h2{font-size:clamp(24px,2.3vw,36px);line-height:1.14;color:white;margin:11px 0}
+.vcHero p{color:#c5d6ef;max-width:490px;margin:0 0 19px}
+.vcMain,.vcAlt{padding:10px 15px;border-radius:11px;color:white}
+.vcMain{background:linear-gradient(110deg,#165edf,#6e48dc)}
+.vcAlt{margin-left:6px;border:1px solid #ffffff40}
+.vcWave{display:flex;align-items:center;justify-content:center;height:125px;gap:1.1%;filter:drop-shadow(0 0 10px #24b5ff88)}
+.vcWave i{width:1%;background:#5eeaff;border-radius:7px;animation:vcPulse 2s ease-in-out infinite alternate}
+.vcWave i:nth-child(n+23){background:#99aaff}.vcWave i:nth-child(n+35){background:#c5a6ff}
+@keyframes vcPulse{to{transform:scaleY(.36)}}@media(prefers-reduced-motion:reduce){.vcWave i{animation:none}}
+.vcMetrics{grid-template-columns:repeat(4,1fr);margin-top:17px}
+.vcMetrics button,.vcList button{background:white;border:1px solid #dfe5f1;text-align:left;padding:16px;border-radius:14px}
+.vcMetrics button{display:grid;justify-content:start;color:#51617c;gap:2px;font-size:13px}
+.vcMetrics strong{font-size:26px;color:#0b1d40}
+#voice button.selected,.vcList button:hover,.vcMetrics button:hover{border-color:#859ff8;background:#f0f5ff}
+.vcGrid{grid-template-columns:1.12fr 1fr;align-items:start;margin-top:18px}
+.vcGrid section{padding:22px;min-width:0;scroll-margin-top:14px}
+.vcGrid h2{margin:8px 0;font-size:20px}.vcGrid h3{font-size:14px;margin:20px 0 6px}
+.vcGrid small,.vcGrid p,.vcDialog p{color:#536482;white-space:pre-line}
+.vcTools{grid-template-columns:1fr auto;gap:8px;margin:16px 0}
+.vcTools input,.vcGrid select,.vcDialog :is(input,select,textarea){min-width:0;width:100%;padding:10px;border-radius:9px;border:1px solid #cfdaec;background:white}
+.vcList{max-height:510px;overflow:auto}
+.vcList button{width:100%;grid-template-columns:1fr auto;align-items:center;margin-bottom:7px;padding:13px;gap:5px}
+.vcList small{display:block;font-weight:400;margin-top:4px}
+.vcBadge{display:inline-block;border-radius:18px;padding:4px 9px;font-size:12px;font-weight:600;background:#eef1f7;color:#465875}
+.vc0{color:#05694e;background:#d6f9ee}.vc1{color:#814509;background:#ffedcd}
+.vcText,.vcGrid code{display:block;white-space:pre-wrap;padding:13px;background:#f3f6fc;border-radius:10px;max-height:220px;overflow:auto;margin:8px 0 18px}
+.vcGrid a{color:#3451ca;font-weight:600}
+dialog.vcDialog{width:min(450px,94vw);padding:24px;max-height:93dvh;overflow:auto;border:0;border-radius:18px}
+.vcDialog label{margin:12px 0}.vcDialog label:not([hidden]){display:grid;gap:5px}
+@media(max-width:1020px){.vcGrid{grid-template-columns:1fr}}
+@media(max-width:650px){.vcHero{grid-template-columns:1fr;padding:20px}.vcWave{position:absolute;right:-30px;top:8px;width:170px;height:80px;opacity:.22;z-index:-1}.vcMetrics{grid-template-columns:1fr 1fr;gap:8px}.vcGrid section,.vcMetrics button{padding:12px}.vcList button{grid-template-columns:1fr;justify-items:start}.vcTools{grid-template-columns:1fr}.vcAlt{margin:6px 0 0}}

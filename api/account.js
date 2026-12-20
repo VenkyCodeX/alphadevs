@@ -69,6 +69,15 @@ module.exports = async (req,res) => {
   const send = (status, data={}) => res.status(status).json(data)
   const setCookie = token => res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(token?lifetime:0))
   if(req.method!=='POST')return send(405)
+  if(req.headers.authorization&&req.body?.action==='voiceEvent'){
+    if(!mongoUri)return send(503)
+    if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')||Buffer.byteLength(JSON.stringify(req.body))>16000)return send(400)
+    try{
+      pending ||= init().catch(err=>{pending=null;throw err})
+      const {users,limits}=await pending
+      return await require('../voice-events.js')({users,limits,allowed,digest,ObjectId,send,input:req.body,token:req.headers.authorization})
+    }catch{return send(503)}
+  }
   if(req.headers.origin!=='https://'+req.headers.host || req.headers['x-alphadevs']!=='crm' ||
      !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403)
   const input=req.body||{}
@@ -177,13 +186,13 @@ module.exports = async (req,res) => {
       }
       return send(200,{portals})
     }
-    if(['dashboard','lead','record','member','expense','contact','pulse','staff','delivery'].includes(action)){
+    if(['voiceKey','dashboard','lead','record','member','expense','contact','pulse','staff','delivery'].includes(action)){
       const actor=String(session.owner)
       const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
       if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
       const target=self?session.owner:new ObjectId(workspaceId)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
@@ -201,7 +210,7 @@ module.exports = async (req,res) => {
         const visible=limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads
         const ids=new Set(visible.map(l=>l.id))
         const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
-        return send(200,{staging,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+        return send(200,{staging,voiceLinked:self&&!!user.voiceHash,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
           delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
           ownerName:user.person,plans:self?user.plans||[]:[],
           tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
@@ -212,11 +221,18 @@ module.exports = async (req,res) => {
       }
       if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact'&&action!=='staff')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
-      const event=({staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
+      const event=({voiceKey:'Call integration changed',staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
       const log=audit(event,self?user.person:member.name)
       const commit=async(fields,response)=>{
         const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
         return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
+      }
+      if(action==='voiceKey'){
+        if(!self||!['create','revoke'].includes(input.operation))return send(403)
+        if(input.operation==='revoke')return commit({voiceHash:null},{})
+        if(user.voiceHash)return send(409)
+        const token='ad_'+randomBytes(32).toString('hex')
+        return commit({voiceHash:digest(token)},{token})
       }
       if(action==='delivery'){
         const cmd=input.delivery

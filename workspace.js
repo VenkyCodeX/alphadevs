@@ -3,6 +3,8 @@ const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const demo=new URLSearchParams(location.search).get('demo')==='1'
 const form=q('#editor'),modal=q('dialog')
 const paths={
+ voice:'M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4',
+ plug:'M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0zM12 18v4',
  shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6',
  chat:'M3 4h18v13H9l-6 4z M7 9h10 M7 12h6',
  staff:'M8 21v-3a6 6 0 0 1 12 0v3 M10 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M3 8v6 M0 11h6',
@@ -85,7 +87,7 @@ function render(){
  clientLinks(overview)
  q('#delivery').hidden=view!=='Delivery'
  q('#security').hidden=view!=='Security'
- if(inboxView()||securityView()||deliveryView()||peopleView()||opsView()||workView()||salesView())return
+ if(inboxView()||voiceView()||securityView()||deliveryView()||peopleView()||opsView()||workView()||salesView())return
  q('#charts').hidden=q('#stats').hidden=!overview
  if(overview){
   const stats=q('#stats');stats.replaceChildren()
@@ -196,7 +198,7 @@ window.addEventListener('hashchange',()=>{
 async function start(){
  try{
   state=demo?sample():await api({action:'dashboard',workspaceId:new URLSearchParams(location.search).get('team')||undefined})
-  initSales();if(demo)seedWork();initOps();initInbox();initClients()
+  initSales();if(demo)seedWork();initOps();initInbox();initClients();initVoice()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)
   q('#preview').hidden=!demo&&!state.staging
