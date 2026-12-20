@@ -26,7 +26,7 @@
   try{
    await window.accountRequest(first?{action:'forgot',email:email.value}:{action:'resetPassword',email:email.value,code:form.elements.code.value.trim(),password:form.elements.replacement.value})
    if(first){
-    toggle(true);out.textContent='If a password account exists, check your inbox for a code. It expires in 15 minutes.'
+    toggle(true);out.textContent='If a password account exists, check your inbox for a 6-digit OTP. It expires in 5 minutes.'
    }else{
     const address=email.value
     btn.disabled=false;btn.click();login.elements.email.value=address;login.elements.password.value=''

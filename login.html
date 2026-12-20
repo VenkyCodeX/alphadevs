@@ -17,7 +17,7 @@
 <div class="note"><button type="button" id="forgotLink" style="background:none;border:0;color:#74d7ff;cursor:pointer">Forgot password?</button></div>
 <form id="recovery" hidden method="post">
 <label>Account email<input type="email" autocomplete="username" required maxlength="254" name="recoveryEmail"></label>
-<div hidden id="resetFields"><label>Code from email<input autocomplete="one-time-code" name="code" maxlength="32" required disabled></label><label>New password<input type="password" autocomplete="new-password" minlength="12" maxlength="128" required disabled name="replacement"></label></div>
+<div hidden id="resetFields"><label>6-digit OTP from email<input inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" name="code" maxlength="6" required disabled></label><label>New password<input type="password" autocomplete="new-password" minlength="12" maxlength="128" required disabled name="replacement"></label></div>
 <output role="status"></output><button class="primary" type="submit">Email a reset code</button></form>
 <div class="note">New to AlphaDevs? <a href="register.html">Create an account</a></div>
 <div class="demo-invite"><h3>Explore the CRM first</h3><p>Try the dashboard with sample leads. No login required, and no real calls are made.</p><a href="crm.html">Open demo CRM ↗</a></div>

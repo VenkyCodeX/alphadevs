@@ -1,5 +1,5 @@
 'use strict'
-const {randomBytes,createHash}=require('node:crypto')
+const {randomBytes,randomInt,createHmac,createHash}=require('node:crypto')
 const hashCode=s=>createHash('sha256').update(s).digest('hex')
 const configured=()=>!!(process.env.RESEND_API_KEY&&process.env.CRM_MAIL_FROM)
 const audit=(event,actor)=>({audit:{$each:[{event,actor,at:new Date()}],$slice:-150}})
@@ -10,12 +10,15 @@ async function notify(to,subject,text){
   return r.ok
  }catch{return false}
 }
+const resetDigest=(email,code)=>createHmac('sha256',process.env.CRM_RESET_SECRET||process.env.RESEND_API_KEY)
+ .update(JSON.stringify(['crm:reset:v1',email,code])).digest('hex')
 async function issue(users,u,purpose){
- const code=randomBytes(16).toString('hex')
+ const reset=purpose==='reset', minutes=reset?5:15
+ const code=reset?String(randomInt(1000000)).padStart(6,'0'):randomBytes(16).toString('hex')
  const message=purpose==='reset'?'Reset your password':'Verify your email'
- const result=await users.updateOne({_id:u._id},{$set:{[purpose+'Key']:hashCode(code),[purpose+'Until']:new Date(Date.now()+15*60000)}})
+ const result=await users.updateOne({_id:u._id},{$set:{...(reset?{resetAttempts:0}:{}),[purpose+'Key']:reset?resetDigest(u.email,code):hashCode(code),[purpose+'Until']:new Date(Date.now()+minutes*60000)}})
  if(!result.matchedCount)return false
- return notify(u.email,message,message+' with this single-use code. It expires in 15 minutes.\n\n'+code+'\n\nEnter it only in AlphaDevs CRM. If you did not request this, ignore this email.')
+ return notify(u.email,message,message+' with this single-use code. It expires in '+minutes+' minutes.\n\n'+code+'\n\nEnter it only in AlphaDevs CRM. If you did not request this, ignore this email.')
 }
 const parts=['rows','leads','records','history','expenses','tasks','plans','shifts','delivery']
 async function securityActions(ctx){
@@ -74,4 +77,4 @@ async function securityActions(ctx){
  if(verified)await notify(u.email,'Workspace restored','Your workspace was restored to revision '+backup.revision+'. A pre-restore backup is available in Security. Check your recent activity if you did not request this.')
  return send(200)
 }
-module.exports={audit,configured,notify,issue,hashCode,securityActions}
+module.exports={resetDigest,audit,configured,notify,issue,hashCode,securityActions}

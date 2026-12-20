@@ -1,4 +1,4 @@
-const {audit,configured,notify,issue,hashCode,securityActions}=require('../account-tools.js')
+const {audit,configured,notify,issue,resetDigest,securityActions}=require('../account-tools.js')
 const {clientUpdate,portalData}=require('../delivery.js')
 const {staffChange,creditReceipt}=require('../workforce.js')
 const salesRecord=require('../sales.js')
@@ -93,9 +93,15 @@ module.exports = async (req,res) => {
         await Promise.all([u?.hash?issue(users,u,'reset'):null,new Promise(resolve=>setTimeout(resolve,1100))])
         return send(200)
       }
-      if(typeof input.code!=='string'||!/^[a-f0-9]{32}$/.test(input.code)||typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+      if(typeof input.code!=='string'||!/^[0-9]{6}$/.test(input.code)||typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+      const attempt=await users.findOneAndUpdate(
+        {email,resetUntil:{$gt:new Date()},resetAttempts:{$lt:5}},
+        {$inc:{resetAttempts:1}},
+        {returnDocument:'after',includeResultMetadata:false,projection:{resetKey:1,resetUntil:1}})
+      const expected=resetDigest(email,input.code)
+      if(!attempt||attempt.resetKey!==expected)return send(400)
       const salt=randomBytes(16).toString('hex'),hash=(await passwordHash(password,salt)).toString('hex')
-      const match=await users.updateOne({email,resetKey:hashCode(input.code),resetUntil:{$gt:new Date()}},{$set:{salt,hash,verified:true,sessionKey:randomBytes(24).toString('hex')},$unset:{resetKey:'',resetUntil:'',verifyKey:'',verifyUntil:''},$push:audit('Password reset','Account owner')})
+      const match=await users.updateOne({_id:attempt._id,email,resetKey:expected,resetUntil:{$eq:attempt.resetUntil,$gt:new Date()}},{$set:{salt,hash,verified:true,sessionKey:randomBytes(24).toString('hex')},$unset:{resetAttempts:'',resetKey:'',resetUntil:'',verifyKey:'',verifyUntil:''},$push:audit('Password reset','Account owner')})
       if(!match.matchedCount)return send(400)
       await notify(email,'Password changed','Your password was reset and previous sessions were closed. If you did not make this change, recover your account immediately.')
       return send(200)
