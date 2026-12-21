@@ -313,3 +313,113 @@ document.querySelectorAll('.brand img').forEach(image => {
   image.addEventListener('error', fallback, { once: true })
   if (image.complete && !image.naturalWidth) fallback()
 })
+
+;(() => {
+  const path=location.pathname.replace(/\.html$/,'');
+  if(!document.querySelector('main') || !document.querySelector('link[rel=canonical]') || /^\/(?:api|admin|workspace|login|join|invite|register|signup|reset|privacy|terms)(?:[\/-]|$)/.test(path))return;
+  if(document.querySelector('alphadevs-support'))return;
+  const rootHost=document.createElement('alphadevs-support'), root=rootHost.attachShadow({mode:'open'});
+  root.innerHTML=`<style>
+    :host{position:fixed;inset:auto max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) auto;z-index:48;display:block;width:min(354px,calc(100vw - 28px));color:#edf6ff;font:500 14px/1.45 system-ui,sans-serif;pointer-events:none}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    button,input,a{font:inherit}
+    button,a{cursor:pointer}
+    :is(button,input,a):focus-visible{outline:2px solid #a6eaff;outline-offset:2px}
+    .dock{display:grid;justify-items:end;gap:9px}
+    .launcher{pointer-events:auto;position:relative;width:55px;height:55px;display:grid;place-items:center;border-radius:50%;border:1px solid #7298d8;background:linear-gradient(145deg,#173658,#17263f);box-shadow:0 8px 25px #03081995;color:#f2faff;padding:0}
+    .launcher svg{width:43px;height:38px;animation:avi-float 3.4s ease-in-out infinite}
+    .launcher-label{position:absolute;right:calc(100% + 8px);pointer-events:none;white-space:nowrap;border:1px solid #577cb6;border-radius:9px;background:#14243e;color:#f5faff;padding:6px 9px;opacity:0;transform:translateX(3px);transition:opacity .15s,transform .15s}
+    .launcher:is(:hover,:focus-visible) .launcher-label{opacity:1;transform:none}
+    .launcher[aria-expanded=true] .launcher-label{display:none}
+    @keyframes avi-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+    @keyframes avi-open{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:none}}
+    .chat{pointer-events:auto;display:grid;grid-template-rows:auto minmax(100px,1fr) auto auto;width:100%;height:min(458px,calc(100dvh - 90px));overflow:hidden;border:1px solid #5576aa;border-radius:17px;background:#0f1c32;box-shadow:0 18px 46px #000a;animation:avi-open .16s ease-out}
+    .header{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 15px;background:#192c4a;border-bottom:1px solid #38517b}
+    .header h2{font-size:17px;line-height:1.2;margin:0}
+    .header p{margin:2px 0 0;font-size:12px;color:#c1d4ef}
+    .close{min-width:36px;min-height:36px;background:none;border:0;color:#e9f4ff;font-size:23px}
+    .messages{display:flex;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;padding:12px 13px;scrollbar-color:#5276a7 #101e35}
+    .message{align-self:flex-start;max-width:94%;padding:9px 10px;background:#1b304e;color:#f2f8ff;border-radius:11px 11px 11px 3px;overflow-wrap:anywhere;flex:none}
+    .message.user{align-self:flex-end;background:#235379;border-radius:11px 11px 3px 11px}
+    .message p{margin:0}
+    .message-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+    .message-links a{color:#b0f1ff;text-underline-offset:2px;min-height:30px;display:inline-flex;align-items:center}
+    .quick{display:flex;gap:6px;flex-wrap:wrap;padding:4px 12px 8px}
+    .quick button{min-height:32px;padding:3px 8px;border-radius:999px;border:1px solid #50719e;color:#e1f0ff;background:#152b47;font-size:12px}
+    form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px 12px 11px;border-top:1px solid #38517b}
+    input{min-width:0;width:100%;min-height:42px;border:1px solid #53729d;border-radius:8px;background:#0a1528;color:#eff7ff;padding:8px}
+    input::placeholder{color:#a8bdd9}
+    form button{border:0;border-radius:8px;padding:0 10px;background:#a2e6ff;color:#0a2338;font-weight:750}
+    @media(max-width:480px){.chat{height:min(424px,calc(100dvh - 82px))}input{font-size:16px}.launcher{width:49px;height:49px}.launcher svg{width:39px;height:34px}}
+    @media(prefers-reduced-motion:reduce){.launcher svg,.chat{animation:none}.launcher-label{transition:none}}
+  </style><div class="dock">
+   <div class="chat" id="avi-support-panel" role="region" aria-labelledby="avi-support-title" hidden>
+    <div class="header"><div><h2 id="avi-support-title" tabindex="-1">Chat with Avi</h2><p>AlphaDevs automated support</p></div><button class="close" type="button" aria-label="Close chat">×</button></div>
+    <div class="messages" role="log" aria-label="Support conversation" aria-live="polite" aria-relevant="additions"></div>
+    <div class="quick" role="group" aria-label="Quick questions"><button type="button" data-topic="offers">Services</button><button type="button" data-topic="crm">CRM demo</button><button type="button" data-topic="consult">Consultation</button><button type="button" data-topic="person">Talk to a person</button></div>
+    <form><input aria-label="Your question" placeholder="Ask a question" maxlength="220" autocomplete="off" required><button type="submit">Send</button></form>
+   </div>
+   <button type="button" class="launcher" aria-label="Chat with Avi" aria-expanded="false" aria-controls="avi-support-panel"><span class="launcher-label" aria-hidden="true">Chat with Avi</span>${ART}</button>
+  </div>`.replace('${ART}',"<svg viewBox=\"144 18 340 284\" aria-hidden=\"true\" focusable=\"false\">\n<defs>\n <linearGradient id=\"alphaInk\" x1=\".25\" y1=\"1\" x2=\".64\" y2=\".03\"><stop stop-color=\"#00a6ef\"/><stop offset=\".46\" stop-color=\"#0064de\"/><stop offset=\"1\" stop-color=\"#a000d5\"/></linearGradient>\n <linearGradient id=\"tailInk\" x2=\"0\" y2=\"1\"><stop stop-color=\"#343edd\"/><stop offset=\"1\" stop-color=\"#0076df\"/></linearGradient>\n <linearGradient id=\"shell\" x1=\".15\" y1=\".1\" x2=\".84\" y2=\".94\">\n <stop stop-color=\"#88edff\"/><stop offset=\".16\" stop-color=\"#f7fdff\"/><stop offset=\".52\" stop-color=\"#c5d7fc\"/><stop offset=\".82\" stop-color=\"#738fd9\"/><stop offset=\"1\" stop-color=\"#3c437e\"/></linearGradient>\n <linearGradient id=\"rim\"><stop stop-color=\"#36faff\"/><stop offset=\".55\" stop-color=\"#627eff\"/><stop offset=\"1\" stop-color=\"#bd6dff\"/></linearGradient>\n <linearGradient id=\"glass\" x2=\".25\" y2=\"1\"><stop stop-color=\"#224783\"/><stop offset=\".33\" stop-color=\"#081c3a\"/><stop offset=\"1\" stop-color=\"#060a23\"/></linearGradient>\n <radialGradient id=\"pool\"><stop stop-color=\"#3eafff\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#374cff\" stop-opacity=\"0\"/></radialGradient>\n <g id=\"sat\"><rect x=\"-27\" y=\"-27\" width=\"54\" height=\"54\" rx=\"16\" fill=\"#0a1831\" stroke=\"currentColor\" stroke-opacity=\".58\"/><rect x=\"-24\" y=\"-24\" width=\"48\" height=\"48\" rx=\"14\" stroke=\"currentColor\" stroke-opacity=\".1\"/></g>\n</defs>\n<g fill=\"none\" stroke=\"url(#rim)\">\n <ellipse cx=\"280\" cy=\"159\" rx=\"248\" ry=\"93\" transform=\"rotate(-10 280 159)\" opacity=\".34\"/>\n <ellipse cx=\"280\" cy=\"159\" rx=\"248\" ry=\"93\" transform=\"rotate(10 280 159)\" opacity=\".28\" stroke-dasharray=\"3 6\"/>\n <circle cx=\"280\" cy=\"158\" r=\"147\" opacity=\".22\"/>\n <circle cx=\"280\" cy=\"158\" r=\"155\" opacity=\".4\" stroke-dasharray=\"1 8\" stroke-width=\"3\" class=\"turn\"/>\n <ellipse cx=\"280\" cy=\"304\" rx=\"113\" ry=\"22\" fill=\"url(#pool)\" opacity=\".7\"/><ellipse cx=\"280\" cy=\"304\" rx=\"85\" ry=\"14\" opacity=\".72\"/>\n</g>\n<g stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<g class=\"node lit\" transform=\"translate(89 98)\"><use href=\"#sat\" stroke-width=\"1\"/><path stroke=\"currentColor\" d=\"M-12-10H12V7H-4L-11 13V7H-12ZM-6-3H6M-6 1H1\"/></g><g class=\"node\" transform=\"translate(465 79)\"><use href=\"#sat\" stroke-width=\"1\"/><path stroke=\"currentColor\" d=\"M-10-9H10V8H-3L-9 13V8H-10ZM-5 0L-2 3L5-4\"/></g><g class=\"node\" transform=\"translate(482 215)\"><use href=\"#sat\" stroke-width=\"1\"/><path stroke=\"currentColor\" d=\"M-11-9H11V11H-11ZM-11-3H11M-6-12V-6M6-12V-6M-4 3L-1 6L5 0\"/></g><g class=\"node\" transform=\"translate(75 231)\"><use href=\"#sat\" stroke-width=\"1\"/><path stroke=\"currentColor\" d=\"M-11-6H11V11H-11ZM-5-6V-11H5V-6M-11 1H11M0-1V4\"/></g>\n</g>\n<g class=\"pilot\"><g class=\"hoverbot\" id=\"alpha-guide\">\n <path d=\"M223 194Q194 192 183 238C177 271 205 259 220 233L231 209Z\" fill=\"url(#shell)\" stroke=\"#64baff\" stroke-width=\"2\"/>\n <g class=\"point-arm\">\n <path d=\"M328 212Q348 202 378 216L407 216V237L375 242Q342 243 328 230Z\" fill=\"url(#shell)\" stroke=\"#a1b9ff\" stroke-width=\"2\"/>\n <rect x=\"391\" y=\"211\" width=\"14\" height=\"30\" rx=\"7\" fill=\"#223664\" stroke=\"#63eaff\" stroke-width=\"3\"/>\n <path d=\"M405 218L419 204Q426 196 431 205L426 213H458Q469 213 468 221Q467 228 459 228H439Q445 236 435 239Q437 248 425 248L405 238Z\" fill=\"url(#shell)\" stroke=\"#92ceff\" stroke-width=\"2\"/>\n <path d=\"M437 228H427M435 239H425\" stroke=\"#415f9e\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n <circle cx=\"479\" cy=\"221\" r=\"4\" fill=\"#76ffff\" class=\"shine\"/>\n </g>\n <g class=\"wave\"><path d=\"M334 205Q364 222 377 182C385 152 407 164 399 194Q386 248 349 238L329 220Z\" fill=\"url(#shell)\" stroke=\"#ad96ff\" stroke-width=\"2\"/><path d=\"M373 193Q382 205 397 203\" fill=\"none\" stroke=\"#374c87\" stroke-width=\"3\"/></g>\n <path d=\"M216 197C211 237 235 281 280 281S349 238 344 197Q280 174 216 197Z\" fill=\"url(#shell)\" stroke=\"url(#rim)\" stroke-width=\"2\"/>\n <path d=\"M222 205Q280 239 338 205L341 191H219Z\" fill=\"#253865\"/>\n <circle cx=\"280\" cy=\"244\" r=\"27\" fill=\"#07142c\" stroke=\"url(#rim)\" stroke-width=\"2\"/>\n <g transform=\"translate(280 244) scale(.161) translate(-330.5 -320)\"><path d=\"M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z\" fill=\"url(#alphaInk)\"/><path d=\"M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z\" fill=\"#0824ee\"/><path d=\"M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z\" fill=\"url(#tailInk)\"/><path d=\"M434 395C455 396 455 426 434 426Z\" fill=\"#d69cff\"/><path d=\"M436 400C449 401 449 420 436 420Z\" fill=\"#080919\"/><path d=\"M437 393L456 385.5L452 405Q448 395 437 393Z\" fill=\"#0051b7\"/></g>\n <g class=\"head\">\n <path d=\"M280 74V35\" stroke=\"#859bdc\" stroke-width=\"5\"/>\n <circle cx=\"280\" cy=\"32\" r=\"8\" fill=\"#7affff\" class=\"shine\"/>\n <rect x=\"162\" y=\"103\" width=\"236\" height=\"63\" rx=\"25\" fill=\"#202e67\" stroke=\"url(#rim)\" stroke-width=\"4\"/>\n <rect x=\"175\" y=\"56\" width=\"210\" height=\"152\" rx=\"69\" fill=\"url(#shell)\" stroke=\"url(#rim)\" stroke-width=\"2.5\"/>\n <path d=\"M207 80Q233 54 318 64\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\" opacity=\".75\"/>\n <g class=\"visor\"><rect x=\"188\" y=\"81\" width=\"184\" height=\"112\" rx=\"51\" fill=\"url(#glass)\" stroke=\"#445e98\" stroke-width=\"5\"/>\n <rect x=\"190\" y=\"83\" width=\"180\" height=\"108\" rx=\"49\" fill=\"none\" stroke=\"url(#rim)\" stroke-width=\"1.5\"/>\n <path d=\"M202 119Q220 78 301 92Q220 98 202 119\" fill=\"#99edff\" opacity=\".36\"/>\n <g class=\"look\"><g fill=\"#6cffff\" class=\"shine\"><g class=\"blink\"><rect x=\"237\" y=\"116\" width=\"17\" height=\"29\" rx=\"9\"/><rect x=\"306\" y=\"116\" width=\"17\" height=\"29\" rx=\"9\"/></g>\n <path d=\"M267 154Q280 169 293 154\" stroke=\"#7effff\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g></g></g>\n </g>\n</g></g></svg>");
+  document.body.append(rootHost);
+  const q=s=>root.querySelector(s),launch=q('.launcher'),panel=q('.chat'), title=q('h2'), list=q('.messages'), input=q('input');
+  const whatsapp=['WhatsApp AlphaDevs ↗','https://wa.me/916300003773'];
+  const enquiry=['Send a project enquiry','/contact'];
+  const answers = {
+    offers: ['AlphaDevs builds websites and online stores, booking workflows, WhatsApp automations, and custom CRMs. We also offer digital marketing and local growth services.', [['Explore all services','/services']]],
+    website: ['We build business websites, online stores, and custom web apps. If you need bookings, payments, or a dashboard, mention that in your enquiry.', [['Web development','/web-development'],enquiry]],
+    automation: ['AlphaDevs can help with WhatsApp FAQs, booking enquiries, lead capture, and reminders. Tell us what your team repeats most often.', [['Explore automation','/ai-automation'],enquiry]],
+    crm: ['Try the public CRM demo with sample leads. Open a lead to see its history and move it through the pipeline. The demo resets when you reload.', [['Open the CRM demo','/crm'],['Discuss your CRM','/contact?service=Custom%20CRM']]],
+    consult: ['You can request a free 20-minute consultation. Add a preferred time if you like; the AlphaDevs team will confirm separately.', [enquiry]],
+    price: ['Pricing depends on the features and scope. Send a short description of what you need so the AlphaDevs team can give you a quote.', [enquiry,whatsapp]],
+    person: ['You can reach the AlphaDevs team on WhatsApp or send a project enquiry. This chat doesn’t notify a teammate.', [whatsapp,enquiry]],
+    unknown: ['I don’t have an answer for that yet. You can ask about services, the CRM demo, or consultations, or reach the AlphaDevs team directly.', [whatsapp,enquiry]],
+  };
+  function addMessage(text, links=[], outgoing=false){
+    const entry=document.createElement('div');entry.className='message'+(outgoing?' user':'');
+    const line=document.createElement('p');line.textContent=text;entry.append(line);
+    if(links.length){
+      const group=document.createElement('div');group.className='message-links';
+      for(const [label,href] of links){
+        const link=document.createElement('a');link.textContent=label;link.href=href;
+        if(href.startsWith('https://')){link.target='_blank';link.rel='noopener noreferrer';}
+        group.append(link);
+      }
+      entry.append(group);
+    }
+    list.append(entry);
+    while(list.children.length>24)list.firstElementChild.remove();
+    list.scrollTop=list.scrollHeight;
+  }
+  const rules = [
+    ['person',/(?:\bhuman\b|\bperson\b|\bsupport\b|\bphone\b|\bcontact\b|\bnumber\b|\bteam\b|इंसान|नंबर|संपर्क)/iu],
+    ['price',/(?:\bpric\w*\b|\bcost\b|\bquote\b|\bcharges?\b|\bkitn[aei]\b|\bpaisa\b|कीमत|चार्ज|कितन)/iu],
+    ['consult',/(?:consult|appointment|book a (?:call|meeting)|free call|schedule|कंसल्ट|मीटिंग)/iu],
+    ['crm',/(?:\bcrm\b|\bdemo\b|sales pipeline|सीआरएम|डेमो)/iu],
+    ['automation',/(?:automat|whatsapp bot|chatbot|reminder|ऑटोमेशन|चैटबॉट)/iu],
+    ['website',/(?:website|web ?design|e.?commerce|online store|वेबसाइट)/iu],
+    ['offers',/(?:service|what do you|help with|kaam|सेवा|सर्विस)/iu]
+  ];
+  function reply(topic){
+    const [text,links]=answers[topic]||answers.unknown;addMessage(text,links);
+  }
+  function open(isOpen){
+    panel.hidden=!isOpen;launch.setAttribute('aria-expanded',String(isOpen));
+    if(isOpen){
+      if(!list.children.length)addMessage('Hi, I’m Avi. I can help with AlphaDevs services, the CRM demo, or a consultation. Please don’t share passwords or payment details here.');
+      title.focus({preventScroll:true});
+    }else launch.focus({preventScroll:true});
+  }
+  launch.addEventListener('click',()=>open(panel.hidden));
+  q('.close').addEventListener('click',()=>open(false));
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();open(false);}});
+  q('.quick').addEventListener('click',e=>{
+    const chip=e.target.closest('button[data-topic]');
+    if(!chip)return;addMessage(chip.textContent,[],true);reply(chip.dataset.topic);
+  });
+  q('form').addEventListener('submit',e=>{
+    e.preventDefault();const text=input.value.trim();if(!text)return;
+    input.value='';addMessage(text,[],true);reply(rules.find(([,pattern])=>pattern.test(text))?.[0]||'unknown');
+  });
+})();
