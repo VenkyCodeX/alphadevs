@@ -480,8 +480,8 @@ document.querySelectorAll('.brand img').forEach(image => {
     if (!state.started) return;
     const next = sectionAt();
     if (next === current && automatic) return;
-    current = next; service = -1; panel = 'tip'; render();
-    if (automatic && !paused && seen !== current && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !root.activeElement) {
+    current = next; service = current === '#services' ? 0 : -1; panel = 'tip'; render();
+    if (automatic && !paused && seen !== current && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && root.activeElement?.tagName !== 'INPUT') {
       seen = current; show(true);
     }
   }
@@ -491,7 +491,7 @@ document.querySelectorAll('.brand img').forEach(image => {
   q('.close').addEventListener('click',()=>{sticky=false;show(false);});
   robot.addEventListener('click', () => {
     clearTimeout(closeTimer);
-    if (state.started) { if (bubble.hidden) {update(false);show(true);} else show(false); return; }
+    if (state.started) { if (bubble.hidden) {render();show(true);} else show(false); return; }
     if (sticky) {sticky=false;show(false);return;}
     sticky=true;panel='offer';render();show(true);
   });
