@@ -313,3 +313,171 @@ document.querySelectorAll('.brand img').forEach(image => {
   image.addEventListener('error', fallback, { once: true })
   if (image.complete && !image.naturalWidth) fallback()
 })
+
+
+;(() => {
+  const page = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const routes = ['/', '/index', '/crm', '/contact', '/web-development', '/ai-automation'];
+  if (!routes.includes(page) || document.querySelector('alphadevs-avi')) return;
+  const home = page === '/' || page === '/index';
+  const key = 'alphadevs.avi.pilot.v1';
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch {}
+  const state = { mode: ['active', 'later', 'hidden'].includes(saved.mode) ? saved.mode : '',
+    name: typeof saved.name === 'string' ? saved.name.slice(0, 35) : '' };
+  if (state.mode === 'hidden' || (!home && state.mode !== 'active')) return;
+  const persist = () => { try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {} };
+  const mount = document.createElement('alphadevs-avi');
+  mount.dataset.page = page === '/contact' || page === '/crm' ? 'inline-mobile' : 'floating';
+  const root = mount.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>
+    :host{display:block;position:fixed;z-index:35;inset:auto max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;width:min(322px,calc(100vw - 32px));color:#eef6ff;font:500 14px/1.45 system-ui,sans-serif;pointer-events:none}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    .avi-wrap{display:grid;gap:8px;justify-items:end}
+    button,a,input{font:inherit}
+    button,a{cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #92e8ff;outline-offset:3px}
+    .avi-panel{pointer-events:auto;width:100%;max-height:min(65vh,520px);overflow:auto;padding:17px;border:1px solid #4b6896;border-radius:18px;background:#101e36;color:#eef6ff;box-shadow:0 18px 40px #0008}
+    .avi-panel h2{font-size:18px;margin:0 25px 7px 0;line-height:1.25;color:#fff}
+    .avi-panel p{margin:0 0 13px;color:#c6d7ef}
+    .avi-panel label{display:grid;gap:5px;margin:0 0 8px;color:#edf7ff}
+    .avi-panel input{width:100%;min-height:42px;padding:8px;border:1px solid #56709d;border-radius:8px;background:#0a1528;color:#fff}
+    .avi-actions{display:flex;flex-wrap:wrap;gap:7px}
+    .avi-actions button,.avi-actions a{border:1px solid #56709d;border-radius:9px;padding:8px 10px;min-height:40px;background:#192e51;color:#f2f8ff;text-decoration:none}
+    .avi-actions .primary{background:#a6e9ff;color:#07172a;border-color:#a6e9ff;font-weight:750}
+    .avi-close{float:right;border:0;background:transparent;color:#d4e6ff;font-size:23px;line-height:24px;padding:0 4px}
+    .avi-hide{margin-top:10px;padding:5px 0;min-height:30px;color:#b9cbe6;background:none;border:0;text-decoration:underline}
+    .avi-launch{pointer-events:auto;min-height:48px;border:1px solid #5575ad;border-radius:999px;padding:3px 13px 3px 4px;box-shadow:0 8px 22px #0006;background:#111f37;color:#f0f7ff;display:inline-flex;align-items:center;gap:7px;font-weight:750}
+    .avi-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#1b3358}
+    .avi-icon svg{width:36px;height:32px;animation:avi-bob 3.2s ease-in-out infinite}
+    @keyframes avi-bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+    @media(prefers-reduced-motion:reduce){.avi-icon svg{animation:none}}
+    @media(max-width:720px){:host{inset:auto 12px max(12px,env(safe-area-inset-bottom)) auto;width:min(304px,calc(100vw - 24px))}.avi-panel{max-height:57vh}
+      :host([data-page="inline-mobile"]){position:relative;inset:auto;width:auto;margin:10px 16px}.avi-wrap{justify-items:end}:host([data-page="inline-mobile"]) .avi-panel{max-width:322px}}
+  </style><div class="avi-wrap">
+    <div class="avi-panel" id="avi-panel" role="region" aria-labelledby="avi-title" hidden>
+      <button type="button" class="avi-close" aria-label="Close Avi panel">×</button>
+      <h2 id="avi-title" tabindex="-1"></h2><p class="avi-copy"></p>
+      <label hidden>First name (optional)<input maxlength="35" autocomplete="off" placeholder="Skip if you prefer"></label>
+      <div class="avi-actions"></div><button type="button" class="avi-hide">Hide Avi for this visit</button>
+    </div>
+    <button type="button" class="avi-launch" aria-controls="avi-panel" aria-expanded="false">
+      <span class="avi-icon"><svg viewBox="144 18 340 284" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="alphaInk" x1=".25" y1="1" x2=".64" y2=".03"><stop stop-color="#00a6ef"/><stop offset=".46" stop-color="#0064de"/><stop offset="1" stop-color="#a000d5"/></linearGradient>
+ <linearGradient id="tailInk" x2="0" y2="1"><stop stop-color="#343edd"/><stop offset="1" stop-color="#0076df"/></linearGradient>
+ <linearGradient id="shell" x1=".15" y1=".1" x2=".84" y2=".94">
+ <stop stop-color="#88edff"/><stop offset=".16" stop-color="#f7fdff"/><stop offset=".52" stop-color="#c5d7fc"/><stop offset=".82" stop-color="#738fd9"/><stop offset="1" stop-color="#3c437e"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#36faff"/><stop offset=".55" stop-color="#627eff"/><stop offset="1" stop-color="#bd6dff"/></linearGradient>
+ <linearGradient id="glass" x2=".25" y2="1"><stop stop-color="#224783"/><stop offset=".33" stop-color="#081c3a"/><stop offset="1" stop-color="#060a23"/></linearGradient>
+ <radialGradient id="pool"><stop stop-color="#3eafff" stop-opacity=".85"/><stop offset="1" stop-color="#374cff" stop-opacity="0"/></radialGradient>
+ <g id="sat"><rect x="-27" y="-27" width="54" height="54" rx="16" fill="#0a1831" stroke="currentColor" stroke-opacity=".58"/><rect x="-24" y="-24" width="48" height="48" rx="14" stroke="currentColor" stroke-opacity=".1"/></g>
+</defs>
+<g fill="none" stroke="url(#rim)">
+ <ellipse cx="280" cy="159" rx="248" ry="93" transform="rotate(-10 280 159)" opacity=".34"/>
+ <ellipse cx="280" cy="159" rx="248" ry="93" transform="rotate(10 280 159)" opacity=".28" stroke-dasharray="3 6"/>
+ <circle cx="280" cy="158" r="147" opacity=".22"/>
+ <circle cx="280" cy="158" r="155" opacity=".4" stroke-dasharray="1 8" stroke-width="3" class="turn"/>
+ <ellipse cx="280" cy="304" rx="113" ry="22" fill="url(#pool)" opacity=".7"/><ellipse cx="280" cy="304" rx="85" ry="14" opacity=".72"/>
+</g>
+<g stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="node lit" transform="translate(89 98)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-12-10H12V7H-4L-11 13V7H-12ZM-6-3H6M-6 1H1"/></g><g class="node" transform="translate(465 79)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-10-9H10V8H-3L-9 13V8H-10ZM-5 0L-2 3L5-4"/></g><g class="node" transform="translate(482 215)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-11-9H11V11H-11ZM-11-3H11M-6-12V-6M6-12V-6M-4 3L-1 6L5 0"/></g><g class="node" transform="translate(75 231)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-11-6H11V11H-11ZM-5-6V-11H5V-6M-11 1H11M0-1V4"/></g>
+</g>
+<g class="pilot"><g class="hoverbot" id="alpha-guide">
+ <path d="M223 194Q194 192 183 238C177 271 205 259 220 233L231 209Z" fill="url(#shell)" stroke="#64baff" stroke-width="2"/>
+ <g class="point-arm">
+ <path d="M328 212Q348 202 378 216L407 216V237L375 242Q342 243 328 230Z" fill="url(#shell)" stroke="#a1b9ff" stroke-width="2"/>
+ <rect x="391" y="211" width="14" height="30" rx="7" fill="#223664" stroke="#63eaff" stroke-width="3"/>
+ <path d="M405 218L419 204Q426 196 431 205L426 213H458Q469 213 468 221Q467 228 459 228H439Q445 236 435 239Q437 248 425 248L405 238Z" fill="url(#shell)" stroke="#92ceff" stroke-width="2"/>
+ <path d="M437 228H427M435 239H425" stroke="#415f9e" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="479" cy="221" r="4" fill="#76ffff" class="shine"/>
+ </g>
+ <g class="wave"><path d="M334 205Q364 222 377 182C385 152 407 164 399 194Q386 248 349 238L329 220Z" fill="url(#shell)" stroke="#ad96ff" stroke-width="2"/><path d="M373 193Q382 205 397 203" fill="none" stroke="#374c87" stroke-width="3"/></g>
+ <path d="M216 197C211 237 235 281 280 281S349 238 344 197Q280 174 216 197Z" fill="url(#shell)" stroke="url(#rim)" stroke-width="2"/>
+ <path d="M222 205Q280 239 338 205L341 191H219Z" fill="#253865"/>
+ <circle cx="280" cy="244" r="27" fill="#07142c" stroke="url(#rim)" stroke-width="2"/>
+ <g transform="translate(280 244) scale(.161) translate(-330.5 -320)"><path d="M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z" fill="url(#alphaInk)"/><path d="M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z" fill="#0824ee"/><path d="M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z" fill="url(#tailInk)"/><path d="M434 395C455 396 455 426 434 426Z" fill="#d69cff"/><path d="M436 400C449 401 449 420 436 420Z" fill="#080919"/><path d="M437 393L456 385.5L452 405Q448 395 437 393Z" fill="#0051b7"/></g>
+ <g class="head">
+ <path d="M280 74V35" stroke="#859bdc" stroke-width="5"/>
+ <circle cx="280" cy="32" r="8" fill="#7affff" class="shine"/>
+ <rect x="162" y="103" width="236" height="63" rx="25" fill="#202e67" stroke="url(#rim)" stroke-width="4"/>
+ <rect x="175" y="56" width="210" height="152" rx="69" fill="url(#shell)" stroke="url(#rim)" stroke-width="2.5"/>
+ <path d="M207 80Q233 54 318 64" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/>
+ <g class="visor"><rect x="188" y="81" width="184" height="112" rx="51" fill="url(#glass)" stroke="#445e98" stroke-width="5"/>
+ <rect x="190" y="83" width="180" height="108" rx="49" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+ <path d="M202 119Q220 78 301 92Q220 98 202 119" fill="#99edff" opacity=".36"/>
+ <g class="look"><g fill="#6cffff" class="shine"><g class="blink"><rect x="237" y="116" width="17" height="29" rx="9"/><rect x="306" y="116" width="17" height="29" rx="9"/></g>
+ <path d="M267 154Q280 169 293 154" stroke="#7effff" stroke-width="5" fill="none" stroke-linecap="round"/></g></g></g>
+ </g>
+</g></g></svg></span><span class="avi-launch-label"></span>
+    </button>
+  </div>`;
+  const find = query => root.querySelector(query);
+  const launch = find('.avi-launch');
+  const label = find('.avi-launch-label');
+  const panel = find('.avi-panel');
+  const title = find('#avi-title');
+  const copy = find('.avi-copy');
+  const nameField = find('input');
+  const nameLabel = find('label');
+  const actions = find('.avi-actions');
+  const close = () => { panel.hidden = true; launch.setAttribute('aria-expanded', 'false'); };
+  const button = (caption, onClick, primary = false) => {
+    const node = document.createElement('button'); node.type = 'button'; node.textContent = caption;
+    if (primary) node.className = 'primary'; node.addEventListener('click', onClick); actions.append(node);
+  };
+  const link = (caption, path, primary = false) => {
+    const node = document.createElement('a'); node.href = path; node.textContent = caption;
+    if (primary) node.className = 'primary'; actions.append(node);
+  };
+  const choose = () => {
+    state.mode = 'active'; state.name = nameField.value.trim().slice(0, 35); persist();
+    render(); title.focus();
+  };
+  function render() {
+    label.textContent = state.mode === 'active' ? 'Avi · Guide' : 'Explore with Avi';
+    actions.replaceChildren();
+    nameLabel.hidden = state.mode === 'active';
+    nameField.value = state.name;
+    if (state.mode !== 'active') {
+      title.textContent = 'Explore AlphaDevs with Avi';
+      copy.textContent = 'I’ll point you to the right demo or service. You can skip the tour anytime.';
+      button('Yes, guide me', choose, true);
+      button('Maybe later', () => { state.mode = 'later'; persist(); close(); launch.focus(); });
+      return;
+    }
+    if (page === '/crm') {
+      title.textContent = 'Try one sample lead';
+      copy.textContent = 'Open a card to see the lead history. This demo uses fictional data and resets when you reload.';
+      button('Find the pipeline', () => document.querySelector('.topline')?.scrollIntoView({ block: 'center' }));
+      link('Discuss your CRM', '/contact?service=Custom%20CRM', true);
+    } else if (page === '/contact') {
+      title.textContent = 'Tell us what gets stuck';
+      copy.textContent = 'A few lines about how you track enquiries today are enough. A preferred time is optional and isn’t a confirmed booking.';
+      button('Go to the form', () => { close(); document.querySelector('#consultation input[name="name"]')?.focus(); }, true);
+    } else if (!home) {
+      title.textContent = page === '/web-development' ? 'See what we can build' : 'See automation in action';
+      copy.textContent = 'Explore the examples on this page, or tell AlphaDevs what you want to improve.';
+      link('Talk to AlphaDevs', '/contact', true);
+    } else {
+      title.textContent = state.name ? 'Hi, ' + state.name + '! What are you here for?' : 'What are you here for?';
+      copy.textContent = 'Pick a starting point. I’ll point you to the most useful next step.';
+      link('Try the CRM demo', '/crm', true);
+      link('Build a website', '/web-development');
+      link('Explore automation', '/ai-automation');
+    }
+  }
+  render();
+  launch.addEventListener('click', () => {
+    if (!panel.hidden) { close(); return; }
+    panel.hidden = false; launch.setAttribute('aria-expanded', 'true'); title.focus();
+  });
+  find('.avi-close').addEventListener('click', () => { close(); launch.focus(); });
+  find('.avi-hide').addEventListener('click', () => { state.mode = 'hidden'; state.name = ''; persist(); mount.remove(); document.querySelector('main h1')?.setAttribute('tabindex', '-1'); document.querySelector('main h1')?.focus({preventScroll:true}); });
+  nameField.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); choose(); } });
+  root.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { event.stopPropagation(); close(); launch.focus(); } });
+  const body = document.querySelector('body');
+  const main = document.querySelector('main');
+  if (mount.dataset.page === 'inline-mobile' && main) main.before(mount); else body.append(mount);
+})();
