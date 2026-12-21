@@ -440,7 +440,7 @@ document.querySelectorAll('.brand img').forEach(image => {
   const show = open => { bubble.hidden = !open; robot.setAttribute('aria-expanded', String(open)); if (target) queueFlight(); };
   const pointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let pinned=false, target=null, pos=null, flight=0, pointedService=-1, serviceTimer=0;
+  let pinned=false, target=null, pos=null, flight=0, pointedService=-1, serviceTimer=0, idleTimer=0, tipAsleep=false, lastInput=null;
   const canFollow = () => state.started && !pinned && !paused && pointer.matches && !reduced.matches;
   const clearHover = () => {clearTimeout(serviceTimer);pointedService=-1;};
   const syncPin = () => {pin.hidden=!(state.started && pointer.matches && !reduced.matches && (target || pinned));};
@@ -471,16 +471,19 @@ document.querySelectorAll('.brand img').forEach(image => {
     if(e.pointerType!=='mouse' || !canFollow() || e.composedPath().includes(host) || e.composedPath().includes(pinMount))return;
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''))return;
     target={x:e.clientX,y:e.clientY};syncPin();queueFlight();
+    if(!lastInput || Math.hypot(e.clientX-lastInput.x,e.clientY-lastInput.y)>=4){
+      lastInput={x:e.clientX,y:e.clientY};wakeTip();
+    }
     const hovered=e.target.closest?.('#services a[href]');
     const i=hovered ? services.findIndex(row=>new URL(hovered.href,location.href).pathname===row[2]) : -1;
     if(i!==pointedService){clearHover();pointedService=i;if(i>=0)serviceTimer=setTimeout(()=>{if(current==='#services' && canFollow() && service!==i){service=i;renderInline();}},320);}
   }
   pin.addEventListener('click',()=>{
     pinned=!pinned;
-    if(pinned){stopFlight();pin.textContent='Follow cursor';pinMount.style.bottom='72px';show(false);}
-    else {pin.textContent='Pin Avi';pinMount.style.bottom='';pin.hidden=true;}
+    if(pinned){stopFlight();pin.textContent='Follow cursor';pinMount.style.bottom='72px';show(false);wakeTip();}
+    else {pin.textContent='Pin Avi';pinMount.style.bottom='';pin.hidden=true;wakeTip();}
   });
-  const onPreference = () => {if(!canFollow())stopFlight(); else syncPin();};
+  const onPreference = () => {if(!canFollow())stopFlight(); else syncPin(); wakeTip();};
   pointer.addEventListener('change',onPreference);reduced.addEventListener('change',onPreference);
   window.addEventListener('pointermove',follow,{passive:true});
   const action = (labelText, fn, primary = false, href = '') => {
@@ -496,6 +499,20 @@ document.querySelectorAll('.brand img').forEach(image => {
   };
 
   const notes = new Map();
+  function setTipAsleep(value) {
+    tipAsleep=value;
+    for(const entry of notes.values())entry.node.toggleAttribute('data-dormant',value);
+  }
+  function wakeTip(){
+    clearTimeout(idleTimer);
+    if(!state.started || paused)return;
+    setTipAsleep(false);
+    if(!pointer.matches || pinned)return;
+    idleTimer=setTimeout(()=>{
+      if([...notes.values()].some(entry=>entry.side.activeElement || entry.node.matches(':hover')))return;
+      setTipAsleep(true);
+    },4000);
+  }
   function addNote(id, section, text) {
     if (!section || notes.has(id)) return;
     const node = document.createElement('alphadevs-avi-note');
@@ -503,6 +520,9 @@ document.querySelectorAll('.brand img').forEach(image => {
     side.innerHTML = `<style>
       :host{display:block;position:static;margin:7px 0 13px;max-width:62ch;font:500 14px/1.5 system-ui,sans-serif}
       :host([hidden]){display:none!important}
+      :host{transition:opacity .16s ease}
+      :host([data-dormant]){opacity:0;visibility:hidden;pointer-events:none}
+      @media(prefers-reduced-motion:reduce){:host{transition:none}}
       aside{display:grid;gap:5px;padding:9px 12px;border-inline-start:3px solid #4389ba;border-radius:0 9px 9px 0;background:#e7f4ff;color:#132c48}
       :host([data-active]) aside{border-inline-start-color:#0075be}
       small{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#246092}
@@ -514,6 +534,9 @@ document.querySelectorAll('.brand img').forEach(image => {
     </style><aside aria-label="Avi’s section tip" tabindex="-1"><small>Avi’s tip</small><p></p><div class="links"></div></aside>`;
     const heading = section.querySelector('h1,h2');
     if (heading) heading.after(node); else section.prepend(node);
+    node.toggleAttribute('data-dormant',tipAsleep);
+    node.addEventListener('pointerleave',wakeTip);
+    side.addEventListener('focusout',wakeTip);
     const entry={node,side,text};
     notes.set(id,entry);return entry;
   }
@@ -567,14 +590,14 @@ document.querySelectorAll('.brand img').forEach(image => {
     }
     say('Avi controls','My tips appear beside the section headings.');
     action('Read this tip',()=>{
-      show(false);const entry=notes.get(current)||notes.get('');
+      show(false);wakeTip();const entry=notes.get(current)||notes.get('');
       if(entry && !paused){entry.node.scrollIntoView({block:'center'});entry.side.querySelector('aside').focus({preventScroll:true});}
     },true);
     action(paused?'Resume tips':'Pause tips',()=>{
-      paused=!paused;if(paused)stopFlight();else update(false);renderInline();render();title.focus({preventScroll:true});
+      paused=!paused;if(paused)stopFlight();else{update(false);wakeTip();}renderInline();render();title.focus({preventScroll:true});
     });
     action('Hide Avi',()=>{
-      state={hidden:true};save();stopFlight();host.remove();pinMount.remove();
+      state={hidden:true};save();clearTimeout(idleTimer);stopFlight();host.remove();pinMount.remove();
       for(const {node} of notes.values())node.remove();
       scrollCleanup();const h=main.querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
     });
@@ -595,9 +618,9 @@ document.querySelectorAll('.brand img').forEach(image => {
     current = next; service = current === '#services' ? 0 : -1; panel = 'tip'; renderInline(); if (!automatic)render();
     if (automatic && seen !== current)seen=current;
   }
-  function schedule() { if (!frame) frame=requestAnimationFrame(() => {frame=0; update();}); }
+  function schedule() { if (!frame) frame=requestAnimationFrame(() => {frame=0; const before=current;update();if(before!==current)wakeTip();}); }
   function scrollCleanup(){window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame);window.removeEventListener('pointermove',follow);pointer.removeEventListener('change',onPreference);reduced.removeEventListener('change',onPreference);}
-  function start() { state = {started:true,name:input.value.trim().slice(0,35)};save();sticky=false;update(false);seen=current;show(false);robot.focus({preventScroll:true}); }
+  function start() { state = {started:true,name:input.value.trim().slice(0,35)};save();sticky=false;update(false);seen=current;show(false);wakeTip();robot.focus({preventScroll:true}); }
   q('.close').addEventListener('click',()=>{sticky=false;show(false);});
   robot.addEventListener('click', () => {
     clearTimeout(closeTimer);
@@ -613,5 +636,5 @@ document.querySelectorAll('.brand img').forEach(image => {
   root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();sticky=false;show(false);robot.focus();}if(e.key==='Enter'&&e.target===input){e.preventDefault();start();}});
   main.addEventListener('focusin', e => {if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))show(false);});
   window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
-  if(state.started){update(false);seen=current;show(false);}else render();
+  if(state.started){update(false);seen=current;show(false);wakeTip();}else render();
 })();
