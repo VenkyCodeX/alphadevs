@@ -1,4 +1,4 @@
-#consultation{max-width:none;padding:62px 24px 80px;overflow:hidden;isolation:isolate;color:#eef5ff;background:radial-gradient(ellipse at 12% 18%,#112e55 0,transparent 52%),radial-gradient(ellipse at 98% 75%,#202251 0,transparent 48%),#080e1d}
+#consultation{width:100%;max-width:none;box-sizing:border-box;padding:62px 24px 80px;overflow:hidden;isolation:isolate;color:#eef5ff;background:radial-gradient(ellipse at 12% 18%,#112e55 0,transparent 52%),radial-gradient(ellipse at 98% 75%,#202251 0,transparent 48%),#080e1d}
 #consultation .consult-shell{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(32px,5vw,78px);align-items:start;max-width:1130px;margin:auto}
 #consultation section{padding:0;margin:0;min-width:0}
 #consultation p{line-height:1.55}#consultation h1,#consultation h2{color:#f6faff}
@@ -7,7 +7,7 @@
 #consultation .consult-tag,#consultation .consult-kicker{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#8fe7ff;font-weight:700}
 #consultation .consult-tag span,#consultation .consult-flow-meta i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65e5ff;box-shadow:0 0 14px #44d9ff;margin-right:7px}
 #consultation h1{font-size:clamp(47px,6.6vw,92px);line-height:.96;letter-spacing:-.065em;margin:16px 0 22px}
-#consultation h1 em{display:block;font-style:normal;color:#78ddff;background:linear-gradient(110deg,#72eaff 0%,#78a1ff 58%,#b19aff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#consultation h1 em{display:block;width:auto;height:auto;margin:0;border-radius:0;box-shadow:none;background:none;font-style:normal;color:#78ddff;-webkit-text-fill-color:currentColor}
 #consultation .consult-lede{max-width:440px;color:#b9cde8;font-size:clamp(16px,1.7vw,19px);margin:0 0 24px}
 #consultation .consult-flow{padding:20px;border:1px solid #355377;border-radius:20px;background:#101c33;box-shadow:0 16px 38px #03051050}
 #consultation .consult-flow-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#a7c6e8;font-size:10px;letter-spacing:.14em;font-weight:700;padding-bottom:13px}
