@@ -1,0 +1,54 @@
+body{background:#080a11;overflow-x:clip}
+section{position:relative;border:0;padding:clamp(54px,6vw,92px) 0}
+.exhibit,.brief{display:grid;grid-template-columns:43% 52%;gap:5%;align-items:center}
+.exhibit{min-height:clamp(530px,45vw,680px)}
+.exhibit:before,.brief:before,#gallery:before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(ellipse 53% 93% at 94% 10%,#153f60,transparent),radial-gradient(ellipse 46% 67% at 73% 67%,#35185a,transparent)}
+h1{font-size:clamp(55px,6.3vw,92px);line-height:1.02;letter-spacing:-.065em}
+h1 span,.case h1{background:linear-gradient(110deg,#a277ff,#538dff,#09edff);background-clip:text;color:transparent}
+.case h1{font-size:clamp(42px,5vw,73px)}
+.case small{line-height:1.7}
+.exhibit p{font-size:clamp(17px,1.35vw,20px);max-width:440px;color:#c3cbd9}
+.slider{position:relative;isolation:isolate}
+.slider:before{content:'';position:absolute;inset:0 3% 13%;border-radius:28px;transform:rotate(6deg);background:linear-gradient(120deg,#20b3ed99,#8852ef99);z-index:-1}
+.feature,.case img{display:block;color:white;border:1px solid #6781b099;overflow:hidden;border-radius:24px;background:#0c1325;box-shadow:0 24px 48px #050b2244}
+.exhibit img,.piece img{display:block;width:100%;height:auto;transition:transform .5s}
+.feature div,.controls,.filters{display:flex;align-items:center;gap:12px}
+.feature div{justify-content:space-between;padding:15px 24px;font-size:clamp(17px,1.5vw,22px);font-weight:600}
+.feature:hover div{color:#66e9ff}
+.controls{justify-content:center;margin-top:20px;font:14px monospace}
+.controls button{padding:0;width:44px;min-height:44px;border-radius:50%;background:#101831;border:1px solid #617499;font-size:20px}
+.controls button:hover{background:#234089}
+#gallery:before,.brief:before{background:#fff}
+#gallery,.brief,.piece h3{color:#101733}
+#gallery small,.brief small{color:#5140c0}
+.filters{flex-wrap:wrap;margin:28px 0 40px;gap:8px}
+.filters button{background:#eef1fa;color:#283451;border-radius:30px;padding:10px 18px;min-height:44px;font-size:14px}
+.filters [aria-pressed=true]{color:white;background:#15254d}
+.pieces,.steps,#reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 22px}
+.piece{display:block}
+.piece div{overflow:hidden;border-radius:18px}
+.piece:hover img,.piece:focus-visible img{transform:scale(1.06)}
+.piece small{margin:23px 0 12px;letter-spacing:1.2px;font-size:11px}
+.piece:hover h3{color:#4548bb}
+.piece p,.brief p{color:#555f75;margin:0}
+.brief{align-items:start;grid-template-columns:46% 46%;gap:8%}
+.brief h2{font-size:clamp(30px,3vw,40px)}
+.steps{margin-top:36px}
+.steps article,#reviews article{background:linear-gradient(135deg,#121f36,#10101b);border-color:#273555}
+.steps p{margin:0}
+#reviews{color:#c7d2eb;overflow-wrap:anywhere}
+#testimonials details{margin-top:24px}
+#testimonials form{margin-top:18px}
+.feature,.piece{animation:enter .38s ease-out}
+@keyframes enter{from{opacity:.35;transform:translateY(7px)}}
+@media(max-width:960px){.pieces,#reviews,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.exhibit,.brief{grid-template-columns:100%;gap:36px}.slider{width:min(100%,540px);margin:auto}.case h1{font-size:clamp(39px,10vw,64px)}.exhibit{padding-bottom:42px}}
+@media(max-width:600px){.pieces,#reviews,.steps{grid-template-columns:100%;gap:28px}.filters button{font-size:13px;padding:10px 13px}.piece small{margin-top:16px}.feature div{padding:12px 16px}.exhibit h1{font-size:clamp(42px,12vw,64px)}}
+@media(prefers-reduced-motion:reduce){.feature,.piece{animation:none}.piece img{transition:none}}
+@media(min-width:961px){
+.pieces:not(:has([hidden])) .piece:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:0 36px;align-content:center;background:#f1f5fc;border-radius:18px;overflow:hidden}
+.pieces:not(:has([hidden])) .piece:last-child div{grid-row:1/4}
+.pieces:not(:has([hidden])) .piece:last-child small{align-self:end;margin:0}
+.pieces:not(:has([hidden])) .piece:last-child h3{align-self:center;margin:0}
+.pieces:not(:has([hidden])) .piece:last-child p{align-self:start}
+}

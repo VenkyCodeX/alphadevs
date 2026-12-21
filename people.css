@@ -1,0 +1,22 @@
+#people{margin-top:22px;display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.staffTabs,.staffRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.staffTabs button[aria-pressed=true]{background:#243b85;color:white}
+.staffTabs input{margin-left:auto;background:white;border:1px solid #dce4f5;border-radius:9px;padding:8px;max-width:100%}
+.teamMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-radius:18px;padding:23px;background:radial-gradient(ellipse at top right,#284dac,transparent 70%),#101d3d;color:white}
+.teamMetrics small{color:#becff7;font-size:13px}
+.teamMetrics strong{display:block;font-size:clamp(19px,2vw,30px);overflow-wrap:anywhere}
+.teamMetrics div+div{padding-left:18px;border-left:1px solid #ffffff33}
+#people .heading{flex-wrap:wrap}
+#people .heading button{background:#3453d7;color:white;padding:10px 16px}
+.staffRow{padding:17px 21px;border-top:1px solid #edf0f6;overflow-wrap:anywhere}
+.staffRow>div:first-child{flex:1 1 185px;min-width:0}
+.staffRow p{margin:4px 0 0;font-size:13px}
+.staffRow button,.workTag{background:#edf3ff;color:#344cba;border-radius:9px;padding:7px 11px;font-size:13px}
+.staffRow button:hover{background:#dce8ff}
+.workTag{color:#116357;background:#dff8f2}
+.pastDue p{color:#bc324a}
+.attainment{flex:0 1 300px;min-width:0}
+.attainment small{color:#596785}
+.attainment progress{display:block;accent-color:#415deb;width:100%;height:10px;margin:5px 0}
+@media(max-width:740px){.teamMetrics{grid-template-columns:1fr;padding:16px}.teamMetrics div,.teamMetrics div+div{display:flex;align-items:center;justify-content:space-between;gap:10px;border:none;padding:0}.staffTabs{gap:4px}.staffTabs button{font-size:12px}.staffTabs input{margin:5px 0}.staffRow{padding:14px}.teamMetrics strong{max-width:60%}}
+#people .staffTabs input{width:185px}#people .staffRow button{flex:none}

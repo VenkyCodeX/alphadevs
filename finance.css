@@ -1,0 +1,7 @@
+.billTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 18px;padding:22px;background:linear-gradient(115deg,#101c38,#243b85);border-radius:15px;color:white}
+.billTotals small{color:#c5d6ff;font-size:13px}.billTotals strong{display:block;font-size:clamp(18px,2vw,26px);overflow-wrap:anywhere}
+.billActions{display:flex;flex-wrap:wrap;gap:10px;padding:0 18px 18px}.billActions button{color:#2649be;background:#eaf0ff;padding:10px 17px}.billActions button:hover{background:#d7e2ff}
+.paperHead{align-items:center}.paperHead strong{margin-right:auto}.docCredit{display:block;border-top:1px solid #dde4f3;color:#546580;margin-top:26px;padding-top:14px}
+#paper .actions{flex-wrap:wrap}#sum{color:#2749bf;font-size:16px}#gstin input{text-transform:uppercase}
+@media(max-width:620px){.billTotals{grid-template-columns:1fr;margin:0 10px;padding:16px}.billTotals div{display:flex;align-items:center;justify-content:space-between;gap:10px}.billTotals strong{max-width:62%}.paperHead{font-size:14px}.paperHead img{width:26px;height:26px}#paper .actions button{font-size:12px;padding:9px}}
+@media print{#paper .actions{display:none!important}}

@@ -1,0 +1,25 @@
+#alerts{margin-left:auto;background:#25d0ff22;color:#73ecff;padding:0 5px;border-radius:5px;font-size:11px}
+#notice{display:block;background:linear-gradient(110deg,#15264f,#343484);color:white;white-space:pre-wrap;padding:13px 20px;width:100%;margin-bottom:18px;text-align:left;border-left:4px solid #29cee9;line-height:1.7}
+#notice:hover{background:#303389}
+#inbox{display:grid;grid-template-columns:minmax(275px,35%) minmax(0,1fr);gap:18px;align-items:start}
+#inbox section{min-width:0;padding:20px;overflow-wrap:anywhere}
+#inbox input,#inbox textarea,#inbox select{padding:10px;min-width:0;max-width:100%;border:1px solid #dbe1ef;background:white;border-radius:9px}
+#inbox input[type=search],#inbox textarea{width:100%;margin:12px 0}
+#inbox textarea{min-height:105px;resize:vertical}
+#inbox .channels{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:13px}
+#inbox [aria-pressed=true]{background:#edf2ff;color:#3548bd;box-shadow:inset 3px 0 #515ae9}
+.threads{max-height:540px;overflow:auto}
+.threads button{width:100%;justify-content:space-between;text-align:left;padding:14px 9px;border-bottom:1px solid #eef1f8}
+#inbox .person,#inbox .person div:last-child{min-width:0}
+#inbox .signal{color:var(--ink);background:var(--tint);padding:4px 7px;white-space:nowrap;border-radius:8px}
+#inbox form{background:#f5f8fe;border:1px solid #e4eafa;padding:14px;border-radius:14px;margin:18px 0}
+#inbox label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#inbox .channels button{font-size:12px}
+#inbox .wa{color:#046449;background:#d7f7eb}
+#inbox .primary{margin-left:auto;padding:10px 15px}
+#inbox article{padding:16px 0;border-top:1px solid #eef1f8}
+#inbox article div,#inbox output{white-space:pre-wrap;margin-top:7px}
+#inbox small,#inbox output{display:block;color:#54637d;font-size:12px}
+#inbox form small{margin-top:10px}
+@media(max-width:1030px){#inbox{grid-template-columns:minmax(0,1fr)}.threads{max-height:205px}#inbox section{padding:13px}#alerts{margin:0;padding:0 2px;font-size:10px}#inbox .heading{flex-wrap:wrap}}
+#inbox{margin-top:20px}#inbox .heading{padding:0;min-height:42px}#inbox .channels select{width:auto;flex:1}#inbox label input{width:auto}#notice{margin-top:18px}

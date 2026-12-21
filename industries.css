@@ -1,0 +1,49 @@
+body{overflow-x:clip;background:#080a11}
+section{position:relative;border:none;padding:clamp(56px,6vw,94px) 0}
+.sector,#example{display:grid;grid-template-columns:49% 47%;gap:4%;align-items:center}
+.sector{min-height:clamp(550px,46vw,720px)}
+.sector:before,.catalog:before,#example:before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(ellipse 55% 88% at 94% 12%,#134263,transparent),radial-gradient(ellipse 42% 66% at 74% 65%,#31185d,transparent)}
+h1{font-size:clamp(47px,5.45vw,78px);letter-spacing:-.06em;line-height:1.07}
+.catalog h1{max-width:820px}
+h1 span{background:linear-gradient(112deg,#a977ff,#508dff,#00e4ff);background-clip:text;color:transparent}
+.sector p,.catalog>p{font-size:clamp(17px,1.35vw,21px);max-width:490px;color:#c1cadd}
+.jump,.switch{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:32px;font-size:15px}
+.orbit{position:relative;aspect-ratio:1.18;display:grid;place-items:center;background:radial-gradient(ellipse closest-side,#385aff55,transparent),radial-gradient(#8edbff38 1px,transparent 1px) center / 24px 24px;isolation:isolate}
+.dial,.dial:before,.dial:after,.seal,.seal:before{position:absolute;aspect-ratio:1;border-radius:50%}
+.dial{width:74%;border:1px solid #87eaff55;outline:1px dashed #8fb7ff50;outline-offset:18px;animation:spin 32s linear infinite}
+.dial:before,.dial:after{content:''}
+.dial:before{inset:-4px;background:conic-gradient(transparent 6%,#7dedff 18%,transparent 18%,transparent 53%,#986aff 79%,transparent 79%);mask:radial-gradient(closest-side,transparent 98%,black 99%)}
+.dial:after{width:3%;top:48.5%;left:-1.5%;background:white;box-shadow:0 0 7px 2px cyan,0 0 30px 6px #00bfff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seal{width:51%;display:grid;place-items:center;background:linear-gradient(135deg,#0b506a,#091935 48%,#371971) padding-box,linear-gradient(145deg,#8ffaff,#2684fe,#ca77ff) border-box;border:2px solid transparent;box-shadow:0 0 48px #2777ff88,inset 0 0 28px #65aeff55}
+.seal:before{content:'';inset:-12%;border:1px solid #90aaff50;outline:4px dotted #97bbff45;outline-offset:6px}
+.seal svg{width:60%;color:#e0fcff;filter:drop-shadow(0 0 8px #2ddcff)}
+.tag{position:absolute;right:0;top:10%;padding:.74em 1.2em;border-radius:13px;border:1px solid #638cca88;background:#0a1429f5;box-shadow:0 10px 26px #050b2266;font-size:clamp(12px,1.15vw,16px)}
+.tag:last-child{top:auto;right:auto;left:0;bottom:9%}
+.tag b{margin-right:5px;color:#69fad3}
+#example{color:#10172e}
+#example:before{background:#fff}
+#example small{color:#4e46bc;margin-bottom:12px}
+#example p{color:#515d73;max-width:420px}
+.switch{display:none;gap:10px}
+.switch.ready{display:flex}
+.switch button{background:#f0f3fb;color:#283854;font-size:14px;padding:12px 16px;border-radius:12px}
+.switch [aria-pressed=true]{background:#162450;color:white}
+.exchange{padding:clamp(16px,2vw,30px);background:#f4f7ff;border:1px solid #dfe5f5;border-radius:23px;animation:appear .35s ease-out}
+.exchange div{border-radius:15px;padding:16px 20px;background:white;border:1px solid #e3e7f3}
+.exchange div:first-child{margin-left:10%;color:white;background:#182750}
+.exchange div+div{margin-top:14px}
+.exchange div:last-child{background:#e6edff;border:none}
+.exchange div:first-child small{color:#76ebff!important}
+.exchange div small{display:block;font-size:11px;margin-bottom:7px!important}
+@keyframes appear{from{opacity:.2;transform:translateY(8px)}}
+.directory{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.industry-link{padding:28px;display:block;border-radius:20px;border:1px solid #33415b;background:linear-gradient(125deg,#111e33,#10101b);transition:.25s}
+.industry-link:hover,.industry-link:focus-visible{transform:translateY(-4px);border-color:#41ccff;box-shadow:0 10px 32px #158aff22}
+.industry-link svg{width:54px;color:#61e5ff}
+.industry-link:nth-child(even) svg{color:#ae94ff}
+.industry-link p{margin:0}
+@media(max-width:970px){.directory{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.sector,#example{grid-template-columns:100%;gap:28px}.orbit{width:min(100%,430px);margin:auto}.sector{padding-bottom:32px}h1{font-size:clamp(37px,10vw,62px)}.jump{gap:16px}.switch{margin-top:18px}}
+@media(max-width:620px){.directory{grid-template-columns:100%}.tag{font-size:11px}.exchange div{font-size:15px;padding:14px}.exchange div:first-child{margin-left:0}.industry-link{padding:22px}}
+@media(prefers-reduced-motion:reduce){.dial,.exchange{animation:none}.industry-link{transition:none}}

@@ -1,0 +1,350 @@
+const {audit,configured,notify,issue,resetDigest,securityActions}=require('../account-tools.js')
+const {clientUpdate,portalData}=require('../delivery.js')
+const {staffChange,creditReceipt}=require('../workforce.js')
+const salesRecord=require('../sales.js')
+const { MongoClient, ObjectId } = require('mongodb')
+const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypto')
+const derive = require('node:util').promisify(scrypt)
+const digest = value => createHash('sha256').update(value).digest('hex')
+const cookie = '__Host-ad_session'
+const lifetime = 8 * 3600
+const passwordHash = (password, salt) => derive(password, salt, 32, {
+  N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024
+})
+// Preview builds must never inherit a production database, even if an env target changes.
+const staging=process.env.VERCEL_ENV==='preview'||(!process.env.VERCEL_ENV&&!!process.env.CRM_STAGE_DB)
+const stageName='alphadevs_crm_stage10'
+function connectionString(){
+  if(!staging)return process.env.MONGO_URI
+  if(process.env.CRM_STAGE_DB!==stageName)return
+  try{
+    const uri=new URL(process.env.CRM_STAGE_URI)
+    if(uri.protocol==='mongodb+srv:'&&uri.pathname==='/'+stageName)return process.env.CRM_STAGE_URI
+  }catch{}
+}
+const mongoUri=connectionString()
+let pending
+async function init() {
+  const client = new MongoClient(mongoUri, {maxPoolSize: 5, serverSelectionTimeoutMS: 6500})
+  try {
+    await client.connect()
+    const db = staging?client.db(stageName):client.db()
+    const users = db.collection('crm_accounts')
+    const sessions = db.collection('crm_sessions')
+    const snapshots=db.collection('crm_backups')
+    const limits = db.collection('crm_limits')
+    await Promise.all([
+      snapshots.createIndex({expires:1},{expireAfterSeconds:0}),
+      snapshots.createIndex({owner:1,at:-1}),
+      users.createIndex({'team.id':1}),
+      users.createIndex({'delivery.account':1}),
+      users.createIndex({email: 1}, {unique: true}),
+      users.createIndex({googleId:1},{unique:true,sparse:true}),
+      sessions.createIndex({expires: 1}, {expireAfterSeconds: 0}),
+      limits.createIndex({expires: 1}, {expireAfterSeconds: 0})
+    ])
+    return {users,sessions,limits,snapshots}
+  } catch (err) {
+    await client.close()
+    throw err
+  }
+}
+async function allowed(limits, id, maximum) {
+  const window = 900000
+  const bucket = Math.floor(Date.now()/window)
+  const record = await limits.findOneAndUpdate(
+    {_id: digest(id+'|'+bucket)},
+    {$inc: {count: 1}, $setOnInsert: {expires: new Date((bucket+1)*window)}},
+    {upsert: true, returnDocument: 'after'}
+  )
+  return record.count <= maximum
+}
+function validRows(rows){
+  return Array.isArray(rows) && rows.length <= 50 && rows.every(row =>
+    Array.isArray(row) && row.length===3 && typeof row[0]==='string' && row[0].trim() &&
+    row[0].length<=45 && ['WhatsApp','Meta','Website'].includes(row[1]) && [0,1,2].includes(row[2]))
+}
+module.exports = async (req,res) => {
+  res.setHeader('Cache-Control','private, no-store')
+  const send = (status, data={}) => res.status(status).json(data)
+  const setCookie = token => res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(token?lifetime:0))
+  if(req.method!=='POST')return send(405)
+  if(req.headers.origin!=='https://'+req.headers.host || req.headers['x-alphadevs']!=='crm' ||
+     !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403)
+  const input=req.body||{}
+  if(Buffer.byteLength(JSON.stringify(input))>24000)return send(413)
+  const {action, password, rows, revision, workspaceId}=input
+  const clientId=process.env.GOOGLE_CLIENT_ID
+  if(action==='providers')return send(200,{google:clientId||null,mail:configured()&&!!mongoUri,staging,available:!!mongoUri})
+  if(!mongoUri)return send(503)
+  const raw=(req.headers.cookie||'').split(/;\s*/).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
+  const sid=raw && digest(raw)
+  try {
+    pending ||= init().catch(err=>{pending=null;throw err})
+    const {users,sessions,limits,snapshots}=await pending
+    if(action==='forgot'||action==='resetPassword'){
+      if(!configured())return send(503)
+      const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
+      if(!email||email.length>254)return send(400)
+      const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
+      if(!await allowed(limits,action+':ip:'+ip,20)||!await allowed(limits,action+':email:'+email,action==='forgot'?3:10))return send(429)
+      if(action==='forgot'){
+        const u=await users.findOne({email},{projection:{hash:1,email:1}})
+        await Promise.all([u?.hash?issue(users,u,'reset'):null,new Promise(resolve=>setTimeout(resolve,1100))])
+        return send(200)
+      }
+      if(typeof input.code!=='string'||!/^[0-9]{6}$/.test(input.code)||typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+      const attempt=await users.findOneAndUpdate(
+        {email,resetUntil:{$gt:new Date()},resetAttempts:{$lt:5}},
+        {$inc:{resetAttempts:1}},
+        {returnDocument:'after',includeResultMetadata:false,projection:{resetKey:1,resetUntil:1}})
+      const expected=resetDigest(email,input.code)
+      if(!attempt||attempt.resetKey!==expected)return send(400)
+      const salt=randomBytes(16).toString('hex'),hash=(await passwordHash(password,salt)).toString('hex')
+      const match=await users.updateOne({_id:attempt._id,email,resetKey:expected,resetUntil:{$eq:attempt.resetUntil,$gt:new Date()}},{$set:{salt,hash,verified:true,sessionKey:randomBytes(24).toString('hex')},$unset:{resetAttempts:'',resetKey:'',resetUntil:'',verifyKey:'',verifyUntil:''},$push:audit('Password reset','Account owner')})
+      if(!match.matchedCount)return send(400)
+      await notify(email,'Password changed','Your password was reset and previous sessions were closed. If you did not make this change, recover your account immediately.')
+      return send(200)
+    }
+    if(action==='logout'){
+      if(sid)await sessions.deleteOne({_id:sid})
+      setCookie('')
+      return send(200)
+    }
+    if(['login','register','google','googleRegister'].includes(action)){
+      let owner,sessionKey
+      const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
+      if(!await allowed(limits,'ip:'+ip,60))return send(429)
+      if(action==='google'||action==='googleRegister'){
+        if(!clientId)return send(503)
+        if(typeof input.credential!=='string'||input.credential.length>8192)return send(400)
+        const {OAuth2Client}=require('google-auth-library')
+        let profile
+        try{
+          const ticket=await new OAuth2Client(clientId).verifyIdToken({idToken:input.credential,audience:clientId})
+          profile=ticket.getPayload()
+        }catch{return send(401)}
+        if(!profile?.email_verified||typeof profile.email!=='string'||typeof profile.sub!=='string'||!profile.sub)return send(401)
+        const googleId=profile.sub
+        const existing=await users.findOne({googleId},{projection:{_id:1,sessionKey:1}})
+        if(existing){owner=existing._id;sessionKey=existing.sessionKey}
+        else{
+          if(action!=='googleRegister')return send(404)
+          const person=(profile.name||profile.email.split('@')[0]).slice(0,50)
+          try{
+            const added=await users.insertOne({person,business:person+"'s workspace",googleId,
+              email:profile.email.trim().toLowerCase(),created:new Date(),rows:[],revision:0})
+            owner=added.insertedId
+          }catch(err){if(err.code===11000)return send(409);throw err}
+        }
+      }else{
+      const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
+      if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||
+        typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+      if(!await allowed(limits,'email:'+email,12))return send(429)
+      if(action==='register'){
+        const {person,business}=input
+        if(typeof person!=='string'||!person.trim()||person.length>50||
+           typeof business!=='string'||!business.trim()||business.length>75)return send(400)
+        const salt=randomBytes(16).toString('hex')
+        const hash=(await passwordHash(password,salt)).toString('hex')
+        try{
+          const added=await users.insertOne({person:person.trim(),business:business.trim(),email,
+            salt,hash,created:new Date(),rows:[],revision:0})
+          owner=added.insertedId
+        }catch(err){if(err.code===11000)return send(409);throw err}
+      }else{
+        const user=await users.findOne({email},{projection:{salt:1,hash:1,sessionKey:1}})
+        const hash=await passwordHash(password,user?.salt||randomBytes(16).toString('hex'))
+        if(!user?.hash||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return send(401)
+        owner=user._id;sessionKey=user.sessionKey
+      }
+      }
+      if(action==='register'&&configured())await issue(users,{_id:owner,email:input.email.trim().toLowerCase()},'verify')
+      const token=randomBytes(32).toString('base64url')
+      await sessions.insertOne({_id:digest(token),owner,sessionKey:sessionKey||null,expires:new Date(Date.now()+lifetime*1000)})
+      if(sid)await sessions.deleteOne({_id:sid})
+      await users.updateOne({_id:owner},{$push:audit(action.toLowerCase().includes('register')?'Account created':'Signed in','Account owner')})
+      setCookie(token)
+      return send(200)
+    }
+    const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
+    if(!session)return send(401)
+    const identity=await users.findOne({_id:session.owner},{projection:{sessionKey:1}})
+    if(!identity||(identity.sessionKey||null)!==(session.sessionKey||null))return send(401)
+    if(['security','endSessions','sendCode','confirmCode','snapshot','restoreSnapshot'].includes(action))return await securityActions({users,limits,snapshots,input,session,send,allowed,setCookie})
+    if(action==='portals'){
+      const actor=String(session.owner)
+      const accounts=await users.find({'delivery.account':actor},{projection:{business:1,leads:1,records:1,delivery:1}}).limit(50).toArray()
+      const portals=[]
+      for(const user of accounts)for(const x of user.delivery||[]){
+        const l=user.leads?.find(l=>l.id===x.leadId&&!l.archived&&l.stage==='Won')
+        if(x.account===actor&&l)portals.push(portalData(user,l,x))
+      }
+      return send(200,{portals})
+    }
+    if(['dashboard','lead','record','member','expense','contact','pulse','staff','delivery'].includes(action)){
+      const actor=String(session.owner)
+      const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
+      if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
+      const target=self?session.owner:new ObjectId(workspaceId)
+      const query=self?{_id:target}:{_id:target,'team.id':actor}
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1}})
+      if(!user)return send(403)
+      const team=user.team||[],member=team.find(m=>m.id===actor)
+      if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
+      const role=self?'Owner':member.role,limited=role==='Sales'||role==='Viewer'
+      if(action==='pulse')return send(200,{revision:user.revision,role})
+      const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
+        id:'original-'+i,name,source,stage:['New','Callback','Booked'][stage],
+        email:'',phone:'',business:'',service:'',note:'',due:'',amount:0,archived:false,updated:''
+      }))
+      const owner=String(target)
+      if(action==='dashboard'){
+        const me=self?user:await users.findOne({_id:session.owner},{projection:{person:1,business:1}})
+        if(!me)return send(401)
+        const shared=await users.find({'team.id':actor},{projection:{business:1}}).limit(100).toArray()
+        const visible=limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads
+        const ids=new Set(visible.map(l=>l.id))
+        const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
+        return send(200,{staging,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+          delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
+          ownerName:user.person,plans:self?user.plans||[]:[],
+          tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
+          shifts:(user.shifts||[]).filter(x=>!limited||x.who===actor),
+          leads:visible,history:(user.history||[]).filter(h=>ids.has(h.leadId)),
+          team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
+          records:limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
+      }
+      if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact'&&action!=='staff')||(action==='member'&&!self))return send(403)
+      if(workspaceId!==owner||revision!==user.revision)return send(409)
+      const event=({staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
+      const log=audit(event,self?user.person:member.name)
+      const commit=async(fields,response)=>{
+        const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
+        return saved.matchedCount?send(200,{...response,revision:revision+1}):send(409)
+      }
+      if(action==='delivery'){
+        const cmd=input.delivery
+        if(cmd?.kind==='access'){
+          if(!self)return send(403)
+          if(cmd.account!==''){
+            if(typeof cmd.account!=='string'||!/^[0-9a-f]{24}$/.test(cmd.account)||cmd.account===actor||typeof cmd.email!=='string')return send(400)
+            if(!await allowed(limits,'portal:'+actor,30))return send(429)
+            if(!await users.findOne({_id:new ObjectId(cmd.account),email:cmd.email.trim().toLowerCase()},{projection:{_id:1}}))return send(404)
+          }
+        }
+        let delivery
+        try{delivery=clientUpdate(user,cmd,randomBytes(16).toString('hex'),self)}
+        catch(e){if(['400','403','409','422'].includes(e.message))return send(Number(e.message));throw e}
+        return commit({delivery},{delivery:self?delivery:delivery.map(x=>({...x,account:!!x.account}))})
+      }
+      if(action==='staff'){
+        let patch
+        try{patch=staffChange(user,actor,role,owner,input.staff,new Date().toISOString(),randomBytes(16).toString('hex'))}
+        catch(e){if(['400','403','409','422'].includes(e.message))return send(Number(e.message));throw e}
+        return commit(patch,{})
+      }
+      if(action==='contact'){
+        const {leadId,channel,note,due}=input
+        const lead=leads.find(l=>l.id===leadId)
+        if(!lead||lead.archived||(limited&&lead.assignee!==actor))return send(403)
+        if(!['WhatsApp','Call','Email','Note'].includes(channel)||typeof note!=='string'||!note.trim()||note.length>800||
+          typeof due!=='string'||(due&&(!/^\d{4}-\d{2}-\d{2}$/.test(due)||!Number.isFinite(Date.parse(due))||new Date(due).toISOString().slice(0,10)!==due)))return send(400)
+        const history=user.history||[]
+        if(history.length>=2000)return send(422)
+        const item={leadId,channel,note:note.trim(),by:self?user.person:member.name,at:new Date().toISOString()}
+        lead.due=due
+        lead.updated=item.at
+        return commit({leads,rows:[],history:[...history,item]},{item,lead})
+      }
+      if(action==='member'){
+        const m=input.member
+        if(!m||typeof m.id!=='string'||!/^[0-9a-f]{24}$/.test(m.id)||m.id===actor)return send(400)
+        const previous=team.find(x=>x.id===m.id)
+        const next=team.filter(x=>x.id!==m.id)
+        if(m.remove===true){
+          if(!previous)return send(409)
+          const updated=leads.map(l=>l.assignee===m.id?{...l,assignee:''}:l)
+          return commit({team:next,leads:updated,rows:[]},{team:next})
+        }
+        if(!['Manager','Sales','Viewer'].includes(m.role)||next.length>=50)return send(400)
+        if(previous)next.push({...previous,role:m.role})
+        else{
+          if(typeof m.email!=='string'||!await allowed(limits,'team:'+actor,30))return send(429)
+          const person=await users.findOne({_id:new ObjectId(m.id),email:m.email.trim().toLowerCase()},{projection:{person:1,email:1}})
+          if(!person)return send(404)
+          next.push({id:m.id,email:person.email,name:person.person,role:m.role})
+        }
+        return commit({team:next},{team:next})
+      }
+      if(action==='expense'){
+        const list=user.expenses||[],x=input.expense
+        if(!x||typeof x.id!=='string')return send(400)
+        const old=list.find(e=>e.id===x.id)
+        if(x.id&&!old||old?.voided||!old&&list.length>=2000)return send(409)
+        let expense
+        if(old&&x.voided===true){
+          if(typeof x.reason!=='string'||!x.reason.trim()||x.reason.length>150)return send(400)
+          expense={...old,voided:true,reason:x.reason.trim(),changedBy:actor}
+        }else{
+          if(typeof x.label!=='string'||!x.label.trim()||x.label.length>100||
+            !['Software','Marketing','Team','Travel','Office','Other'].includes(x.category)||
+            !Number.isSafeInteger(x.amount)||x.amount<1||x.amount>999999999||
+            typeof x.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Number.isFinite(Date.parse(x.date))||
+            new Date(x.date).toISOString().slice(0,10)!==x.date||x.date>new Date(Date.now()+19800000).toISOString().slice(0,10))return send(400)
+          expense={id:old?.id||randomBytes(16).toString('hex'),label:x.label.trim(),date:x.date,amount:x.amount,category:x.category,changedBy:actor}
+        }
+        return commit({expenses:list.filter(e=>e.id!==expense.id).concat(expense)},{expense})
+      }
+      if(action==='record'){
+        const records=user.records||[]
+        let record
+        try{record=salesRecord(input.record,leads,records,randomBytes(16).toString('hex'),new Date(Date.now()+19800000).toISOString().slice(0,10))}
+        catch{return send(400)}
+        creditReceipt(record,records,leads,owner)
+        const next=records.filter(x=>x.id!==record.id).concat(record)
+        const saved=await users.updateOne({...query,revision},{$set:{records:next,leads,rows:[]},$inc:{revision:1},$push:log})
+        return saved.matchedCount?send(200,{record,revision:revision+1}):send(409)
+      }
+      const l=input.lead
+      if(!l||typeof l.id!=='string'||typeof l.archived!=='boolean')return send(400)
+      const index=leads.findIndex(x=>x.id===l.id)
+      if(limited&&(l.archived||(l.id&&(leads[index]?.assignee!==actor||leads[index].archived))||(l.assignee&&l.assignee!==actor)))return send(403)
+      if(l.id&&index<0)return send(409)
+      if(!l.id&&leads.length>=2000)return send(422)
+      const lead={id:l.id||randomBytes(16).toString('hex'),archived:l.archived,updated:new Date().toISOString()}
+      for(const [field,max] of Object.entries({name:80,business:100,email:180,phone:25,service:80,note:1500,due:10,stage:20,source:24})){
+        if(typeof l[field]!=='string'||l[field].length>max)return send(400)
+        lead[field]=l[field].trim()
+      }
+      if(!lead.name||!['New','Callback','Booked','Proposal','Won','Lost'].includes(lead.stage)||
+        !['Website','WhatsApp','Meta','Phone','Referral','Google','Other'].includes(lead.source)||
+        !Number.isSafeInteger(l.amount)||l.amount<0||l.amount>999999999||
+        (lead.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email))||
+        (lead.phone&&!/^[+\d() .-]{7,25}$/.test(lead.phone))||
+        (lead.due&&(!/^\d{4}-\d{2}-\d{2}$/.test(lead.due)||!Number.isFinite(Date.parse(lead.due))||new Date(lead.due).toISOString().slice(0,10)!==lead.due)))return send(400)
+      lead.assignee=limited?actor:(l.assignee??leads[index]?.assignee??'')
+      if(typeof lead.assignee!=='string'||lead.assignee&&!team.some(m=>m.id===lead.assignee))return send(400)
+      lead.amount=l.amount
+      if(index===-1)leads.push(lead)
+      else leads[index]=lead
+      const fields={leads,rows:[]}
+      if((lead.archived||lead.stage!=='Won')&&user.delivery?.some(x=>x.leadId===lead.id&&x.account)){
+        fields.delivery=user.delivery.map(x=>x.leadId===lead.id?{...x,account:''}:x)
+      }
+      const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
+      return saved.matchedCount?send(200,{lead,revision:revision+1}):send(409)
+    }
+    if(action==='load'){
+      const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1}})
+      if(!user)return send(401)
+      const {_id,...data}=user
+      return send(200,{...data,workspaceId:String(_id)})
+    }
+    if(action!=='save'||!validRows(rows)||!Number.isSafeInteger(revision)||revision<0)return send(400)
+    if(workspaceId!==String(session.owner))return send(409)
+    const result=await users.updateOne({_id:session.owner,revision,leads:{$exists:false}},{$set:{rows},$inc:{revision:1},$push:audit("Lead board updated","Account owner")})
+    return result.matchedCount?send(200,{revision:revision+1}):send(409)
+  }catch{return send(503)}
+}

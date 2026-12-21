@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Sales workspace | AlphaDevs</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="workspace.css"><script defer src="sales.js"></script><script defer src="operations.js"></script><link rel="stylesheet" href="inbox.css"><script defer src="inbox.js"></script><link rel="stylesheet" href="people.css"><script defer src="workforce.js"></script><script defer src="people.js"></script><link rel="stylesheet" href="clients.css"><script defer src="delivery.js"></script><script defer src="clients.js"></script><link rel="stylesheet" href="finance.css"><script defer src="finance.js"></script><link rel="stylesheet" href="security.css"><script defer src="security.js"></script><script defer src="workspace.js"></script></head>
+<body>
+<div id="loading" role="status">Opening workspace…</div>
+<div id="app" hidden>
+<aside>
+<a class="brand" href="/"><img src="favicon.png" width="34" height="34" alt="">Alpha<span>Devs</span></a>
+<div class="sideLabel">Workspace</div>
+<nav aria-label="Workspace">
+<button data-page="Overview" data-icon="home">Overview</button>
+<button data-page="Leads" data-icon="users">Leads</button>
+<button data-page="Inbox" data-icon="chat">Inbox <b id="alerts"></b></button>
+<button data-page="Follow-ups" data-icon="clock">Follow-ups <b id="count"></b></button>
+<button data-page="Won deals" data-icon="trophy">Won deals</button>
+<button data-page="Customers" data-icon="customer">Customers</button>
+<button data-page="Meetings" data-icon="calendar">Meetings</button>
+<button data-page="Quotations" data-icon="quote">Quotations</button>
+<button data-page="Invoices" data-icon="receipt">Invoices</button>
+<button data-page="Payments" data-icon="money">Payments</button>
+<button data-page="Agreements" data-icon="contract">Agreements</button>
+<button data-page="Delivery" data-icon="tasks">Delivery</button>
+<button data-page="Projects" data-icon="tasks">Projects</button>
+<button data-page="Workforce" data-icon="users">Workforce</button>
+<button data-page="Team" data-icon="staff">Team</button>
+<button data-page="Expenses" data-icon="expense">Expenses</button>
+<button data-page="Profit" data-icon="profit">Profit</button>
+<button data-page="Archive" data-icon="box">Archive</button>
+<button data-page="Security" data-icon="shield">Security</button></nav>
+<div class="profile"><div class="avatar"></div><div><strong id="owner"></strong><span id="org"></span></div></div>
+</aside>
+<main>
+<header><div><span>Sales</span> <i> / </i> <strong id="crumb">Overview</strong></div><button data-icon="exit" id="exit">Sign out</button></header>
+<div class="wrap">
+<div id="switches"><select id="spaces" aria-label="Choose workspace"></select><span id="role"></span><button id="copyId">My account ID</button></div>
+<div id="preview" hidden>Sample workspace · Changes reset on refresh. Use fictional details only.</div>
+<div class="top"><div><h1></h1><p id="subtitle"></p></div><button id="add" class="primary" data-icon="plus">Add lead</button></div>
+<button id="notice" hidden></button><div id="inbox" hidden></div><div id="clientLinks" hidden></div><div id="delivery" hidden></div><div id="people" hidden></div><div id="security" hidden></div><div id="ops" hidden><div id="period"><label>Period <select id="monthFilter" aria-label="Report period"></select></label></div><div id="opCards"></div><div id="reports"></div></div><div id="sales" hidden><div id="summary"></div><section><div class="heading"><h2 id="salesTitle"></h2><div class="filters"><input id="find" type="search" placeholder="Search…" aria-label="Search contacts or records"><select id="filterRecords" aria-label="Filter by status"></select></div></div><div id="entries"></div></section></div>
+<div id="stats"></div>
+<div id="charts">
+<section><div class="heading"><h2>Sales pipeline</h2><button data-page="Leads">View leads →</button></div><div id="bars"></div></section>
+<section><div class="heading"><h2>Next follow-ups</h2><button data-page="Follow-ups">View all →</button></div><div id="queue"></div></section>
+</div>
+<section id="list"><div class="heading"><h2 id="listTitle"></h2><div class="filters"><select id="assignedFilter" aria-label="Filter by teammate"></select><input id="search" type="search" placeholder="Search leads…" aria-label="Search leads"><select id="source" aria-label="Filter source"></select><select id="stage" aria-label="Filter stage"></select></div></div>
+<div class="scroll"><table><thead><tr><th>Lead</th><th>Source</th><th>Stage</th><th>Follow-up</th><th>Deal value</th><th></th></tr></thead><tbody></tbody></table></div>
+<p id="empty" hidden></p><div class="pager"><span id="range"></span><button id="prev" aria-label="Previous page">‹</button><button id="next" aria-label="Next page">›</button></div></section>
+</div></main>
+</div>
+<dialog aria-labelledby="editorTitle"><form id="editor" method="dialog">
+<div class="heading"><h2 id="editorTitle"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+<div class="fields">
+<label>Name *<input name="name" required maxlength="80"></label>
+<label>Business<input name="business" maxlength="100"></label>
+<label>Phone<input name="phone" type="tel" maxlength="25" placeholder="+91"></label>
+<label>Email<input name="email" type="email" maxlength="180"></label>
+<label>Source<select name="source"></select></label><label>Stage<select name="stage"></select></label>
+<label class="wide" id="assignLabel">Assigned to<select name="assignee"></select></label><label class="wide">Service<input name="service" list="services" maxlength="80" placeholder="Choose or enter a service"></label>
+<datalist id="services"><option>Web development</option><option>E-commerce</option><option>AI automation</option><option>Digital marketing</option><option>Local growth</option><option>Creative design</option><option>AI calling &amp; CRM</option></datalist>
+<label>Deal value (₹)<input name="amount" type="number" min="0" max="999999999" step="1"></label>
+<label>Next follow-up (IST)<input name="due" type="date"></label>
+<label class="wide">Notes<textarea name="note" rows="3" maxlength="1500" placeholder="What did you discuss? What happens next?"></textarea></label></div>
+<output id="error" role="alert"></output>
+<div class="actions"><button type="button" id="archive">Archive</button><button type="submit" class="primary">Save lead</button></div>
+</form></dialog>
+<dialog id="recordBox" aria-labelledby="recordTitle"><form id="recordForm" method="dialog">
+<div class="heading"><h2 id="recordTitle"></h2><button type="button" id="dismiss" aria-label="Close">×</button></div>
+<div class="fields">
+<label class="wide">Contact<select required name="leadId"></select></label>
+<label>Status<select name="status"></select></label>
+<label class="meeting">Date<input type="date" required name="date"></label>
+<label class="meeting">Start time · IST<input type="time" required name="time"></label>
+<label class="meeting">Minutes<select name="duration"></select></label>
+<label class="meeting wide">Topic<input required name="topic" maxlength="120"></label>
+<label class="meeting wide">Venue or meeting link<input name="place" maxlength="250"></label>
+<label class="meeting wide">Private notes<textarea name="note" maxlength="600"></textarea></label>
+<label class="quote">Valid through<input name="until" type="date" required></label>
+<div class="wide quote"><div class="line labels"><span>Service</span><span>Qty</span><span>Rate (₹)</span></div><div id="lines"></div><button type="button" id="addItem">+ Add service</button></div>
+<label class="quote">Discount (₹)<input name="discount" type="number" min="0" required></label><label class="quote">GST rate (%)<input type="number" name="taxRate" min="0" max="100" step="0.01" value="0" required></label>
+<label class="quote" id="gstMode">GST type<select name="gstMode"><option>CGST + SGST</option><option>IGST</option></select></label>
+<label class="quote" id="gstin">Supplier GSTIN<input name="gstin" maxlength="15" autocomplete="off"></label>
+<small class="wide quote">Optional GST applies after the discount and rounds to whole rupees. Verify the rate and invoice details before use.</small><strong id="sum" class="wide quote"></strong>
+<label class="wide quote">Terms shown on quotation<textarea name="terms" maxlength="700" rows="3"></textarea></label>
+<p class="wide" id="hint"></p></div>
+<output role="alert" id="recordError"></output><div class="actions"><button type="submit" class="primary">Save</button></div>
+</form></dialog>
+<dialog id="workBox" aria-labelledby="workTitle"><form id="workForm" method="dialog">
+<div class="heading"><h2 id="workTitle"></h2><button type="button" id="workClose" aria-label="Close">×</button></div>
+<div class="fields" id="workFields"></div>
+<output id="workError" role="alert"></output>
+<div class="actions"><button id="workSubmit" class="primary" type="submit">Save</button></div>
+</form></dialog>
+<dialog id="opBox" aria-labelledby="opTitle"><form id="opForm" method="dialog"><div class="heading"><h2 id="opTitle"></h2><button type="button" id="opClose" aria-label="Close">×</button></div><div class="fields" id="opFields"></div><output id="opError" role="alert"></output><div class="actions"><button type="submit" class="primary" id="opSave">Save</button></div></form></dialog>
+<dialog id="paper"><div id="printSheet"></div><div class="actions"><button id="hidePaper">Close</button><button id="print">Print</button><button class="primary" id="downloadPdf">Download PDF</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<dialog id="portalBox" aria-label="Client portal"></dialog></body></html>

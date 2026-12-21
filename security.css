@@ -1,0 +1,10 @@
+#security{display:grid;gap:18px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+#security .heading{flex-wrap:wrap}
+#security .heading button{background:#3453d7;color:white;padding:10px 16px}
+#security .sessionCard{padding:22px;border-radius:16px;background:linear-gradient(125deg,#101c38,#283f8c);color:white;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;overflow-wrap:anywhere}
+#security .sessionCard p{color:#ccd9fe;margin:6px 0}
+#security .sessionCard button{color:white;background:#ffffff1f}
+#security .sessionCard strong{font-size:19px}
+#security .sessionCard .staffTabs{gap:8px}
+#security .auditItem{display:flex;justify-content:space-between;flex-wrap:wrap;padding:14px 20px;border-top:1px solid #edf0f6;gap:8px;overflow-wrap:anywhere}
+#security .auditItem span{color:#50627c;font-size:13px}

@@ -1,0 +1,48 @@
+body{overflow-x:clip;background:#080a11}
+section{position:relative;border:0;padding:clamp(55px,6vw,92px) 0}
+.crm-top,.setup{display:grid;grid-template-columns:44% 54%;align-items:center;gap:2%}
+.crm-top{min-height:clamp(565px,48vw,730px)}
+.crm-top:before,#demo:before{content:'';position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(ellipse 55% 94% at 95% 8%,#154365,transparent),radial-gradient(ellipse 44% 69% at 75% 65%,#32185c,transparent)}
+h1{font-size:clamp(47px,5.35vw,76px);line-height:1.06;letter-spacing:-.068em}
+h1 span{background:linear-gradient(110deg,#ac73ff,#588bff,#00eaff);background-clip:text;color:transparent}
+.pitch p,.setup p{font-size:clamp(17px,1.35vw,20px);color:#bec7db;max-width:425px}
+.row,.timeline,.toolbar,.search,.lane h3,.person,.controls,#lead{display:flex;align-items:center;gap:12px}
+.row{gap:22px;flex-wrap:wrap;margin-top:32px;font-size:15px}
+.story{display:block;width:100%;background:radial-gradient(ellipse closest-side,#2588ef47,transparent)}
+.frame{display:none;transform-origin:340px 190px}
+[data-step="0"] .f0,[data-step="1"] .f1,[data-step="2"] .f2{display:block;animation:arrive .56s cubic-bezier(.23,1.42,.5,1)}
+@keyframes arrive{from{transform:translateY(15px) scale(.72);opacity:0}}
+.ring,.stars{transform-origin:340px 190px;animation:pulse 1.6s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(.89);opacity:.36}}
+.blink{animation:blink 4.6s infinite}
+@keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:translateY(-8px) scaleY(.05)}}
+.trail{animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-42}}
+.tick{stroke-dasharray:110;animation:check .7s .25s both}
+@keyframes check{from{stroke-dashoffset:110}}
+.mobile{animation:lift 2s ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(-5px)}}
+.film.paused *{animation-play-state:paused}
+.film.paused .frame,.film.paused .tick{animation:none}
+.timeline{justify-content:center;gap:8px}
+.timeline button,.lane{--tone:#44e7ef}
+.timeline button:nth-child(2),.lane:nth-child(2){--tone:#b398ff}
+.timeline button:nth-child(3),.lane:nth-child(3){--tone:#62efc7}
+.timeline button{flex:1;padding:12px 6px;background:#0d172dba;border:1px solid #58628688;color:#c0c9df;gap:8px;white-space:nowrap;border-radius:14px;position:relative;overflow:hidden}
+.timeline svg{color:var(--tone);width:22px}
+.timeline [aria-pressed=true]{color:white;border-color:var(--tone);background:#182a47}
+#pause{flex:0 0 44px;min-height:44px;border-radius:50%}
+.caption{text-align:center;color:#c6d0e5;margin:16px 0 0;font-size:16px;min-height:3.2em}
+#demo:before{background:#fff}
+
+.robo{animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px) rotate(-3deg)}}
+[data-step="1"] .smile{animation:talk .4s ease-in-out infinite alternate;transform-origin:-15px 6px}
+@keyframes talk{to{transform:scaleY(.25)}}
+#sample{max-width:750px;margin:auto}
+#sample article{background:#101831;border-color:#344970;margin:22px 0}
+#sample p{font-size:18px}
+@media(max-width:1050px){.timeline button{font-size:13px}}
+@media(max-width:850px){.crm-top{grid-template-columns:100%;gap:24px;padding-bottom:26px}.film{width:min(100%,550px);margin:auto}.pitch h1{font-size:clamp(42px,11vw,66px)}}
+@media(max-width:550px){.timeline{gap:5px}.timeline button{flex-direction:column;gap:4px;font-size:12px;padding:9px 2px}#pause{flex-basis:36px;min-height:36px}.caption{font-size:14px}.row{gap:14px}}
+@media(prefers-reduced-motion:reduce){.film *{animation:none!important}}

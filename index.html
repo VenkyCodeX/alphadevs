@@ -1,732 +1,82 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlphaDevs | Elite Development Agency</title>
-  <meta name="description" content="AlphaDevs - Elite software development agency building next-generation digital products. Web, Mobile, AI & Cloud Solutions." />
-  <meta name="keywords" content="AlphaDevs, Software Development, Web Development, Mobile Apps, AI Solutions, Cloud Services" />
-  <meta name="author" content="AlphaDevs" />
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" crossorigin="anonymous"></script>
-  <meta property="og:title" content="AlphaDevs | Elite Development Agency" />
-  <meta property="og:description" content="Building next-generation digital products. Web, Mobile & AI solutions by Venkat Makkalwar." />
-  <meta property="og:image" content="https://alphadevs.in/images/AlphaDev_logo.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://alphadevs.in" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="AlphaDevs | Elite Development Agency" />
-  <meta name="twitter:description" content="Building next-generation digital products." />
-  <meta name="twitter:image" content="https://alphadevs.in/images/AlphaDev_logo.png" />
-  <link rel="canonical" href="https://alphadevs.in/" />
-  <link rel="icon" type="image/png" href="images/AlphaDev_logo.png" />
-  <link rel="shortcut icon" type="image/png" href="images/AlphaDev_logo.png" />
-  <link rel="apple-touch-icon" href="images/AlphaDev_logo.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-
-  <div id="scroll-progress"></div>
-  <div class="cursor-dot" id="cursorDot"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
-
-  <div id="loader">
-    <div class="loader-content">
-      <img src="images/AlphaDev_logo.png" alt="AlphaDevs" class="loader-logo-img" />
-      <div class="loader-bar"><div class="loader-fill"></div></div>
-    </div>
-  </div>
-
-  <a href="#contact" class="float-cta" aria-label="Start a project">
-    <i class="fa-solid fa-rocket"></i><span>Start Project</span>
-  </a>
-
-  <nav id="navbar">
-    <div class="nav-container">
-      <a href="#hero" class="nav-logo">
-        <img src="images/AlphaDev_logo.png" alt="AlphaDevs" class="nav-logo-img" />
-        <span class="nav-logo-title">Alpha<span class="logo-accent">Devs</span></span>
-      </a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#hero" class="nav-link">Home</a></li>
-        <li><a href="#services" class="nav-link">Services</a></li>
-        <li><a href="#projects" class="nav-link">Partners</a></li>
-        <li><a href="#pricing" class="nav-link">Pricing</a></li>
-        <li><a href="#faq" class="nav-link">FAQ</a></li>
-        <li><a href="#contact" class="nav-link">Contact</a></li>
-      </ul>
-      <div class="nav-actions">
-        <a href="#contact" class="nav-cta">Get Started</a>
-        <button class="hamburger" id="hamburger" aria-label="Menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </nav>
-
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-bg">
-      <div class="hero-aurora">
-        <div class="aurora-1"></div><div class="aurora-2"></div><div class="aurora-3"></div>
-      </div>
-      <canvas id="particles-canvas"></canvas>
-      <div class="hero-grid"></div>
-    </div>
-    <div class="hero-content">
-      <div class="hero-badge reveal"><span class="badge-dot"></span><span>Available for New Projects</span></div>
-      <h1 class="hero-title reveal">
-        <span class="title-line">We Build</span>
-        <span class="title-line gradient-text">Next-Gen Products</span>
-      </h1>
-      <div class="hero-typing reveal">
-        <span class="typing-label"> specialize in:</span>
-        <span class="typing-text" id="typed-text"></span><span class="cursor">|</span>
-      </div>
-      <p class="hero-desc reveal">Transform your vision into reality with cutting-edge technology. We craft scalable web apps, mobile solutions, and AI-powered platforms that drive measurable business growth.</p>
-      <div class="hero-buttons reveal">
-        <a href="#contact" class="btn-primary btn-lg"><span>Start Your Project</span><i class="fa-solid fa-arrow-right"></i></a>
-        <a href="#projects" class="btn-secondary btn-lg"><span>View Our Work</span><i class="fa-solid fa-briefcase"></i></a>
-      </div>
-      <div class="hero-stats reveal">
-        <div class="stat-item"><span class="stat-value">10+</span><span class="stat-label">Projects Delivered</span></div>
-        <div class="stat-divider"></div>
-        <div class="stat-item"><span class="stat-value">8+</span><span class="stat-label">Happy Clients</span></div>
-        <div class="stat-divider"></div>
-        <div class="stat-item"><span class="stat-value">2+</span><span class="stat-label">Years Experience</span></div>
-      </div>
-    </div>
-    <div class="hero-scroll"><div class="scroll-content"><span>Scroll to explore</span><div class="scroll-animation"><div></div></div></div></div>
-  </section>
-
-  <!-- PROCESS -->
-  <section id="process">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">How We Work</span>
-        <h2 class="section-title glitch" data-text="Our Process">Our <span class="gradient-text">Process</span></h2>
-        <p class="section-sub">A proven methodology to deliver exceptional results</p>
-      </div>
-      <div class="process-cards">
-        <div class="process-card reveal-scale">
-          <div class="process-card-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-          <div class="process-card-number">01</div>
-          <h3>Discovery</h3>
-          <p>We dive deep into your business goals, target audience, and requirements to create a solid foundation.</p>
-        </div>
-        <div class="process-card reveal-scale">
-          <div class="process-card-icon"><i class="fa-solid fa-pen-ruler"></i></div>
-          <div class="process-card-number">02</div>
-          <h3>Design</h3>
-          <p>Our designers craft beautiful, intuitive interfaces that align with your brand and delight your users.</p>
-        </div>
-        <div class="process-card reveal-scale">
-          <div class="process-card-icon"><i class="fa-solid fa-code"></i></div>
-          <div class="process-card-number">03</div>
-          <h3>Development</h3>
-          <p>We build scalable, high-performance solutions using cutting-edge technologies and best practices.</p>
-        </div>
-        <div class="process-card reveal-scale">
-          <div class="process-card-icon"><i class="fa-solid fa-rocket"></i></div>
-          <div class="process-card-number">04</div>
-          <h3>Launch &amp; Support</h3>
-          <p>We deploy your product and provide ongoing support to ensure long-term success and growth.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SERVICES -->
-  <section id="services">
-    <div class="container">
-      <div class="section-bg-wrap"><div class="section-bg-text">services</div></div>
-      <div class="section-header reveal">
-        <span class="section-tag">What We Do</span>
-        <h2 class="section-title glitch" data-text="Our Services">Our <span class="gradient-text">Services</span></h2>
-        <p class="section-sub">Everything you need to build and grow your digital presence</p>
-      </div>
-      <div class="services-scroll-wrap">
-        <button class="services-arrow services-arrow--prev" id="servicesPrev" aria-label="Previous service"><i class="fa-solid fa-chevron-left"></i></button>
-        <div class="services-track" id="servicesTrack">
-          <div class="service-card reveal-scale">
-            <div class="service-icon"><i class="fa-solid fa-code"></i></div>
-            <h3>Website Development</h3>
-            <p>Custom, responsive websites built with modern technologies. Fast, secure, and optimized for performance.</p>
-            <ul class="service-list">
-              <li><i class="fa-solid fa-check"></i> React / Next.js</li>
-              <li><i class="fa-solid fa-check"></i> Node.js Backend</li>
-              <li><i class="fa-solid fa-check"></i> REST APIs</li>
-            </ul>
-            <div class="service-number">01</div>
-          </div>
-          <div class="service-card reveal-scale">
-            <div class="service-icon"><i class="fa-solid fa-store"></i></div>
-            <h3>Business Websites</h3>
-            <p>Professional business websites that convert visitors into customers. SEO-optimized and mobile-first.</p>
-            <ul class="service-list">
-              <li><i class="fa-solid fa-check"></i> Landing Pages</li>
-              <li><i class="fa-solid fa-check"></i> E-commerce</li>
-              <li><i class="fa-solid fa-check"></i> SEO Optimization</li>
-            </ul>
-            <div class="service-number">02</div>
-          </div>
-          <div class="service-card reveal-scale">
-            <div class="service-icon"><i class="fa-solid fa-pen-ruler"></i></div>
-            <h3>UI/UX Design</h3>
-            <p>Beautiful, intuitive interfaces designed with user experience at the core. From wireframes to final design.</p>
-            <ul class="service-list">
-              <li><i class="fa-solid fa-check"></i> Figma Design</li>
-              <li><i class="fa-solid fa-check"></i> Prototyping</li>
-              <li><i class="fa-solid fa-check"></i> Design Systems</li>
-            </ul>
-            <div class="service-number">03</div>
-          </div>
-          <div class="service-card reveal-scale">
-            <div class="service-icon"><i class="fa-solid fa-rocket"></i></div>
-            <h3>Startup MVP</h3>
-            <p>Turn your startup idea into a working product. Fast MVP development to validate your concept quickly.</p>
-            <ul class="service-list">
-              <li><i class="fa-solid fa-check"></i> Rapid Prototyping</li>
-              <li><i class="fa-solid fa-check"></i> Full Stack Dev</li>
-              <li><i class="fa-solid fa-check"></i> Launch Ready</li>
-            </ul>
-            <div class="service-number">04</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== PROJECTS – ORBIT ========== -->
-  <style>
-    #projects { padding: 80px 0; }
-    #projects .projects-title-wrap { position: relative; text-align: center; margin-bottom: 20px; }
-    #projects .projects-bg-text {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-      font-size: clamp(72px, 18vw, 200px); font-weight: 900;
-      color: rgba(255,255,255,0.04); white-space: nowrap; pointer-events: none;
-      letter-spacing: 4px; text-transform: lowercase; z-index: 0;
-      width: 100%; text-align: center;
-    }
-    #projects .projects-header { position: relative; z-index: 1; }
-
-    .orb-scene { display:flex; justify-content:center; padding:40px 0 60px; }
-
-    .orb-sys {
-      position: relative;
-      width: 460px;
-      height: 460px;
-      flex-shrink: 0;
-    }
-
-    /* Scale orbit down on smaller screens */
-    @media (max-width: 500px) {
-      .orb-sys { width: 320px; height: 320px; }
-      .orb-planet { width: 40px; height: 40px; }
-      .orb-planet.icon-type { font-size: 16px; }
-      .orb-ring { top: 20px; left: 20px; right: 20px; bottom: 20px; }
-    }
-    @media (max-width: 360px) {
-      .orb-sys { width: 280px; height: 280px; }
-      .orb-planet { width: 36px; height: 36px; }
-      .orb-planet.icon-type { font-size: 14px; }
-      .orb-ring { top: 18px; left: 18px; right: 18px; bottom: 18px; }
-    }
-    .orb-ring {
-      position: absolute;
-      top: 31px; left: 31px; right: 31px; bottom: 31px;
-      border-radius: 50%;
-      border: 1px solid rgba(0,212,255,0.22);
-      pointer-events: none;
-    }
-    .orb-ring-inner1 {
-      position: absolute;
-      top: 22%; left: 22%; right: 22%; bottom: 22%;
-      border-radius: 50%;
-      border: 1px solid rgba(168,85,247,0.3);
-      pointer-events: none;
-    }
-    .orb-ring-inner2 {
-      position: absolute;
-      top: 38%; left: 38%; right: 38%; bottom: 38%;
-      border-radius: 50%;
-      border: 1px solid rgba(236,72,153,0.25);
-      pointer-events: none;
-    }
-    .orb-hub {
-      position: absolute;
-      width: 120px; height: 120px;
-      top: 50%; left: 50%;
-      margin-top: -60px; margin-left: -60px;
-      border-radius: 50%;
-      background: #0b0b14;
-      border: 2px solid rgba(0,212,255,0.65);
-      box-shadow: 0 0 28px rgba(0,212,255,0.4), 0 0 60px rgba(0,212,255,0.1);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 10;
-    }
-    .orb-hub img { width:100%; height:100%; object-fit:contain; border-radius:50%; }
-
-    /* Each planet is position:absolute, JS sets left/top each frame */
-    .orb-planet {
-      position: absolute;
-      width: 62px; height: 62px;
-      border-radius: 50%;
-      overflow: visible;
-      border: 2.5px solid;
-      background: #0b0b14;
-      display: flex; align-items: center; justify-content: center;
-      text-decoration: none;
-      z-index: 20;
-      cursor: pointer;
-      transition: transform .3s, box-shadow .3s;
-    }
-    /* clip only the image, not the tooltip */
-    .orb-planet .orb-img-wrap {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .orb-planet img { width:100%; height:100%; object-fit:cover; display:block; }
-    .orb-planet.contain img { object-fit:contain; padding:7px; background:#fff; }
-    .orb-planet.icon-type { font-size:24px; }
-    .orb-planet:hover { transform: scale(1.2); z-index:30; }
-
-    /* Tooltip */
-    .orb-tip {
-      position: absolute;
-      bottom: calc(100% + 10px);
-      left: 50%; transform: translateX(-50%);
-      background: rgba(6,6,18,0.97);
-      border: 1.5px solid;
-      border-radius: 10px;
-      padding: 10px 16px;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity .2s;
-      z-index: 100;
-      text-align: center;
-      min-width: 150px;
-    }
-    .orb-planet:hover .orb-tip { opacity: 1; }
-    .orb-tip strong { display:block; font-size:14px; font-weight:700; color:#fff; margin-bottom:4px; }
-    .orb-tip-url { display:block; font-size:12px; }
-
-
-  </style>
-
-  <section id="projects">
-    <div class="container">
-      <div class="projects-title-wrap">
-        <div class="projects-bg-text">partners</div>
-      </div>
-
-      <div class="orb-scene">
-        <div class="orb-sys" id="orbSys">
-          <div class="orb-ring"></div>
-          <div class="orb-ring-inner1"></div>
-          <div class="orb-ring-inner2"></div>
-          <div class="orb-hub"><img src="images/AlphaDevsProjectLogo.png" alt="AlphaDevs" /></div>
-
-          <a href="projects/bikerentalhub.html" class="orb-planet" id="op0"
-             style="border-color:#00d4ff;box-shadow:0 0 14px rgba(0,212,255,.55);">
-            <div class="orb-img-wrap"><img src="images/bikeRH.jpeg" alt="Bike Rental Hub" /></div>
-            <div class="orb-tip" style="border-color:#00d4ff;">
-              <strong>Bike Rental Hub</strong>
-              <span class="orb-tip-url" style="color:#00d4ff;">bikerentalhub.co.in</span>
-            </div>
-          </a>
-
-          <a href="projects/gaminghub.html" class="orb-planet" id="op1"
-             style="border-color:#ec4899;box-shadow:0 0 14px rgba(236,72,153,.55);">
-            <div class="orb-img-wrap"><img src="images/gaminghub.jpeg" alt="Gaming Rental Hub" /></div>
-            <div class="orb-tip" style="border-color:#ec4899;">
-              <strong>Gaming Rental Hub</strong>
-              <span class="orb-tip-url" style="color:#ec4899;">gamingrentalhub.com</span>
-            </div>
-          </a>
-
-          <a href="projects/sriganeshbikerental.html" class="orb-planet contain" id="op2"
-             style="border-color:#a855f7;box-shadow:0 0 14px rgba(168,85,247,.55);">
-            <div class="orb-img-wrap"><img src="images/sriganeshlogo.png" alt="Sri Ganesh" /></div>
-            <div class="orb-tip" style="border-color:#a855f7;">
-              <strong>Sri Ganesh Bike Rental</strong>
-              <span class="orb-tip-url" style="color:#a855f7;">sriganeshbikerental.in</span>
-            </div>
-          </a>
-
-          <a href="projects/interiorconcepts.html" class="orb-planet icon-type" id="op3"
-             style="border-color:#f59e0b;box-shadow:0 0 14px rgba(245,158,11,.55);color:#f59e0b;">
-            <div class="orb-img-wrap" style="overflow:visible;"><i class="fa-solid fa-couch"></i></div>
-            <div class="orb-tip" style="border-color:#f59e0b;">
-              <strong>Interior Concepts</strong>
-              <span class="orb-tip-url" style="color:#f59e0b;">interiorconcepts-iota.vercel.app</span>
-            </div>
-          </a>
-
-          <a href="projects/picklehouse.html" class="orb-planet contain" id="op4"
-             style="border-color:#22c55e;box-shadow:0 0 14px rgba(34,197,94,.55);">
-            <div class="orb-img-wrap"><img src="images/pickleHouseLogo.png" alt="Pickle House" /></div>
-            <div class="orb-tip" style="border-color:#22c55e;">
-              <strong>Pickle House</strong>
-              <span class="orb-tip-url" style="color:#22c55e;">picklehouse.vercel.app</span>
-            </div>
-          </a>
-
-          <a href="projects/suvarnaevents.html" class="orb-planet" id="op5"
-             style="border-color:#f43f5e;box-shadow:0 0 14px rgba(244,63,94,.55);">
-            <div class="orb-img-wrap"><img src="images/SuvarnaLogo.png" alt="Suvarna Events" style="object-fit:cover;" /></div>
-            <div class="orb-tip" style="border-color:#f43f5e;">
-              <strong>Suvarna Events</strong>
-              <span class="orb-tip-url" style="color:#f43f5e;">suvarnaevents.vercel.app</span>
-            </div>
-          </a>
-
-          <a href="projects/taara.html" class="orb-planet" id="op6"
-             style="border-color:#818cf8;box-shadow:0 0 14px rgba(129,140,248,.55);">
-            <div class="orb-img-wrap"><img src="images/TaaraLogo.png" alt="Taara" style="object-fit:cover;" /></div>
-            <div class="orb-tip" style="border-color:#818cf8;">
-              <strong>Taara</strong>
-              <span class="orb-tip-url" style="color:#818cf8;">taara-five.vercel.app</span>
-            </div>
-          </a>
-        </div>
-      </div>
-
-
-    </div>
-  </section>
-
-  <script>
-  (function(){
-    var sys = document.getElementById('orbSys');
-    if (!sys) return;
-    var planets = [document.getElementById('op0'),document.getElementById('op1'),document.getElementById('op2'),document.getElementById('op3'),document.getElementById('op4'),document.getElementById('op5'),document.getElementById('op6')];
-    var startAngles = [-45, 45, 225, 135, -180, 0, 90];
-    var speed = 0.4;
-    var angles = startAngles.slice();
-    var anyHovered = false;
-
-    planets.forEach(function(p){
-      p.addEventListener('mouseenter', function(){ anyHovered = true; });
-      p.addEventListener('mouseleave', function(){ anyHovered = false; });
-    });
-
-    function tick(){
-      /* read live size so it works at any breakpoint */
-      var w = sys.offsetWidth;
-      var cx = w / 2;
-      var cy = w / 2;
-      var size = planets[0].offsetWidth; /* read actual rendered size */
-      var radius = cx - size / 2;
-      planets.forEach(function(p, i){
-        if (!anyHovered) angles[i] += speed;
-        var rad = angles[i] * Math.PI / 180;
-        var x = cx + Math.cos(rad) * radius - size/2;
-        var y = cy + Math.sin(rad) * radius - size/2;
-        p.style.left = x + 'px';
-        p.style.top  = y + 'px';
-      });
-      requestAnimationFrame(tick);
-    }
-    tick();
-  })();
-  </script>
-
-  <!-- STATS -->
-  <section id="stats">
-    <div class="container">
-      <div class="stats-grid">
-        <div class="stat-card reveal"><div class="stat-icon"><i class="fa-solid fa-code-branch"></i></div><div class="stat-number" data-target="10">0</div><div class="stat-plus">+</div><div class="stat-label">Projects Completed</div></div>
-        <div class="stat-card reveal"><div class="stat-icon"><i class="fa-solid fa-users"></i></div><div class="stat-number" data-target="8">0</div><div class="stat-plus">+</div><div class="stat-label">Happy Clients</div></div>
-        <div class="stat-card reveal"><div class="stat-icon"><i class="fa-solid fa-trophy"></i></div><div class="stat-number" data-target="100">0</div><div class="stat-plus">%</div><div class="stat-label">Client Satisfaction</div></div>
-        <div class="stat-card reveal"><div class="stat-icon"><i class="fa-solid fa-headset"></i></div><div class="stat-number" data-target="24">0</div><div class="stat-plus">/7</div><div class="stat-label">Support Available</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY CHOOSE US -->
-  <section id="why-us">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">Why AlphaDevs?</span>
-        <h2 class="section-title">Why Choose <span class="gradient-text">Us</span></h2>
-        <p class="section-sub">We don't just build websites &mdash; we build growth engines</p>
-      </div>
-      <div class="why-grid">
-        <div class="why-card reveal-scale"><div class="why-card-icon"><i class="fa-solid fa-tag"></i></div><h4>Affordable Pricing</h4><p>Premium quality at startup-friendly prices. No hidden costs, transparent quotes every time.</p></div>
-        <div class="why-card reveal-scale"><div class="why-card-icon"><i class="fa-solid fa-bolt"></i></div><h4>Fast Delivery</h4><p>Most projects delivered in 1&ndash;3 weeks. We respect your deadlines, always.</p></div>
-        <div class="why-card reveal-scale"><div class="why-card-icon"><i class="fa-solid fa-palette"></i></div><h4>Modern UI/UX</h4><p>Clean, professional designs that impress visitors, build trust, and convert leads.</p></div>
-        <div class="why-card reveal-scale"><div class="why-card-icon"><i class="fa-solid fa-mobile-screen"></i></div><h4>Mobile Responsive</h4><p>Every project looks and works perfectly on all devices &mdash; phones, tablets, desktops.</p></div>
-        <div class="why-card reveal-scale"><div class="why-card-icon"><i class="fa-solid fa-magnifying-glass"></i></div><h4>SEO-Friendly</h4><p>Built with proper structure, meta tags, and performance so Google ranks your site.</p></div>
-        <div class="why-card reveal-scale"><div class="why-card-icon"><i class="fa-solid fa-headset"></i></div><h4>Ongoing Support</h4><p>Post-launch support for updates, bug fixes, and feature additions. We're always here.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section id="pricing">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">Pricing</span>
-        <h2 class="section-title"><span class="gradient-text">Pricing</span></h2>
-        <p class="section-sub">No hidden costs. Choose the plan that fits your needs.</p>
-      </div>
-      <div class="pricing-grid">
-
-        <div class="pricing-card reveal-scale">
-          <div class="pricing-card-header"><div class="pricing-icon"><i class="fa-solid fa-seedling"></i></div><h3>Starter Website</h3></div>
-          <div class="pricing-price"><span class="price-from">Starting from</span><span class="price-amount">&#8377;3,999</span></div>
-          <p class="pricing-desc">Perfect for freelancers and small businesses getting online for the first time.</p>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> Up to 3 Pages</li>
-            <li><i class="fa-solid fa-check"></i> Mobile Responsive</li>
-            <li><i class="fa-solid fa-check"></i> Contact Form</li>
-            <li><i class="fa-solid fa-check"></i> Basic SEO Setup</li>
-            <li><i class="fa-solid fa-check"></i> WhatsApp Button</li>
-            <li><i class="fa-solid fa-check"></i> 5-Day Delivery</li>
-          </ul>
-          <a href="#contact" class="pricing-cta pricing-cta--outline">Get Started <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-
-        <div class="pricing-card reveal-scale">
-          <div class="pricing-card-header"><div class="pricing-icon"><i class="fa-solid fa-file-code"></i></div><h3>Static Website</h3></div>
-          <div class="pricing-price"><span class="price-from">Starting from</span><span class="price-amount">&#8377;7,999</span></div>
-          <p class="pricing-desc">Perfect for personal portfolios and simple landing pages with a clean online presence.</p>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> Up to 5 Pages</li>
-            <li><i class="fa-solid fa-check"></i> Mobile Responsive</li>
-            <li><i class="fa-solid fa-check"></i> Contact Form</li>
-            <li><i class="fa-solid fa-check"></i> Basic SEO Setup</li>
-            <li><i class="fa-solid fa-check"></i> WhatsApp Button</li>
-            <li><i class="fa-solid fa-check"></i> 7-Day Delivery</li>
-          </ul>
-          <a href="#contact" class="pricing-cta pricing-cta--outline">Get Started <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-
-        <div class="pricing-card pricing-card--featured reveal-scale">
-          <div class="pricing-popular-tag">&#11088; Most Popular</div>
-          <div class="pricing-card-header"><div class="pricing-icon pricing-icon--featured"><i class="fa-solid fa-building"></i></div><h3>Business Website</h3></div>
-          <div class="pricing-price"><span class="price-from">Starting from</span><span class="price-amount">&#8377;14,999</span></div>
-          <p class="pricing-desc">For growing businesses that want a premium online presence that generates leads.</p>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> Up to 10 Pages</li>
-            <li><i class="fa-solid fa-check"></i> Premium UI/UX Design</li>
-            <li><i class="fa-solid fa-check"></i> Advanced Animations</li>
-            <li><i class="fa-solid fa-check"></i> Full SEO Optimization</li>
-            <li><i class="fa-solid fa-check"></i> WhatsApp + Call Integration</li>
-            <li><i class="fa-solid fa-check"></i> Google Maps</li>
-            <li><i class="fa-solid fa-check"></i> 30-Day Free Support</li>
-          </ul>
-          <a href="#contact" class="pricing-cta pricing-cta--filled">Get Started <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-
-        <div class="pricing-card reveal-scale">
-          <div class="pricing-card-header"><div class="pricing-icon"><i class="fa-solid fa-cart-shopping"></i></div><h3>E-Commerce Website</h3></div>
-          <div class="pricing-price"><span class="price-from">Starting from</span><span class="price-amount">&#8377;24,999</span></div>
-          <p class="pricing-desc">Full-featured online store with product management, cart, and payment integration.</p>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> Unlimited Products</li>
-            <li><i class="fa-solid fa-check"></i> Payment Gateway</li>
-            <li><i class="fa-solid fa-check"></i> Admin Dashboard</li>
-            <li><i class="fa-solid fa-check"></i> Order Management</li>
-            <li><i class="fa-solid fa-check"></i> Advanced SEO</li>
-            <li><i class="fa-solid fa-check"></i> 60-Day Free Support</li>
-          </ul>
-          <a href="#contact" class="pricing-cta pricing-cta--outline">Get Started <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
-
-        <div class="pricing-card pricing-card--custom reveal-scale">
-          <div class="pricing-card-header"><div class="pricing-icon pricing-icon--custom"><i class="fa-solid fa-wand-magic-sparkles"></i></div><h3>Custom Solutions</h3></div>
-          <div class="pricing-price"><span class="price-from">Tailored for you</span><span class="price-amount" style="font-size:28px;">Contact Us</span></div>
-          <p class="pricing-desc">Mobile apps, SaaS platforms, AI integrations &mdash; any complex requirement.</p>
-          <ul class="pricing-features">
-            <li><i class="fa-solid fa-check"></i> Mobile Apps</li>
-            <li><i class="fa-solid fa-check"></i> SaaS Platforms</li>
-            <li><i class="fa-solid fa-check"></i> AI Integration</li>
-            <li><i class="fa-solid fa-check"></i> Dedicated Support</li>
-          </ul>
-          <a href="https://wa.me/916300003773?text=Hi%2C%20I%20have%20a%20custom%20project%20I%27d%20like%20to%20discuss." target="_blank" class="pricing-cta pricing-cta--outline"><i class="fa-brands fa-whatsapp"></i> Discuss Project</a>
-        </div>
-
-      </div>
-      <p class="pricing-note reveal">* Prices are starting points. Final cost depends on scope. <a href="#contact">Contact us</a> for a free custom quote.</p>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section id="testimonials">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">Client Reviews</span>
-        <h2 class="section-title">What Our Clients <span class="gradient-text">Say</span></h2>
-        <p class="section-sub">Real feedback from real people we've worked with</p>
-      </div>
-      <div class="reviews-action reveal">
-        <button class="btn-primary" id="openReviewModal"><i class="fa-solid fa-pen-to-square"></i><span>Write a Review</span></button>
-      </div>
-      <div class="testimonials-carousel-wrap">
-        <div class="testimonials-grid" id="reviewsGrid">
-          <div class="reviews-loading"><i class="fa-solid fa-spinner fa-spin"></i><span>Loading reviews...</span></div>
-        </div>
-        <div class="carousel-controls" id="carouselControls" style="display:none;">
-          <button class="carousel-btn" id="carouselPrev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
-          <div class="carousel-dots" id="carouselDots"></div>
-          <button class="carousel-btn" id="carouselNext" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-      </div>
-      <div class="reviews-empty" id="reviewsEmpty" style="display:none;">
-        <i class="fa-regular fa-comment-dots"></i><p>No reviews yet. Be the first to share your experience!</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- REVIEW MODAL -->
-  <div class="modal-overlay" id="reviewModal">
-    <div class="modal-box">
-      <button class="modal-close" id="closeReviewModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-      <h3>Share Your Experience</h3>
-      <p>Your honest feedback means a lot!</p>
-      <form id="reviewForm">
-        <div class="form-group"><input type="text" id="reviewName" placeholder="Your Name" required /><i class="fa-solid fa-user form-icon"></i></div>
-        <div class="form-group"><input type="text" id="reviewRole" placeholder="Your Role / Company" /><i class="fa-solid fa-briefcase form-icon"></i></div>
-        <div class="form-group"><textarea id="reviewMessage" rows="4" placeholder="Write your review..." required></textarea><i class="fa-solid fa-message form-icon textarea-icon"></i></div>
-        <div class="star-rating-wrap">
-          <span>Rating:</span>
-          <div class="star-rating" id="starRating">
-            <i class="fa-solid fa-star" data-value="1"></i><i class="fa-solid fa-star" data-value="2"></i>
-            <i class="fa-solid fa-star" data-value="3"></i><i class="fa-solid fa-star" data-value="4"></i>
-            <i class="fa-solid fa-star" data-value="5"></i>
-          </div>
-        </div>
-        <button type="submit" class="btn-primary submit-btn" id="reviewSubmitBtn"><span>Submit Review</span><i class="fa-solid fa-paper-plane"></i></button>
-      </form>
-    </div>
-  </div>
-
-  <!-- FAQ -->
-  <section id="faq">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">FAQ</span>
-        <h2 class="section-title">Common <span class="gradient-text">Questions</span></h2>
-        <p class="section-sub">Everything you need to know before reaching out</p>
-      </div>
-      <div class="faq-list">
-        <div class="faq-item reveal"><button class="faq-question"><span>How long does a project take?</span><i class="fa-solid fa-plus faq-icon"></i></button><div class="faq-answer"><p>It depends on the scope. A landing page takes 1&ndash;2 weeks. A full business website takes 3&ndash;4 weeks. A full-stack application or MVP typically takes 6&ndash;10 weeks. I'll give you a clear timeline after our initial call.</p></div></div>
-        <div class="faq-item reveal"><button class="faq-question"><span>What's your development process?</span><i class="fa-solid fa-plus faq-icon"></i></button><div class="faq-answer"><p>I follow a 4-step process: Discovery &rarr; Design &rarr; Development &rarr; Launch &amp; Support. You're involved at every stage with regular updates.</p></div></div>
-        <div class="faq-item reveal"><button class="faq-question"><span>Do you offer maintenance after launch?</span><i class="fa-solid fa-plus faq-icon"></i></button><div class="faq-answer"><p>Yes. I offer post-launch support for bug fixes, updates, and feature additions. Maintenance packages are available monthly or on a per-request basis.</p></div></div>
-        <div class="faq-item reveal"><button class="faq-question"><span>How do payments work?</span><i class="fa-solid fa-plus faq-icon"></i></button><div class="faq-answer"><p>I work with a 50% upfront deposit and 50% on delivery. For larger projects, milestone-based payments can be arranged. I accept bank transfers, UPI, and PayPal.</p></div></div>
-        <div class="faq-item reveal"><button class="faq-question"><span>Will I own the code after the project?</span><i class="fa-solid fa-plus faq-icon"></i></button><div class="faq-answer"><p>Absolutely. Once fully paid, you own 100% of the source code, assets, and intellectual property. I hand over everything including the repository and deployment credentials.</p></div></div>
-        <div class="faq-item reveal"><button class="faq-question"><span>Do you work with international clients?</span><i class="fa-solid fa-plus faq-icon"></i></button><div class="faq-answer"><p>Yes, I work with clients globally. Communication via WhatsApp, email, or video calls. I'm flexible with time zones and ensure regular project updates.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="section-tag">Get In Touch</span>
-        <h2 class="section-title">Contact <span class="gradient-text">Us</span></h2>
-        <p class="section-sub">Have a project in mind? We'd love to hear about it.</p>
-      </div>
-      <div class="open-to-work reveal">
-        <div class="otw-status"><span class="otw-dot"></span><span>Open to Work</span></div>
-        <div class="otw-details">
-          <div class="otw-item"><i class="fa-solid fa-calendar-check"></i><div><span class="otw-label">Availability</span><span class="otw-value">Immediate</span></div></div>
-          <div class="otw-item"><i class="fa-solid fa-clock"></i><div><span class="otw-label">Response Time</span><span class="otw-value">Within 2 hours</span></div></div>
-          <div class="otw-item"><i class="fa-brands fa-whatsapp"></i><div><span class="otw-label">Preferred Contact</span><span class="otw-value">WhatsApp / Email</span></div></div>
-          <div class="otw-item"><i class="fa-solid fa-earth-asia"></i><div><span class="otw-label">Work Type</span><span class="otw-value">Remote &amp; On-site</span></div></div>
-        </div>
-      </div>
-      <div class="contact-grid">
-        <div class="contact-info reveal-left">
-          <h3>Let's Talk Business</h3>
-          <p>I'm currently available for freelance work and exciting full-time opportunities. If you have a project that needs some creative work, I'd love to hear about it.</p>
-          <p class="last-active"><i class="fa-solid fa-circle" style="color:#10b981;font-size:8px;"></i> Usually responds within 2 hours &mdash; last active today</p>
-          <div class="contact-items">
-            <div class="contact-item"><div class="contact-icon"><i class="fa-solid fa-envelope"></i></div><div><span>Email</span><a href="mailto:alphadevs@alphadevs.in">alphadevs@alphadevs.in</a></div></div>
-            <div class="contact-item"><div class="contact-icon contact-icon--wa"><i class="fa-brands fa-whatsapp"></i></div><div><span>WhatsApp</span><a href="https://wa.me/916300003773" target="_blank">+91 6300003773</a></div></div>
-            <div class="contact-item"><div class="contact-icon contact-icon--call"><i class="fa-solid fa-phone"></i></div><div><span>Call Us</span><a href="tel:+916300003773">+91 6300003773</a></div></div>
-            <div class="contact-item"><div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div><div><span>Location</span><span>Hyderabad, Telangana, India</span></div></div>
-          </div>
-          <div class="contact-socials">
-            <a href="https://github.com/VenkyCodeX" target="_blank"><i class="fa-brands fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/venkat-makkalwar-14b628286/" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="https://www.instagram.com/alphadevs.in/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-            <a href="https://x.com/VMakkalwar40985" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
-            <a href="https://www.facebook.com/profile.php?id=100094862996593" target="_blank"><i class="fa-brands fa-facebook"></i></a>
-          </div>
-          <div class="contact-action-row">
-            <a href="https://wa.me/916300003773?text=Hi%20Venkat%2C%20I%20saw%20your%20portfolio%20and%20I%27d%20like%20to%20discuss%20a%20project." target="_blank" class="whatsapp-btn"><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
-            <a href="tel:+916300003773" class="call-now-btn"><i class="fa-solid fa-phone"></i> Call Now</a>
-          </div>
-        </div>
-        <div class="contact-form-wrap reveal-right">
-          <form id="contactForm" action="https://formsubmit.co/alphadevs@alphadevs.in" method="POST">
-            <input type="hidden" name="_subject" value="New message from AlphaDevs Portfolio" />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_next" value="https://alphadevs.in/#contact" />
-            <div class="form-group"><input type="text" name="Name" placeholder="Your Name" required /><i class="fa-solid fa-user form-icon"></i></div>
-            <div class="form-group"><input type="email" name="Email" placeholder="Your Email" required /><i class="fa-solid fa-envelope form-icon"></i></div>
-            <div class="form-group"><input type="text" name="Subject" placeholder="Subject" /><i class="fa-solid fa-tag form-icon"></i></div>
-            <div class="form-group"><textarea name="Message" rows="5" placeholder="Your Message..." required></textarea><i class="fa-solid fa-message form-icon textarea-icon"></i></div>
-            <button type="submit" class="btn-primary submit-btn"><span>Send Message</span><i class="fa-solid fa-paper-plane"></i></button>
-            <span id="form-msg"></span>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer id="footer">
-    <div class="footer-container">
-      <div class="footer-top">
-        <a href="#hero" class="footer-logo"><img src="images/AlphaDev_logo.png" alt="AlphaDevs" class="footer-logo-img" /><span class="footer-logo-title">Alpha<span class="logo-accent">Devs</span></span></a>
-        <p>Building next-generation digital products that drive business growth.</p>
-        <div class="footer-socials">
-          <a href="https://github.com/VenkyCodeX" target="_blank"><i class="fa-brands fa-github"></i></a>
-          <a href="https://www.linkedin.com/in/venkat-makkalwar-14b628286/" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-          <a href="https://www.instagram.com/alphadevs.in/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-          <a href="https://x.com/VMakkalwar40985" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
-        </div>
-        <div class="footer-cta-block">
-          <p class="footer-cta-text">Let's build something great together.</p>
-          <a href="#contact" class="btn-primary footer-cta-btn"><i class="fa-solid fa-rocket"></i> Start a Project</a>
-        </div>
-      </div>
-      <div class="footer-links">
-        <a href="#hero">Home</a><a href="#services">Services</a><a href="#projects">Partners</a>
-        <a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
-      </div>
-      <div class="footer-bottom">
-        <p>&#169; 2026 AlphaDevs. Crafted with <i class="fa-solid fa-heart"></i> by AlphaDevs Team. All rights reserved.</p>
-        <a href="#hero" class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i><span class="back-to-top-label">Top</span></a>
-      </div>
-    </div>
-  </footer>
-
-  <nav class="mobile-bottom-nav" id="mobileBottomNav">
-    <div class="mbn-pill" id="mbnPill"></div>
-    <a href="#hero" class="mbn-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
-    <a href="#projects" class="mbn-item"><i class="fa-solid fa-briefcase"></i><span>Work</span></a>
-    <a href="#contact" class="mbn-item mbn-cta"><i class="fa-solid fa-paper-plane"></i><span>Contact</span></a>
-  </nav>
-
-  <a href="https://wa.me/916300003773?text=Hi%20there%2C%20I%20came%20from%20your%20website%20AlphaDevs%20%E2%80%94%20I%27d%20like%20to%20discuss%20a%20project%20with%20you!" target="_blank" class="float-wa" aria-label="Chat on WhatsApp">
-    <i class="fa-brands fa-whatsapp"></i><span>Chat with us</span>
-  </a>
-
-  <script src="reviews.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web Development &amp; AI Automation in Hyderabad | AlphaDevs</title><meta name="description" content="AlphaDevs builds websites, WhatsApp chatbots and custom CRMs for Hyderabad businesses. Explore our projects, try the CRM demo or book a free call."><link rel="canonical" href="https://www.alphadevs.in/"><meta property="og:type" content="website"><meta property="og:site_name" content="AlphaDevs"><meta property="og:title" content="Web Development &amp; AI Automation in Hyderabad | AlphaDevs"><meta property="og:description" content="AlphaDevs builds websites, WhatsApp chatbots and custom CRMs for Hyderabad businesses. Explore our projects, try the CRM demo or book a free call."><meta property="og:url" content="https://www.alphadevs.in/"><meta property="og:image" content="https://www.alphadevs.in/favicon.png"><meta property="og:image:alt" content="AlphaDevs"><meta name="twitter:card" content="summary"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.alphadevs.in/#agency","name":"AlphaDevs","url":"https://www.alphadevs.in/","logo":"https://www.alphadevs.in/favicon.png","telephone":"+916300003773","address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressRegion":"Telangana","addressCountry":"IN"}},{"@type":"WebSite","name":"AlphaDevs","url":"https://www.alphadevs.in/","publisher":{"@id":"https://www.alphadevs.in/#agency"}}]}</script><link rel="icon" type="image/png" sizes="192x192" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link rel="stylesheet" href="agency.css"><script defer src="agency.js"></script><link rel="stylesheet" href="home.css"><script defer src="home.js"></script></head><body><header><div><a class="brand" href="/"><img src="images/AlphaDev_logo.png" width="40" height="40" alt="">Alpha<b>Devs</b></a><nav><a class="" href="/">Home</a><a class="" href="about.html">About</a><a class="" href="crm.html">CRM</a><details class="drop"><summary>Services</summary><div><div><a class="" href="web-development.html">Web development</a><a class="" href="web-development.html#item0">Business websites</a><a class="" href="web-development.html#item1">E-commerce stores</a><a class="" href="web-development.html#item2">Custom web applications</a><a class="" href="web-development.html#item3">Admin dashboards</a><a class="" href="web-development.html#item4">Booking systems</a><a class="" href="web-development.html#item5">Website maintenance</a><a class="" href="web-development.html#item6">Landing pages & event sites</a><a class="" href="web-development.html#item7">Mobile apps</a></div><div><a class="" href="ai-automation.html">AI & automation</a><a class="" href="ai-automation.html#item0">WhatsApp AI chatbot</a><a class="" href="ai-automation.html#item1">Booking automation</a><a class="" href="ai-automation.html#item2">Lead management</a><a class="" href="ai-automation.html#item3">Customer support</a><a class="" href="ai-automation.html#item4">Custom workflows</a><a class="" href="ai-automation.html#item5">Email follow-ups</a></div><div><a class="" href="digital-marketing.html">Digital marketing</a><a class="" href="digital-marketing.html#item0">Google Ads</a><a class="" href="digital-marketing.html#item1">Meta Ads</a><a class="" href="digital-marketing.html#item2">SEO, AEO & GEO</a><a class="" href="digital-marketing.html#item3">Social media management</a><a class="" href="digital-marketing.html#item4">Personal branding</a></div><div><a class="" href="local-growth.html">Local growth</a><a class="" href="local-growth.html#item0">Google Business Profile</a><a class="" href="local-growth.html#item1">NFC review cards</a><a class="" href="local-growth.html#item2">QR menus</a><a class="" href="local-growth.html#item3">Digital visiting cards</a></div><div><a class="" href="creative-design.html">Creative design</a><a class="" href="creative-design.html#item0">Logo design</a><a class="" href="creative-design.html#item1">Poster design</a><a class="" href="creative-design.html#item2">Video editing</a></div><div><a class="" href="ai-calling-crm.html">AI calling & CRM</a><a class="" href="ai-calling-crm.html#item0">AI calling</a><a class="" href="ai-calling-crm.html#item1">Custom CRM</a><a class="" href="ai-calling-crm.html#item2">Campaign reporting</a><a class="" href="ai-calling-crm.html#item3">Calendar integration</a></div></div></details><details class="drop"><summary>Solutions</summary><div><a class="" href="bike-car-rentals.html">Bike & car rentals</a><a class="" href="clinics.html">Clinics</a><a class="" href="real-estate.html">Real estate</a><a class="" href="education.html">Education</a><a class="" href="restaurants.html">Restaurants</a><a class="" href="e-commerce.html">E-commerce</a><a class="" href="financial-services.html">Financial services</a><a class="" href="interiors.html">Interiors</a><a class="" href="local-services.html">Local services</a></div></details><a class="" href="showcase.html">Showcase</a><details class="drop"><summary>More</summary><div><a class="" href="pricing.html">Pricing</a><a class="" href="tools.html">Tools</a><a class="" href="blog.html">Blog</a><a class="" href="calling.html">AI calling</a><a class="" href="login.html">Login</a></div></details></nav><a class="btn" href="contact.html">Let’s talk ↗</a><button id="menu" aria-label="Menu" aria-expanded="false">☰</button></div></header><main><div class="opening"><div class="hero" id="hero"><div><small><em></em> Digital agency · Hyderabad</small><h1>Turn enquiries<br>into <strong>bookings.</strong></h1><p>We build websites, WhatsApp assistants and custom CRMs that help your team reply faster and follow up with every lead.</p><a class="btn" href="/book-meeting">Book a free call ↗</a><a class="secondary" href="crm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Try CRM demo</a></div><div class="art alpha-art"><svg viewBox="0 0 560 480" role="img" aria-label="AlphaDevs rising arrow logo">
+ <defs>
+ <linearGradient id="alphaInk" x1=".25" y1="1" x2=".64" y2=".03"><stop stop-color="#00a6ef"/><stop offset=".46" stop-color="#0064de"/><stop offset="1" stop-color="#a000d5"/></linearGradient>
+ <linearGradient id="tailInk" x2="0" y2="1"><stop stop-color="#343edd"/><stop offset="1" stop-color="#0076df"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#003059"/><stop offset=".18" stop-color="#13c6ff"/><stop offset=".4" stop-color="#05267a"/><stop offset=".72" stop-color="#301586"/><stop offset="1" stop-color="#6042ff"/></linearGradient>
+ <linearGradient id="rim" x2=".7" y2="1"><stop stop-color="white"/><stop offset=".42" stop-color="#60efff"/><stop offset=".6" stop-color="#808fff"/><stop offset="1" stop-color="#bd99ff"/></linearGradient>
+ <linearGradient id="polish" x2=".65" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".52" stop-color="#fff" stop-opacity=".17"/><stop offset=".525" stop-color="#011c87" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="core"><stop stop-color="#007aff" stop-opacity=".3"/><stop offset="1" stop-color="#1634a0" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="280" cy="232" r="230" fill="url(#core)"/>
+ <g class="board" stroke="#459bff" stroke-width=".85" fill="none"><g transform="translate(280 232) scale(1 1)">
+ <path d="M-269 65h56l58 58h85M-251 80h35l56 56h100M-232 95h12l54 54h98M-266 24h58l32 32h60M-248 9h47l32 32h55"/>
+ <path class="signal" pathLength="100" d="M-70 123h-85l-58-58h-56"/>
+ <circle cx="-269" cy="65" r="3" fill="#63ebff"/><circle cx="-232" cy="95" r="2"/></g><g transform="translate(280 232) scale(-1 1)">
+ <path d="M-269 65h56l58 58h85M-251 80h35l56 56h100M-232 95h12l54 54h98M-266 24h58l32 32h60M-248 9h47l32 32h55"/>
+ <path class="signal" pathLength="100" d="M-70 123h-85l-58-58h-56"/>
+ <circle cx="-269" cy="65" r="3" fill="#63ebff"/><circle cx="-232" cy="95" r="2"/></g><g transform="translate(280 232) scale(1 -1)">
+ <path d="M-269 65h56l58 58h85M-251 80h35l56 56h100M-232 95h12l54 54h98M-266 24h58l32 32h60M-248 9h47l32 32h55"/>
+ <path class="signal" pathLength="100" d="M-70 123h-85l-58-58h-56"/>
+ <circle cx="-269" cy="65" r="3" fill="#63ebff"/><circle cx="-232" cy="95" r="2"/></g><g transform="translate(280 232) scale(-1 -1)">
+ <path d="M-269 65h56l58 58h85M-251 80h35l56 56h100M-232 95h12l54 54h98M-266 24h58l32 32h60M-248 9h47l32 32h55"/>
+ <path class="signal" pathLength="100" d="M-70 123h-85l-58-58h-56"/>
+ <circle cx="-269" cy="65" r="3" fill="#63ebff"/><circle cx="-232" cy="95" r="2"/></g></g>
+ <g transform="translate(280 232)">
+ <g class="satellites"><circle r="207" fill="none" stroke="#85eaff" stroke-opacity=".33" stroke-width=".8"/>
+ <circle r="216" fill="none" stroke="#88cbff" stroke-opacity=".4" stroke-dasharray="1 9"/><g transform="rotate(25) translate(207 0)">
+ <g class="upright"><g transform="rotate(-25)"><g class="badge" style="--lag:4s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="M-10-7H10V7H-10ZM-5-3L-8 0L-5 3M5-3L8 0L5 3" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g transform="rotate(85) translate(207 0)">
+ <g class="upright"><g transform="rotate(-85)"><g class="badge" style="--lag:4.17s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="M0-10Q0 0 10 0Q0 0 0 10Q0 0-10 0Q0 0 0-10ZM7-10V-4M4-7H10" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g transform="rotate(145) translate(207 0)">
+ <g class="upright"><g transform="rotate(-145)"><g class="badge" style="--lag:4.34s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="M-9 8V-8M-9 8H10M-5 3L0-3L4 0L10-8M5-8H10V-3" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g transform="rotate(205) translate(207 0)">
+ <g class="upright"><g transform="rotate(-205)"><g class="badge" style="--lag:4.51s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="M0 10Q-8 1-8-2A8 8 0 1 1 8-2Q8 1 0 10ZM-3-2A3 3 0 1 0 3-2A3 3 0 1 0-3-2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g transform="rotate(265) translate(207 0)">
+ <g class="upright"><g transform="rotate(-265)"><g class="badge" style="--lag:4.68s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="M-9-9L5-5L9 4L4 9L-5 5ZM-9-9L0 0M-1 1A2 2 0 1 0 3 1A2 2 0 1 0-1 1" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g><g transform="rotate(325) translate(207 0)">
+ <g class="upright"><g transform="rotate(-325)"><g class="badge" style="--lag:4.85s">
+ <circle r="20" fill="#071831" stroke="currentColor"/><circle r="17" fill="none" stroke="currentColor" opacity=".22"/>
+ <path d="M-9-2V2M-5-6V6M0-10V10M5-6V6M9-2V2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></g></g>
+ <g class="lens"><g transform="scale(1.16) translate(-330.5 -320)"><g class="fragment" style="--x:-34px;--y:18px;--lag:0s">
+ <defs><path id="seg0" d="M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z"/></defs>
+ <g class="metal">
+ <use href="#seg0" transform="translate(0 6.02)" fill="url(#edge)" stroke="#548add" stroke-width=".6"/><use href="#seg0" transform="translate(0 5.16)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg0" transform="translate(0 4.3)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg0" transform="translate(0 3.44)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg0" transform="translate(0 2.58)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg0" transform="translate(0 1.72)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg0" transform="translate(0 0.86)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/>
+ <path d="M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z" fill="url(#alphaInk)"/>
+ <path d="M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z" fill="url(#polish)" stroke="url(#rim)" stroke-width=".85"/><path d="M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z" stroke="#d6ffff" stroke-width=".8" stroke-dasharray="9 240" fill="none" class="glint"/>
+ </g><path class="wire" pathLength="100" d="M364 289C333 238 252 238 218 295C181 358 229 435 296 429.5Q344 426 368 375L372 382L391 348L387 341L431 257H396L371 302L368 296L349.5 328L354 337L337 370C309 421 237.5 399 237.5 343C237.5 279 318 258 346.5 321Z" fill="none" stroke="#87faff" stroke-width="1.3"/></g><g class="fragment" style="--x:32px;--y:-34px;--lag:0.09s">
+ <defs><path id="seg1" d="M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z"/></defs>
+ <g class="metal">
+ <use href="#seg1" transform="translate(0 6.02)" fill="url(#edge)" stroke="#548add" stroke-width=".6"/><use href="#seg1" transform="translate(0 5.16)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg1" transform="translate(0 4.3)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg1" transform="translate(0 3.44)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg1" transform="translate(0 2.58)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg1" transform="translate(0 1.72)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg1" transform="translate(0 0.86)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/>
+ <path d="M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z" fill="#0824ee"/>
+ <path d="M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z" fill="url(#polish)" stroke="url(#rim)" stroke-width=".85"/><path d="M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z" stroke="#d6ffff" stroke-width=".8" stroke-dasharray="9 240" fill="none" class="glint"/>
+ </g><path class="wire" pathLength="100" d="M369 239L438.5 209.5L453.5 283L431 257H396L403 243Z" fill="none" stroke="#87faff" stroke-width="1.3"/></g><g class="fragment" style="--x:33px;--y:22px;--lag:0.18s">
+ <defs><path id="seg2" d="M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z"/></defs>
+ <g class="metal">
+ <use href="#seg2" transform="translate(0 6.02)" fill="url(#edge)" stroke="#548add" stroke-width=".6"/><use href="#seg2" transform="translate(0 5.16)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg2" transform="translate(0 4.3)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg2" transform="translate(0 3.44)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg2" transform="translate(0 2.58)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg2" transform="translate(0 1.72)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/><use href="#seg2" transform="translate(0 0.86)" fill="url(#edge)" stroke="#101b55" stroke-width=".6"/>
+ <path d="M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z" fill="url(#tailInk)"/>
+ <path d="M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z" fill="url(#polish)" stroke="url(#rim)" stroke-width=".85"/><path d="M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z" stroke="#d6ffff" stroke-width=".8" stroke-dasharray="9 240" fill="none" class="glint"/>
+ </g><path class="wire" pathLength="100" d="M394 355L375.5 389Q391 430 432.5 426.5V395Q413 395 406 380Z" fill="none" stroke="#87faff" stroke-width="1.3"/></g><g class="fragment" style="--x:44px;--y:21px;--lag:0.27s">
+ <defs><path id="seg3" d="M434 395C455 396 455 426 434 426Z"/></defs>
+ <g class="metal">
+ 
+ <path d="M434 395C455 396 455 426 434 426Z" fill="#d69cff"/>
+ 
+ </g><path class="wire" pathLength="100" d="M434 395C455 396 455 426 434 426Z" fill="none" stroke="#87faff" stroke-width="1.3"/></g><g class="fragment" style="--x:44px;--y:21px;--lag:0.36s">
+ <defs><path id="seg4" d="M436 400C449 401 449 420 436 420Z"/></defs>
+ <g class="metal">
+ 
+ <path d="M436 400C449 401 449 420 436 420Z" fill="#080919"/>
+ 
+ </g><path class="wire" pathLength="100" d="M436 400C449 401 449 420 436 420Z" fill="none" stroke="#87faff" stroke-width="1.3"/></g><g class="fragment" style="--x:44px;--y:21px;--lag:0.44999999999999996s">
+ <defs><path id="seg5" d="M437 393L456 385.5L452 405Q448 395 437 393Z"/></defs>
+ <g class="metal">
+ 
+ <path d="M437 393L456 385.5L452 405Q448 395 437 393Z" fill="#0051b7"/>
+ 
+ </g><path class="wire" pathLength="100" d="M437 393L456 385.5L452 405Q448 395 437 393Z" fill="none" stroke="#87faff" stroke-width="1.3"/></g></g></g>
+ <circle class="pulse" r="160" stroke="#7bfaff" stroke-width="1.4" fill="none"/></g>
+ </svg></div></div><div class="flow" aria-label="Booking steps"><div><b>01</b> Website enquiry</div><div><b>02</b> WhatsApp reply</div><div><b>03</b> Slot requested</div><div><b>04</b> CRM updated</div></div></div><section id="problems" aria-labelledby="problems-title"><div><small>The problem</small><h2 id="problems-title">Why enquiries stall <span>before booking</span></h2><p>Getting someone to message you is only the first step. What happens between that first “Is it available?” and a confirmed booking?</p></div><ol><li><span aria-hidden="true">01</span><div><h3>A message arrives after closing time</h3><p>A rider asks on WhatsApp if a scooter is free tomorrow. Your shop is closed, so the question sits unanswered.</p></div></li><li><span aria-hidden="true">02</span><div><h3>The reply comes too late</h3><p>By the time your team calls back in the morning, the rider has already paid a deposit elsewhere.</p></div></li><li><span aria-hidden="true">03</span><div><h3>Your team loses track of the enquiry</h3><p>Website forms land in email while WhatsApp chats stay on a phone. Your team can’t see who still needs a reply.</p></div></li><li><span aria-hidden="true">04</span><div><h3>You can’t tell which ads bring bookings</h3><p>Your ad report counts clicks. Your booking sheet lists payments. There’s no way to see which campaign brought in a paying customer.</p></div></li></ol></section><section id="services"><small>Our services</small><h2>What we build</h2><a class="all" href="services.html">Explore all services →</a><div class="grid"><a class="tile" href="web-development.html"><div class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M2 9h20M6 6.5h.1M9 6.5h.1M9 12l-3 2.5L9 17m6-5 3 2.5-3 2.5"/></svg></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div><h3>Web development</h3><p>Turn visits into enquiries with a fast website or a custom app.</p></a><a class="tile" href="ai-automation.html"><div class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5m-2.5-2.5h5M5 17v5m-2.5-2.5h5"/></svg></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div><h3>AI & automation</h3><p>Answer questions, check availability and follow up on WhatsApp.</p></a><a class="tile" href="digital-marketing.html"><div class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M6 14l5-6 4 3 6-7M16 4h5v5M8 18v-2m5 2v-5m5 5v-6"/></svg></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div><h3>Digital marketing</h3><p>See which campaigns bring paying customers.</p></a><a class="tile" href="local-growth.html"><div class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div><h3>Local growth</h3><p>Help nearby customers find, review and recommend you.</p></a><a class="tile" href="creative-design.html"><div class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l14 4 2 9-3 3-9-2zM3 3l8 8M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M14 21l7-7"/></svg></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div><h3>Creative design</h3><p>Give every customer touchpoint the same visual identity.</p></a><a class="tile" href="ai-calling-crm.html"><div class="cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg></i><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div><h3>AI calling & CRM</h3><p>Connect calls, appointments and customer history in one place.</p></a></div></section><section class="stack" aria-labelledby="stack-title"><small>Technology stack</small><h2 id="stack-title">Behind a booking</h2><div class="stack-list" role="group" aria-label="Choose a technology"><button type="button" aria-pressed="true" aria-controls="stack-copy" style="--ink:#58dfff" data-example="A customer picks Saturday on your website. The calendar updates available times without reloading the page."><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><ellipse rx="21" ry="8" transform="rotate(0)"/><ellipse rx="21" ry="8" transform="rotate(60)"/><ellipse rx="21" ry="8" transform="rotate(120)"/><circle r="3" fill="currentColor"/></svg>React</button><button type="button" aria-pressed="false" aria-controls="stack-copy" style="--ink:#8bdb67" data-example="When the customer requests a time, your server checks availability again before accepting the booking."><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M0-21L18-11V11L0 21L-18 11V-11Z"/><path d="M-8 10V-9L8 9V-10" stroke-width="3"/></svg>Node.js</button><button type="button" aria-pressed="false" aria-controls="stack-copy" style="--ink:#44df92" data-example="Your team can look up the customer, pickup time and booking status together when someone calls to make a change."><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0-23C3-15 13-11 10 5Q8 14 1 18L1 22H-1V18Q-11 11-10-1C-9-12-3-15 0-23"/><path d="M0-12V18" stroke="#064e39" stroke-width="1.3"/></svg>MongoDB</button><button type="button" aria-pressed="false" aria-controls="stack-copy" style="--ink:#ff7390" data-example="A new booking can trigger a staff alert, update a Google Sheet and schedule a reminder for pickup day."><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><g stroke-width="2.8"><circle cx="-19" r="4"/><circle cx="-5" r="4"/><circle cx="7" cy="-10" r="4"/><circle cx="7" cy="10" r="4"/><circle cx="19" cy="-10" r="4"/><path d="M-15 0H-9M-1 0Q2 0 3-10M-1 0Q2 0 3 10M11-10H15"/></g></svg>n8n</button><button type="button" aria-pressed="false" aria-controls="stack-copy" style="--ink:#56e69c" data-example="Customers who opt in can receive their confirmation, pickup location and reminder in the same conversation."><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path d="M-16 10A19 19 0 1 1-9 16L-20 19Z"/><path fill="currentColor" stroke="none" d="M-10-9Q-8-13-6-10L-3-4L-6-1Q-4 4 2 6L5 2L11 5Q12 11 5 11Q-6 10-11-4Q-12-7-10-9"/></svg>WhatsApp</button><button type="button" aria-pressed="false" aria-controls="stack-copy" style="--ink:#e8eafa" data-example="You can try a new booking form on a preview link before it goes live on your website."><svg viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><path stroke="none" fill="currentColor" d="M0-18L21 17H-21Z"/></svg>Vercel</button></div><div id="stack-copy" aria-live="polite" aria-atomic="true"><b>React</b><p>A customer picks Saturday on your website. The calendar updates available times without reloading the page.</p></div></section><section class="journey"><div><small>Interactive example</small><h2>A booking after hours</h2><p>It’s 9 pm. A rider wants a scooter for Saturday. Follow the enquiry from the first message to your team’s dashboard.</p><a class="btn" href="calling.html">Hear a sample call ↗</a><a class="secondary" href="crm.html">Try the CRM →</a></div><div class="chat"><div class="chathead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3Q12 12 3 12Q12 12 12 21Q12 12 21 12Q12 12 12 3M19 2v5m-2.5-2.5h5M5 17v5m-2.5-2.5h5"/></svg> Rental assistant <small>Demo</small></div><div id="messages" aria-live="polite"><p>Hi! Can I get a scooter on Saturday?</p><p>What time would you like to pick it up?</p></div><div id="choices" hidden><button>9 am</button><button>2 pm</button><button>6 pm</button></div><noscript>Choose a time in the CRM demo or contact us for a walkthrough.</noscript></div></section><section id="projects" class="portfolio"><small>Showcase</small><h2>Selected work</h2><div class="grid"><a class="tile" href="projects/sriganeshbikerental.html"><h3>Sri Ganesh Bike Rental ↗</h3><p>Rental booking</p></a><a class="tile" href="projects/bikerentalhub.html"><h3>Bike Rental Hub ↗</h3><p>Fleet marketplace</p></a><a class="tile" href="projects/gaminghub.html"><h3>Gaming Rental Hub ↗</h3><p>Gaming rentals</p></a><a class="tile" href="projects/interiorconcepts.html"><h3>Interior Concepts ↗</h3><p>Interior design</p></a><a class="tile" href="projects/picklehouse.html"><h3>Pickle House ↗</h3><p>Food retail</p></a><a class="tile" href="projects/suvarnaevents.html"><h3>Suvarna Events ↗</h3><p>Event planning</p></a><a class="tile" href="projects/taara.html"><h3>Taara Villas ↗</h3><p>Real estate</p></a></div><a class="" href="showcase.html">Read or leave a review →</a></section><section class="industries"><small>Solutions</small><h2>Built around your business</h2><div class="grid"><a class="tile" href="bike-car-rentals.html"><h3>Bike & car rentals ↗</h3><p>Two customers ask for the same bike.</p></a><a class="tile" href="clinics.html"><h3>Clinics ↗</h3><p>Reception misses calls during consultations.</p></a><a class="tile" href="real-estate.html"><h3>Real estate ↗</h3><p>Site visit requests get buried in ad responses.</p></a><a class="tile" href="education.html"><h3>Education ↗</h3><p>Counsellors repeat the same course details.</p></a><a class="tile" href="restaurants.html"><h3>Restaurants ↗</h3><p>Printed menus go out of date.</p></a><a class="tile" href="e-commerce.html"><h3>E-commerce ↗</h3><p>Buyers keep asking where their package is.</p></a><a class="tile" href="financial-services.html"><h3>Financial services ↗</h3><p>Advisors lose track of callback requests.</p></a><a class="tile" href="interiors.html"><h3>Interiors ↗</h3><p>Early enquiries rarely include a project brief.</p></a><a class="tile" href="local-services.html"><h3>Local services ↗</h3><p>Customers struggle to find opening hours.</p></a></div></section><section id="faq"><small>FAQ</small><h2>Before we start</h2><details><summary>Can I keep my existing website?</summary><p>Yes. We can connect an existing enquiry form to WhatsApp or a CRM after reviewing your setup.</p></details><details><summary>Do I need a CRM?</summary><p>A shared sheet may work for a single owner. A CRM helps when several people handle callbacks.</p></details><details><summary>What will it cost?</summary><p>See our <a class="" href="pricing.html">pricing guide</a> or request a quote for integrations.</p></details></section><aside><small>Get in touch</small><h2>What would you like to build?</h2><a class="btn" href="contact.html">Discuss your project ↗</a></aside></main><footer><a class="brand" href="/"><img src="images/AlphaDev_logo.png" width="40" height="40" alt="">Alpha<b>Devs</b></a><p>Hyderabad, India · <a class="" href="tel:+916300003773">+91 63000 03773</a></p><a class="" href="about.html">About</a> <a class="" href="services.html">Services</a> <a class="" href="solutions.html">Solutions</a> <a class="" href="calling.html">Calling</a> <a class="" href="crm.html">CRM</a> <a class="" href="showcase.html">Showcase</a> <a class="" href="pricing.html">Pricing</a> <a class="" href="tools.html">Tools</a> <a class="" href="blog.html">Blog</a> <a class="" href="compare.html">Compare</a> <a class="" href="partners.html">Partners</a> <a class="" href="login.html">Login</a> <a class="" href="contact.html">Contact</a> <a class="" href="privacy.html">Privacy, terms & deletion</a><a class="" href="https://wa.me/916300003773">WhatsApp ↗</a></footer></body></html>
