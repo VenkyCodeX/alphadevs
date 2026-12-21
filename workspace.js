@@ -195,7 +195,7 @@ window.addEventListener('hashchange',()=>{
 })
 async function start(){
  try{
-  state=demo?sample():await api({action:'dashboard',workspaceId:new URLSearchParams(location.search).get('team')||undefined})
+  state=demo?sample():await loadInitialWorkspace(api,location.search)
   initSales();if(demo)seedWork();initOps();initInbox();initClients()
   q('#owner').textContent=state.person;q('#org').textContent=state.business
   q('.avatar').textContent=initials(state.person)

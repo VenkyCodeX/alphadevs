@@ -3,6 +3,19 @@ const restricted=()=>['Sales','Viewer'].includes(state.role)
 const categories=['Software','Marketing','Team','Travel','Office','Other']
 const permissions={Manager:'All leads, agreements, projects and finances. Cannot manage team access.',Sales:'Create leads and edit assigned leads, including contact details and notes.',Viewer:'Read assigned leads and notes. Cannot make changes.'}
 let rootDemo
+// The API supplies accessible workspaces and still authorizes each dashboard request.
+async function loadInitialWorkspace(request, search){
+ const params=new URLSearchParams(search),team=params.get('team')
+ if(team)return request({action:'dashboard',workspaceId:team})
+ const own=await request({action:'dashboard'})
+ if(params.get('personal')==='1')return own
+ const shared=[...new Set((own.spaces||[]).map(space=>space.id).filter(id=>id&&id!==own.actor))]
+ // Never guess between companies or silently open a different workspace on error.
+ return shared.length===1?request({action:'dashboard',workspaceId:shared[0]}):own
+}
+function workspaceHref(workspaceId,actor){
+ return 'workspace.html'+(workspaceId===actor?'?personal=1':'?team='+encodeURIComponent(workspaceId))
+}
 function initOps(){
  if(demo){
   state.role='Owner';state.actor=state.workspaceId='demo-owner'
@@ -33,7 +46,7 @@ function initOps(){
  }else{
   for(const s of state.spaces)select.add(new Option(s.name+(s.id===state.actor?' · My workspace':''),s.id))
   select.value=state.workspaceId
-  select.onchange=()=>location.assign('workspace.html'+(select.value===state.actor?'':'?team='+encodeURIComponent(select.value)))
+  select.onchange=()=>location.assign(workspaceHref(select.value,state.actor))
  }
  q('#copyId').onclick=()=>{
   const open=opDialog('My account ID')
@@ -237,3 +250,4 @@ function expenseForm(x,voided=false){
   toast(voided?'Expense voided':'Expense saved')
  })
 }
+if(typeof module!=='undefined'&&module.exports)module.exports={loadInitialWorkspace,workspaceHref}
