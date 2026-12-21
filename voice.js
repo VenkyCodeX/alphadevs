@@ -106,7 +106,7 @@ function voiceSetup(box,calls){
  box.append(area);area.append(info,flow)
  info.append(el('h2','Sarvam AI · Ishita'),el('p','Receive a campaign result for each call attempt. Call results are written to an existing lead only when the CRM ID and phone number match. The CRM records outcomes, summaries, extracted requirements, callback dates and a transcript excerpt.'))
  const docs=el('a','Sarvam webhook setup ↗');docs.href='https://docs.sarvam.ai/voice-agents/settings/webhooks';docs.target='_blank';docs.rel='noopener noreferrer';info.append(docs)
- flow.append(el('h2','Connection checklist'),el('p','1. Create a CRM key below. In Sarvam → Settings → Webhooks, create a saved webhook using the HTTPS URL below and add the Authorization custom header.'),
+ flow.append(el('h2','Connection checklist'),el('p','1. Create a CRM key below. In Sarvam → Settings → Webhooks, create a saved webhook using the HTTPS URL below and add the Authorization custom header. Have your administrator configure the Sarvam signing secret server-side before testing.'),
  el('p','2. In Ishita, configure output variables: disposition (interested, callback, not_interested, opted_out, needs_review), call_summary, requirements and callback_date (YYYY-MM-DD).'),
  el('p','3. Map the cohort user identifier to the exact CRM lead ID and the recipient phone to E.164. Choose the saved webhook in your campaign settings.'),
  el('p','4. Test with your own, consenting test lead first. Use a consented contact list, honour opt-outs and keep dialing schedules and budgets in Sarvam.'),
@@ -118,7 +118,7 @@ function voiceSetup(box,calls){
  for(const l of active)select.add(new Option(l.name+' · '+l.business,l.id))
  select.onchange=()=>leadId.textContent=select.value||'Create a test lead first.'
  select.onchange()
- info.append(el('h3','Sarvam webhook URL'),el('code',location.origin+'/api/account?source=sarvam&workspaceId='+encodeURIComponent(state.workspaceId)),el('h3','n8n endpoint'),el('code',location.origin+'/api/account'),el('h3','Workspace ID'),el('code',state.workspaceId),el('h3','Test lead ID'),select,leadId,
+ info.append(el('h3','Sarvam webhook URL'),el('code',location.origin+'/api/sarvam-callback?workspaceId='+encodeURIComponent(state.workspaceId)),el('h3','n8n endpoint'),el('code',location.origin+'/api/account'),el('h3','Workspace ID'),el('code',state.workspaceId),el('h3','Test lead ID'),select,leadId,
  el('h3',state.voiceLinked?'Key enabled (not proof of connection)':'No key issued'),el('p',calls.length?'Last result received '+new Date(calls[0].at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'Waiting for the first result.'))
  info.append(voiceBtn(state.voiceLinked?'Revoke key':'Create key',async()=>{
   if(busy||!confirm(state.voiceLinked?'Stop this integration from writing new call results?':'Allow this key to log calls and schedule callbacks in this workspace?'))return

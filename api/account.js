@@ -64,23 +64,25 @@ function validRows(rows){
     Array.isArray(row) && row.length===3 && typeof row[0]==='string' && row[0].trim() &&
     row[0].length<=45 && ['WhatsApp','Meta','Website'].includes(row[1]) && [0,1,2].includes(row[2]))
 }
+async function saveVoiceEvent(input, token, source, send){
+  if(!mongoUri)return send(503)
+  try{
+    pending ||= init().catch(err=>{pending=null;throw err})
+    const {users,limits}=await pending
+    return await require('../voice-events.js')({users,limits,allowed,digest,ObjectId,send,input,token,source})
+  }catch{return send(503)}
+}
 module.exports = async (req,res) => {
   res.setHeader('Cache-Control','private, no-store')
   const send = (status, data={}) => res.status(status).json(data)
   const setCookie = token => res.setHeader('Set-Cookie',cookie+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(token?lifetime:0))
   if(req.method!=='POST')return send(405)
-  const sarvam=req.query?.source==='sarvam'
-  if(sarvam||req.body?.action==='voiceEvent'){
+  // This legacy route must never accept Sarvam events without raw-body verification.
+  if(req.query?.source==='sarvam')return send(404)
+  if(req.body?.action==='voiceEvent'){
     if(!/^Bearer ad_[a-f0-9]{64}$/.test(req.headers.authorization||''))return send(401)
-    if(!mongoUri)return send(503)
-    if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')||Buffer.byteLength(JSON.stringify(req.body))>(sarvam?262144:16000))return send(400)
-    try{
-      pending ||= init().catch(err=>{pending=null;throw err})
-      const {users,limits}=await pending
-      const input=sarvam?require('../sarvam-events.js').normalize(req.body,req.query.workspaceId):req.body
-      if(!input)return send(400)
-      return await require('../voice-events.js')({users,limits,allowed,digest,ObjectId,send,input,token:req.headers.authorization,source:sarvam?'Sarvam':'n8n'})
-    }catch{return send(503)}
+    if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')||Buffer.byteLength(JSON.stringify(req.body))>16000)return send(400)
+    return await saveVoiceEvent(req.body,req.headers.authorization,'n8n',send)
   }
   if(req.headers.origin!=='https://'+req.headers.host || req.headers['x-alphadevs']!=='crm' ||
      !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403)
@@ -368,3 +370,5 @@ module.exports = async (req,res) => {
     return result.matchedCount?send(200,{revision:revision+1}):send(409)
   }catch{return send(503)}
 }
+
+module.exports.saveVoiceEvent = saveVoiceEvent
