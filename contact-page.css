@@ -1,0 +1,48 @@
+#consultation{max-width:none;padding:62px 24px 80px;overflow:hidden;isolation:isolate;color:#eef5ff;background:radial-gradient(ellipse at 12% 18%,#112e55 0,transparent 52%),radial-gradient(ellipse at 98% 75%,#202251 0,transparent 48%),#080e1d}
+#consultation .consult-shell{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(32px,5vw,78px);align-items:start;max-width:1130px;margin:auto}
+#consultation section{padding:0;margin:0;min-width:0}
+#consultation p{line-height:1.55}#consultation h1,#consultation h2{color:#f6faff}
+#consultation .consult-crumb{display:flex;gap:10px;justify-content:flex-start;align-items:center;color:#b1c4e0;font-size:.85rem;margin:0 0 29px}
+#consultation .consult-crumb a{color:#d1e4ff}
+#consultation .consult-tag,#consultation .consult-kicker{font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#8fe7ff;font-weight:700}
+#consultation .consult-tag span,#consultation .consult-flow-meta i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65e5ff;box-shadow:0 0 14px #44d9ff;margin-right:7px}
+#consultation h1{font-size:clamp(47px,6.6vw,92px);line-height:.96;letter-spacing:-.065em;margin:16px 0 22px}
+#consultation h1 em{display:block;font-style:normal;color:#78ddff;background:linear-gradient(110deg,#72eaff 0%,#78a1ff 58%,#b19aff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#consultation .consult-lede{max-width:440px;color:#b9cde8;font-size:clamp(16px,1.7vw,19px);margin:0 0 24px}
+#consultation .consult-flow{padding:20px;border:1px solid #355377;border-radius:20px;background:#101c33;box-shadow:0 16px 38px #03051050}
+#consultation .consult-flow-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#a7c6e8;font-size:10px;letter-spacing:.14em;font-weight:700;padding-bottom:13px}
+#consultation .consult-rail{position:relative;display:grid;gap:8px}
+#consultation .consult-stop{display:flex;align-items:center;gap:12px;padding:9px;border:1px solid #344465;border-radius:11px;background:#142844;animation:consult-step 9s ease-in-out infinite}
+#consultation .consult-stop:nth-child(2){animation-delay:3s}#consultation .consult-stop:nth-child(3){animation-delay:6s}
+#consultation .consult-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:9px;background:#203b5d;color:#9deeff;font-size:11px;font-weight:800}
+#consultation .consult-stop strong,#consultation .consult-stop small{display:block;color:#eaf5ff;font-size:.88rem}
+#consultation .consult-stop small{color:#adbed7;font-size:.72rem;margin-top:1px}
+@keyframes consult-step{0%,28%,100%{border-color:#344465;background:#142844}8%,20%{border-color:#71dbff;background:#183957}}
+#consultation .consult-contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#consultation .consult-contact a{border:1px solid #3a587e;padding:8px 10px;border-radius:8px;color:#cde6ff;font-size:.84rem}
+#consultation .consult-contact a:hover{background:#16375a}
+#consultation .consult-form{margin:8px 0 0;padding:clamp(23px,3.8vw,42px);border:1px solid #425b87;border-radius:26px;background:linear-gradient(140deg,#152641 0%,#0e172b 78%);box-shadow:0 20px 60px #0005}
+#consultation .consult-kicker{margin:0 0 9px}#consultation h2{font-size:clamp(27px,3.2vw,39px);letter-spacing:-.045em;margin:0}
+#consultation .consult-form-copy{color:#bacedf;margin:10px 0 20px}
+#consultation form{display:grid;gap:13px;max-width:none;margin:0;padding:0;border:0;background:none}
+#consultation .consult-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#consultation label{display:grid;gap:6px;margin:0;color:#e7f2ff;font-size:.86rem;font-weight:650}
+#consultation input,#consultation textarea{width:100%;margin:0;box-sizing:border-box;border:1px solid #40597b;min-height:44px;border-radius:9px;background:#0a1428;color:#f6faff;padding:10px 11px;font:inherit;color-scheme:dark}
+#consultation textarea{min-height:94px;resize:vertical}
+#consultation input::placeholder,#consultation textarea::placeholder{color:#9aafcc}
+#consultation :is(a,button,input,textarea,summary):focus-visible{outline:2px solid #79dfff;outline-offset:3px}
+#consultation .consult-time{border:1px solid #3c5172;background:#101e35;border-radius:9px;margin:0;padding:8px 11px}
+#consultation .consult-time summary{cursor:pointer;font-size:.82rem;color:#e0eeff}
+#consultation .consult-time summary span{float:right;font-size:.71rem;color:#aabfde;margin-left:6px}
+#consultation .consult-time label{margin-top:9px}
+#consultation form button{background:linear-gradient(100deg,#90eaff,#abc0ff);color:#08122b;box-shadow:0 10px 26px #2f84fd2a;border:0;border-radius:10px;min-height:48px;font-weight:800;padding:10px 14px;text-align:left;cursor:pointer}
+#consultation form button span{float:right}
+#consultation form button:hover:not(:disabled){background:#b1f1ff}
+#consultation form button:disabled{opacity:.65;cursor:progress}
+#consultation output{display:block;color:#b8ecff;font-size:.85rem}
+#consultation output:empty{display:none}
+#consultation .consult-privacy{font-size:.74rem;color:#aebfdb;margin:0}
+#consultation .consult-privacy a{color:#b5eaff;text-decoration:underline}
+@media(max-width:800px){#consultation{padding:30px 18px 48px}#consultation .consult-shell{grid-template-columns:1fr;gap:24px}#consultation h1 em{display:inline}#consultation .consult-crumb{margin-bottom:19px}#consultation .consult-form{margin-top:0}}
+@media(max-width:430px){#consultation .consult-fields{grid-template-columns:1fr}#consultation .consult-time summary span{float:none;display:block;margin:2px 0 0 14px}}
+@media(prefers-reduced-motion:reduce){#consultation .consult-stop{animation:none}}
