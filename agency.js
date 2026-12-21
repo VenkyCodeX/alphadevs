@@ -314,56 +314,71 @@ document.querySelectorAll('.brand img').forEach(image => {
   if (image.complete && !image.naturalWidth) fallback()
 })
 
-
 ;(() => {
-  const page = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-  const routes = ['/', '/index', '/crm', '/contact', '/web-development', '/ai-automation'];
-  if (!routes.includes(page) || document.querySelector('alphadevs-avi')) return;
-  const home = page === '/' || page === '/index';
-  const key = 'alphadevs.avi.pilot.v1';
-  let saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch {}
-  const state = { mode: ['active', 'later', 'hidden'].includes(saved.mode) ? saved.mode : '',
-    name: typeof saved.name === 'string' ? saved.name.slice(0, 35) : '' };
-  if (state.mode === 'hidden' || (!home && state.mode !== 'active')) return;
-  const persist = () => { try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {} };
-  const mount = document.createElement('alphadevs-avi');
-  mount.dataset.page = page === '/contact' || page === '/crm' ? 'inline-mobile' : 'floating';
-  const root = mount.attachShadow({ mode: 'open' });
+  const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const canonical = document.querySelector('link[rel=canonical]');
+  const main = document.querySelector('main');
+  if (!main || !canonical || /^(?:\/(?:api|admin|login|workspace|reset|invite|signup|join|terms|privacy|register)(?:[\/-]|$))/.test(path)) return;
+  const home = path === '/' || path === '/index';
+  const key = 'alphadevs.avi.scroll.v2';
+  let state = {};
+  try { state = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch {}
+  if (state.hidden || (!home && !state.started)) return;
+  const save = () => { try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {} };
+  const services = [
+    ['Web development', 'Turn visits into enquiries with a fast website, online store, or booking flow.', '/web-development'],
+    ['AI & automation', 'Answer repeat questions, capture new leads and send follow-ups without copying messages by hand.', '/ai-automation'],
+    ['Digital marketing', 'Run targeted campaigns and measure which enquiries turn into bookings.', '/digital-marketing'],
+    ['Local growth', 'Help nearby customers find you on Google and make it easy to leave a review.', '/local-growth'],
+    ['Creative design', 'Make your logo, visuals and marketing materials feel like they belong to the same business.', '/creative-design'],
+    ['AI calling & CRM', 'Keep details, call outcomes and next steps in one place so enquiries don’t go cold.', '/ai-calling-crm']
+  ];
+  const intro = ['A quick look around', 'I’ll point out useful examples as you scroll. You can pause me anytime.'];
+  const homeTips = [
+    ['.hero', ...intro],
+    ['#problems', 'Why enquiries stall', 'A customer messages after closing time. By morning they’ve booked elsewhere. AlphaDevs helps you reply sooner and keep track of who still needs a follow-up.'],
+    ['#services', 'What AlphaDevs can build', 'From websites to automation and marketing, here’s how each service helps. Tap “Next service” to explore them one at a time.'],
+    ['.stack', 'Behind a booking', 'Pick a technology to see its role in taking an enquiry from first message to booking.'],
+    ['.journey', 'Try an after-hours enquiry', 'Pick a time in the example to see how an automated reply can keep an enquiry moving.'],
+    ['#projects', 'See real examples', 'Pick a project to see what AlphaDevs built and the business problem behind it.'],
+    ['.industries', 'Find your industry', 'Choose the business closest to yours and see where a website, CRM or automation can help.'],
+    ['#faq', 'A few practical answers', 'Open any question to check whether you need a CRM, can keep your website, or want to discuss cost.']
+  ];
+  const routeTips = {
+    '/crm': ['Try a sample lead', 'Open a card to see its history. This demo uses sample data and resets when you reload.'],
+    '/contact': ['Tell us what gets stuck', 'A few lines about your project are enough. Adding a preferred time does not book it.'],
+    '/web-development': services[0].slice(0,2), '/ai-automation': services[1].slice(0,2),
+    '/digital-marketing': services[2].slice(0,2), '/local-growth': services[3].slice(0,2),
+    '/creative-design': services[4].slice(0,2), '/ai-calling-crm': services[5].slice(0,2),
+    '/showcase': ['See what we built', 'Open a project to see the business problem and what was delivered.']
+  };
+  const host = document.createElement('alphadevs-avi');
+  const root = host.attachShadow({mode:'open'});
   root.innerHTML = `<style>
-    :host{display:block;position:fixed;z-index:35;inset:auto max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) auto;width:min(322px,calc(100vw - 32px));color:#eef6ff;font:500 14px/1.45 system-ui,sans-serif;pointer-events:none}
-    *,*::before,*::after{box-sizing:border-box}
-    [hidden]{display:none!important}
-    .avi-wrap{display:grid;gap:8px;justify-items:end}
-    button,a,input{font:inherit}
-    button,a{cursor:pointer}
-    button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #92e8ff;outline-offset:3px}
-    .avi-panel{pointer-events:auto;width:100%;max-height:min(65vh,520px);overflow:auto;padding:17px;border:1px solid #4b6896;border-radius:18px;background:#101e36;color:#eef6ff;box-shadow:0 18px 40px #0008}
-    .avi-panel h2{font-size:18px;margin:0 25px 7px 0;line-height:1.25;color:#fff}
-    .avi-panel p{margin:0 0 13px;color:#c6d7ef}
-    .avi-panel label{display:grid;gap:5px;margin:0 0 8px;color:#edf7ff}
-    .avi-panel input{width:100%;min-height:42px;padding:8px;border:1px solid #56709d;border-radius:8px;background:#0a1528;color:#fff}
-    .avi-actions{display:flex;flex-wrap:wrap;gap:7px}
-    .avi-actions button,.avi-actions a{border:1px solid #56709d;border-radius:9px;padding:8px 10px;min-height:40px;background:#192e51;color:#f2f8ff;text-decoration:none}
-    .avi-actions .primary{background:#a6e9ff;color:#07172a;border-color:#a6e9ff;font-weight:750}
-    .avi-close{float:right;border:0;background:transparent;color:#d4e6ff;font-size:23px;line-height:24px;padding:0 4px}
-    .avi-hide{margin-top:10px;padding:5px 0;min-height:30px;color:#b9cbe6;background:none;border:0;text-decoration:underline}
-    .avi-launch{pointer-events:auto;min-height:48px;border:1px solid #5575ad;border-radius:999px;padding:3px 13px 3px 4px;box-shadow:0 8px 22px #0006;background:#111f37;color:#f0f7ff;display:inline-flex;align-items:center;gap:7px;font-weight:750}
-    .avi-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#1b3358}
-    .avi-icon svg{width:36px;height:32px;animation:avi-bob 3.2s ease-in-out infinite}
-    @keyframes avi-bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
-    @media(prefers-reduced-motion:reduce){.avi-icon svg{animation:none}}
-    @media(max-width:720px){:host{inset:auto 12px max(12px,env(safe-area-inset-bottom)) auto;width:min(304px,calc(100vw - 24px))}.avi-panel{max-height:57vh}
-      :host([data-page="inline-mobile"]){position:relative;inset:auto;width:auto;margin:10px 16px}.avi-wrap{justify-items:end}:host([data-page="inline-mobile"]) .avi-panel{max-width:322px}}
-  </style><div class="avi-wrap">
-    <div class="avi-panel" id="avi-panel" role="region" aria-labelledby="avi-title" hidden>
-      <button type="button" class="avi-close" aria-label="Close Avi panel">×</button>
-      <h2 id="avi-title" tabindex="-1"></h2><p class="avi-copy"></p>
-      <label hidden>First name (optional)<input maxlength="35" autocomplete="off" placeholder="Skip if you prefer"></label>
-      <div class="avi-actions"></div><button type="button" class="avi-hide">Hide Avi for this visit</button>
-    </div>
-    <button type="button" class="avi-launch" aria-controls="avi-panel" aria-expanded="false">
-      <span class="avi-icon"><svg viewBox="144 18 340 284" aria-hidden="true" focusable="false">
+    :host{position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) auto;z-index:35;display:block;width:min(305px,calc(100vw - 24px));pointer-events:none;color:#ecf6ff;font:500 14px/1.42 system-ui,sans-serif}
+    *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+    .dock{display:grid;justify-items:end;gap:4px}
+    button,a,input{font:inherit}button,a{cursor:pointer}
+    :is(button,a,input):focus-visible{outline:2px solid #92e8ff;outline-offset:2px}
+    .robot{pointer-events:auto;width:50px;height:50px;border:1px solid #638fcb;border-radius:50%;display:grid;place-items:center;background:#122747;color:#eefaff;box-shadow:0 6px 18px #0008}
+    .robot:hover,.robot:focus-visible{background:#1d3c6b;border-color:#9ae8ff}
+    svg{display:block;width:44px;height:39px;animation:aviHover 3s ease-in-out infinite}
+    @keyframes aviHover{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+    @media(prefers-reduced-motion:reduce){svg{animation:none}}
+    .bubble{pointer-events:auto;width:100%;max-height:48vh;overflow:auto;border:1px solid #486eab;border-radius:15px;padding:12px 13px;background:#10223e;color:#ecf6ff;box-shadow:0 12px 28px #0008}
+    .bubble h2{color:#fff;font-size:16px;line-height:1.25;margin:0 27px 6px 0}
+    .bubble p{margin:0 0 8px;color:#cbdcf3}
+    .bubble button,.bubble a{display:inline-flex;align-items:center;min-height:36px;border:1px solid #557aab;border-radius:8px;background:#193759;color:#ecf7ff;padding:5px 8px;text-decoration:none}
+    .bubble .primary{background:#a5e8ff;color:#09203a;border-color:#a5e8ff;font-weight:730}
+    .bubble .close{float:right;border:0;padding:0 4px;min-height:28px;font-size:20px;background:none}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .bubble label{display:grid;gap:4px;margin:0 0 8px}.bubble input{border:1px solid #6c90ba;background:#08182c;color:#fff;border-radius:7px;min-height:40px;padding:6px 8px;width:100%}
+    @media(max-width:600px){:host{width:min(265px,calc(100vw - 24px));font-size:13px}.bubble{max-height:37vh}.robot{width:45px;height:45px}svg{width:39px;height:34px}}
+  </style><div class="dock"><div class="bubble" id="avi-bubble" role="region" aria-labelledby="avi-title" hidden>
+    <button class="close" type="button" aria-label="Collapse Avi">×</button>
+    <h2 id="avi-title" tabindex="-1"></h2><p></p>
+    <label hidden>First name (optional)<input type="text" maxlength="35" autocomplete="off"></label><div class="actions"></div>
+  </div><button class="robot" type="button" aria-label="Avi’s guide" aria-expanded="false" aria-controls="avi-bubble"><svg viewBox="144 18 340 284" aria-hidden="true" focusable="false">
 <defs>
  <linearGradient id="alphaInk" x1=".25" y1="1" x2=".64" y2=".03"><stop stop-color="#00a6ef"/><stop offset=".46" stop-color="#0064de"/><stop offset="1" stop-color="#a000d5"/></linearGradient>
  <linearGradient id="tailInk" x2="0" y2="1"><stop stop-color="#343edd"/><stop offset="1" stop-color="#0076df"/></linearGradient>
@@ -410,74 +425,83 @@ document.querySelectorAll('.brand img').forEach(image => {
  <g class="look"><g fill="#6cffff" class="shine"><g class="blink"><rect x="237" y="116" width="17" height="29" rx="9"/><rect x="306" y="116" width="17" height="29" rx="9"/></g>
  <path d="M267 154Q280 169 293 154" stroke="#7effff" stroke-width="5" fill="none" stroke-linecap="round"/></g></g></g>
  </g>
-</g></g></svg></span><span class="avi-launch-label"></span>
-    </button>
-  </div>`;
-  const find = query => root.querySelector(query);
-  const launch = find('.avi-launch');
-  const label = find('.avi-launch-label');
-  const panel = find('.avi-panel');
-  const title = find('#avi-title');
-  const copy = find('.avi-copy');
-  const nameField = find('input');
-  const nameLabel = find('label');
-  const actions = find('.avi-actions');
-  const close = () => { panel.hidden = true; launch.setAttribute('aria-expanded', 'false'); };
-  const button = (caption, onClick, primary = false) => {
-    const node = document.createElement('button'); node.type = 'button'; node.textContent = caption;
-    if (primary) node.className = 'primary'; node.addEventListener('click', onClick); actions.append(node);
+</g></g></svg></button></div>`;
+  document.body.append(host);
+  const q = s => root.querySelector(s), robot = q('.robot'), bubble = q('.bubble'), title = q('h2'), body = q('p'), actions = q('.actions'), input = q('input'), label = q('label');
+  let panel = state.started ? 'tip' : 'offer', sticky = false, paused = false, seen = '', current = '', service = -1, frame = 0, closeTimer;
+  const show = open => { bubble.hidden = !open; robot.setAttribute('aria-expanded', String(open)); };
+  const action = (labelText, fn, primary = false, href = '') => {
+    const el = document.createElement(href ? 'a' : 'button'); el.textContent = labelText;
+    if (primary) el.className = 'primary';
+    if (href) el.href = href;
+    else { el.type = 'button'; el.addEventListener('click', fn); }
+    actions.append(el);
   };
-  const link = (caption, path, primary = false) => {
-    const node = document.createElement('a'); node.href = path; node.textContent = caption;
-    if (primary) node.className = 'primary'; actions.append(node);
-  };
-  const choose = () => {
-    state.mode = 'active'; state.name = nameField.value.trim().slice(0, 35); persist();
-    render(); title.focus();
+  const say = (headline, text, personal = false) => {
+    title.textContent = headline;
+    body.textContent = personal && state.name ? state.name + ', ' + text[0].toLowerCase() + text.slice(1) : text;
   };
   function render() {
-    label.textContent = state.mode === 'active' ? 'Avi · Guide' : 'Explore with Avi';
-    actions.replaceChildren();
-    nameLabel.hidden = state.mode === 'active';
-    nameField.value = state.name;
-    if (state.mode !== 'active') {
-      title.textContent = 'Explore AlphaDevs with Avi';
-      copy.textContent = 'I’ll point you to the right demo or service. You can skip the tour anytime.';
-      button('Yes, guide me', choose, true);
-      button('Maybe later', () => { state.mode = 'later'; persist(); close(); launch.focus(); });
+    actions.replaceChildren(); label.hidden = panel !== 'name';
+    if (panel === 'offer') {
+      say('Avi’s guide', 'Want a quick tour as you explore?');
+      action('Explore AlphaDevs with Avi’s guide', () => { panel = 'name'; sticky = true; render(); input.focus(); }, true);
       return;
     }
-    if (page === '/crm') {
-      title.textContent = 'Try one sample lead';
-      copy.textContent = 'Open a card to see the lead history. This demo uses fictional data and resets when you reload.';
-      button('Find the pipeline', () => document.querySelector('.topline')?.scrollIntoView({ block: 'center' }));
-      link('Discuss your CRM', '/contact?service=Custom%20CRM', true);
-    } else if (page === '/contact') {
-      title.textContent = 'Tell us what gets stuck';
-      copy.textContent = 'A few lines about how you track enquiries today are enough. A preferred time is optional and isn’t a confirmed booking.';
-      button('Go to the form', () => { close(); document.querySelector('#consultation input[name="name"]')?.focus(); }, true);
-    } else if (!home) {
-      title.textContent = page === '/web-development' ? 'See what we can build' : 'See automation in action';
-      copy.textContent = 'Explore the examples on this page, or tell AlphaDevs what you want to improve.';
-      link('Talk to AlphaDevs', '/contact', true);
+    if (panel === 'name') {
+      say('What should I call you?', 'Add your first name or start without one.');
+      action('Start exploring', start, true);
+      return;
+    }
+    if (current === '#services' && service >= 0) {
+      const [name,text,href]=services[service]; say(name,text,true);
+      action('View service', null, false, href);
+      action(service === services.length-1 ? 'Back to overview' : 'Next service', () => { service=service === services.length-1 ? -1 : service+1; render(); title.focus({preventScroll:true}); },true);
     } else {
-      title.textContent = state.name ? 'Hi, ' + state.name + '! What are you here for?' : 'What are you here for?';
-      copy.textContent = 'Pick a starting point. I’ll point you to the most useful next step.';
-      link('Try the CRM demo', '/crm', true);
-      link('Build a website', '/web-development');
-      link('Explore automation', '/ai-automation');
+      const match = homeTips.find(row=>row[0]===current);
+      const alt = current.startsWith('section:') ? current.slice(8) : '';
+      const tip = (home && match && match.slice(1)) || (alt && ['On this page', 'This section is about ' + alt + '.']) || routeTips[path] || intro;
+      say(tip[0], tip[1], true);
+      if (current === '#services') action('Next service', () => { service=0; render(); title.focus({preventScroll:true}); }, true);
+    }
+    action(paused ? 'Resume tips' : 'Pause tips', () => { paused=!paused; render(); title.focus({preventScroll:true}); });
+    action('Hide Avi', () => { state = {hidden:true}; save(); host.remove(); scrollCleanup(); const h=main.querySelector('h1'); if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});} });
+  }
+  const homeTargets = home ? homeTips.map(row=>[row[0],main.querySelector(row[0])]).filter(row=>row[1]) : [];
+  const pageTargets = !home && !['/crm','/contact'].includes(path) ? [...main.querySelectorAll('section')].map(s=>[s.querySelector('h2')?.textContent.trim(),s]).filter(row=>row[0] && row[0].length<=68) : [];
+  const sectionAt = () => {
+    const eye = innerHeight * .47;
+    for (const [id, element] of home ? homeTargets : pageTargets) {
+      const r = element.getBoundingClientRect(); if (r.top <= eye && r.bottom > eye) return home ? id : 'section:' + id;
+    }
+    return home ? (scrollY < innerHeight*.45 ? '.hero' : current) : '';
+  };
+  function update(automatic = true) {
+    if (!state.started) return;
+    const next = sectionAt();
+    if (next === current && automatic) return;
+    current = next; service = -1; panel = 'tip'; render();
+    if (automatic && !paused && seen !== current && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !root.activeElement) {
+      seen = current; show(true);
     }
   }
-  render();
-  launch.addEventListener('click', () => {
-    if (!panel.hidden) { close(); return; }
-    panel.hidden = false; launch.setAttribute('aria-expanded', 'true'); title.focus();
+  function schedule() { if (!frame) frame=requestAnimationFrame(() => {frame=0; update();}); }
+  function scrollCleanup(){window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame);}
+  function start() { state = {started:true,name:input.value.trim().slice(0,35)};save();sticky=false;update(false);seen=current;show(true);title.focus({preventScroll:true}); }
+  q('.close').addEventListener('click',()=>{sticky=false;show(false);});
+  robot.addEventListener('click', () => {
+    clearTimeout(closeTimer);
+    if (state.started) { if (bubble.hidden) {update(false);show(true);} else show(false); return; }
+    if (sticky) {sticky=false;show(false);return;}
+    sticky=true;panel='offer';render();show(true);
   });
-  find('.avi-close').addEventListener('click', () => { close(); launch.focus(); });
-  find('.avi-hide').addEventListener('click', () => { state.mode = 'hidden'; state.name = ''; persist(); mount.remove(); document.querySelector('main h1')?.setAttribute('tabindex', '-1'); document.querySelector('main h1')?.focus({preventScroll:true}); });
-  nameField.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); choose(); } });
-  root.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { event.stopPropagation(); close(); launch.focus(); } });
-  const body = document.querySelector('body');
-  const main = document.querySelector('main');
-  if (mount.dataset.page === 'inline-mobile' && main) main.before(mount); else body.append(mount);
+  const offer = () => { if(!state.started){clearTimeout(closeTimer);show(true);} };
+  host.addEventListener('pointerenter', e => {if(e.pointerType==='mouse')offer();});
+  host.addEventListener('pointerleave', () => {if(!sticky && !state.started)closeTimer=setTimeout(()=>show(false),180);});
+  root.addEventListener('focusin',()=>{if(panel==='offer')offer();});
+  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget) && !sticky && !state.started)show(false);});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();sticky=false;show(false);robot.focus();}if(e.key==='Enter'&&e.target===input){e.preventDefault();start();}});
+  main.addEventListener('focusin', e => {if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))show(false);});
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
+  if(state.started){update(false);seen=current;show(true);}else render();
 })();
