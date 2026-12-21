@@ -1,0 +1,77 @@
+{
+  "name": "AlphaDevs \u2022 Call result test",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Manual test",
+      "id": "start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Sample result",
+      "id": "sample",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{action:'voiceEvent',workspaceId:'REPLACE_WORKSPACE_ID',leadId:'REPLACE_TEST_LEAD_ID',eventId:'practice-001',direction:'Outbound',seconds:42,outcome:'Interested',summary:'Test only. Requested a demo.',transcript:'Customer: Please show me a demo.'}}];"
+      }
+    },
+    {
+      "name": "Save result to CRM",
+      "id": "save",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://replace.invalid/api/account",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Manual test": {
+      "main": [
+        [
+          {
+            "node": "Sample result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample result": {
+      "main": [
+        [
+          {
+            "node": "Save result to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
