@@ -2,7 +2,7 @@
  const slides=[...document.querySelectorAll('.feature')]
  const controls=document.querySelectorAll('.controls button')
  if(!slides.length){
-   document.querySelector('nav a[href="../showcase.html"]')?.setAttribute('aria-current','true')
+   document.querySelector('nav a[href="../showcase"]')?.setAttribute('aria-current','true')
    return
  }
  let active=0

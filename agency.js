@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s)
 const nav=$('nav'),menu=$('#menu'),drops=[...nav.querySelectorAll('details')]
-const activeLink = [...nav.querySelectorAll('a')].find(a=>a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='index.html'))
+const activeLink = [...nav.querySelectorAll('a')].find(a=>a.pathname===location.pathname || (location.pathname.endsWith('/') && a.getAttribute('href')==='/'))
 activeLink?.setAttribute('aria-current','page')
 activeLink?.closest('.drop')?.classList.add('current')
 const hoverNav=matchMedia('(hover:hover) and (min-width:1001px)')
@@ -154,7 +154,7 @@ if($('#board')){
    $('#logout').disabled=true
    try{
      if(typeof key==='object')await window.accountRequest({action:'logout'})
-     location.replace('login.html')
+     location.replace('login')
    }catch{status.textContent='Sign-out could not be confirmed. Please retry.';$('#logout').disabled=false}
  }
  window.addEventListener('pagehide',()=>{key='';rows=[];draw();f.reset();$('#filter').value='';status.textContent='';login.reset();login.querySelector('output').textContent='';if($('#gate')){$('#gate').hidden=false;$('#owner').textContent='';$('#workspace-name').textContent='My lead board'};$('#private').hidden=true;login.hidden=false})

@@ -14,7 +14,7 @@ async function loadInitialWorkspace(request, search){
  return shared.length===1?request({action:'dashboard',workspaceId:shared[0]}):own
 }
 function workspaceHref(workspaceId,actor){
- return 'workspace.html'+(workspaceId===actor?'?personal=1':'?team='+encodeURIComponent(workspaceId))
+ return 'workspace'+(workspaceId===actor?'?personal=1':'?team='+encodeURIComponent(workspaceId))
 }
 function initOps(){
  if(demo){

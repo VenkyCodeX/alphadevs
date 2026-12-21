@@ -51,8 +51,8 @@ let state,view='Overview',page=0,editing,busy=false,timer
 const size=10
 async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
- if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
- if(res.status===403&&data.action==='pulse')location.replace('workspace.html')
+ if(res.status===401){location.replace('login');throw Error('Sign in again.')}
+ if(res.status===403&&data.action==='pulse')location.replace('workspace')
  if(!res.ok&&data.action.startsWith('teamInvite')){
   const result=await res.json().catch(()=>({}))
   const hint={INVITE_EMAIL_UNAVAILABLE:'Invite email is not configured.',INVITE_DELIVERY_UNCONFIRMED:'Email delivery could not be confirmed. Refresh before retrying.',INVITE_PREVIEW_UNAVAILABLE:'This deployment cannot create a safe Preview test link.',ALREADY_MEMBER_OR_FULL:'This person already has access, or the team is full.',INVITE_LIMIT:'Revoke an existing pending invitation before adding another.',INVITE_UNAVAILABLE:'This invitation is no longer pending.'}[result.code]
@@ -187,7 +187,7 @@ form.onsubmit=e=>{
 }
 q('#archive').onclick=()=>save({...editing,archived:!editing.archived})
 q('#exit').onclick=async()=>{
- try{if(!demo)await api({action:'logout'});location.replace(demo?'crm.html':'login.html')}
+ try{if(!demo)await api({action:'logout'});location.replace(demo?'crm':'login')}
  catch{toast('Unable to sign out. Please retry.')}
 }
 window.addEventListener('pagehide',()=>{q('#app').hidden=true;modal.close()})
@@ -214,7 +214,7 @@ async function start(){
   render();q('#loading').hidden=true;q('#app').hidden=false
  }catch{
   q('#loading').textContent='Could not open this workspace. '
-  const link=el('a','Open my workspace');link.href='login.html';q('#loading').append(link)
+  const link=el('a','Open my workspace');link.href='login';q('#loading').append(link)
  }
 }
 const rf=q('#recordForm'),box=q('#recordBox'),field=k=>rf.elements.namedItem(k)

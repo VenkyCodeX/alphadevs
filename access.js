@@ -44,7 +44,7 @@
    await request({action:'load'})
    let invite=''
    try{invite=sessionStorage.getItem('alphadevs:team-invite')||''}catch{}
-   location.replace(/^[A-Za-z0-9_-]{43}$/.test(invite)?'team-invite.html':'workspace.html')
+   location.replace(/^[A-Za-z0-9_-]{43}$/.test(invite)?'team-invite':'workspace')
  }
  form.onsubmit=async event=>{
    event.preventDefault()
@@ -54,7 +54,7 @@
    try{
      await request({...Object.fromEntries(new FormData(form)),action:signup?'register':'login'})
      form.reset()
-     if(signup)location.replace('login.html#created')
+     if(signup)location.replace('login#created')
      else{await restore();out.textContent=''}
    }catch(err){failure(err)}
    finally{submit.disabled=false}
@@ -82,7 +82,7 @@
        try{
          await request({action:signup?'googleRegister':'google',credential})
          form.reset()
-         location.replace('login.html')
+         location.replace('login')
        }catch(err){failure(err);submit.disabled=false}
      }})
      identity.renderButton(target,{theme:'filled_black',text:'continue_with',size:'large',width:Math.min(400,target.clientWidth)})

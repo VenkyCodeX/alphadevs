@@ -115,7 +115,7 @@ test('production email uses a canonical origin and no secret is returned to the 
  assert.equal(r.data.testLink,undefined)
  assert.equal(f.mails.length,1)
  assert.equal(f.mails[0][0],to)
- assert.match(f.mails[0][2],/https:\/\/www\.alphadevs\.in\/team-invite\.html#[A-Za-z0-9_-]{43}/)
+ assert.match(f.mails[0][2],/https:\/\/www\.alphadevs\.in\/team-invite#[A-Za-z0-9_-]{43}/)
  assert.equal(inviteLink('t',true,'evil.example.invalid'),null)
 })
 test('failed delivery revokes the invite and missing config writes nothing',async()=>{
@@ -154,7 +154,7 @@ test('opening an invite does not grant access; Accept opens the shared workspace
  assert.equal(p.location.hash,'')
  assert.equal(p.get('accept').hidden,false)
  await p.get('join').onclick()
- assert.deepEqual(p.redirects,['workspace.html?team='+ownerId])
+ assert.deepEqual(p.redirects,['workspace?team='+ownerId])
  assert.equal(p.storage.size,0)
 })
 test('a new invitee can verify their work email before accepting',async()=>{
@@ -167,7 +167,7 @@ test('a new invitee can verify their work email before accepting',async()=>{
  p.get('code').value='c'.repeat(32)
  p.get('verify').onsubmit({preventDefault(){}});await p.ready()
  assert.equal(p.requests[2].workspaceId,salesId)
- assert.deepEqual(p.redirects,['workspace.html?team='+ownerId])
+ assert.deepEqual(p.redirects,['workspace?team='+ownerId])
 })
 test('a signed-out invitee gets account options without consuming the invitation',async()=>{
  const p=invitationPage([{action:'load',status:401}])

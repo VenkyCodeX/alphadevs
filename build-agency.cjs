@@ -876,7 +876,7 @@ portfolio.forEach(([group,headline,challenge,solution,...rest],i)=>{
 })
 // Single source of canonical URLs for navigation, search and sharing.
 const origin='https://www.alphadevs.in'
-const primary=name=>origin+'/'+({'index.html':'','book-meeting.html':'book-meeting'}[name]??name)
+const primary=name=>origin+'/'+(name==='index.html'?'':name.replace(/\.html$/,''))
 const skipSearch=new Set(['login.html','register.html'])
 const serviceCopy={
  'web-development':['Website Development in Hyderabad','Build a business website, online store or booking system with AlphaDevs in Hyderabad. Explore custom web apps, admin dashboards and maintenance.'],
@@ -913,7 +913,7 @@ const agency={'@type':'Organization','@id':origin+'/#agency',name:'AlphaDevs',ur
 const sitemap=[]
 for(const name of Object.keys(files).filter(n=>n.endsWith('.html'))){
  const key=name.slice(0,-5),url=primary(name),copy=searchCopy[key]
- let html=files[name].replace(/href="(\.\.\/)?index\.html"/g,'href="/"').replace(/href="book-meeting\.html/g,'href="/book-meeting')
+ let html=files[name].replace(/href="(?:\.\.\/)?index\.html"/g,'href="/"').replace(/((?:href|src|action)=")((?!https?:|\/\/|mailto:|tel:)[^"?#]+)\.html(?=[?#"])/g,'$1$2')
  const title=copy?copy[0]+' | AlphaDevs':html.match(/<title>(.*?)<\/title>/)[1]
  const description=copy?.[1]||html.match(/name="description" content="([^"]*)"/)[1]
  const tags=['<title>'+escapeMeta(title)+'</title>','<meta name="description" content="'+escapeMeta(description)+'">','<link rel="canonical" href="'+url+'">']

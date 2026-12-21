@@ -33,7 +33,7 @@ function securityView(){
   if(!demo)actions.append(buttonFor('Sign out everywhere',()=>{
    const show=opDialog('Close all sessions?')
    q('#opFields').append(el('p','You will need to sign in again on every device, including this one.','wide'))
-   show('Close all sessions',async()=>{await securityCall('endSessions');location.replace('login.html')})
+   show('Close all sessions',async()=>{await securityCall('endSessions');location.replace('login')})
   }))
   card.append(identity,actions)
   const vault=el('section'),head=el('div','','heading')

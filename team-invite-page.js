@@ -34,7 +34,7 @@
   const response=await request({action:'teamInviteAccept',token})
   const id=response.data.workspaceId
   if(response.status===200&&typeof id==='string'&&/^[a-f0-9]{24}$/.test(id)){
-   clear();location.replace('workspace.html?team='+encodeURIComponent(id));return
+   clear();location.replace('workspace?team='+encodeURIComponent(id));return
   }
   if(response.status===401){signedOut();return}
   if(response.status===403&&response.data.code==='VERIFY_INVITE_EMAIL'){
@@ -47,7 +47,7 @@
   if(response.data.code==='ALREADY_MEMBER_OR_FULL'){setStatus('You may already have access, or the workspace is full. Open CRM to check, or ask the workspace owner.');return}
   setStatus('The invitation could not be accepted. Please retry or ask the workspace owner.')
  }
- get('cancel').onclick=()=>{clear();location.replace('workspace.html')}
+ get('cancel').onclick=()=>{clear();location.replace('workspace')}
  get('join').onclick=()=>operation(get('join'),join)
  get('signout').onclick=()=>operation(get('signout'),async()=>{
   const response=await request({action:'logout'})

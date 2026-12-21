@@ -12,9 +12,9 @@ function visibleInvites(list,now=new Date()){
  return (list||[]).filter(x=>x.expires>now).map(({id,email,role,expires})=>({id,email,role,expires}))
 }
 function inviteLink(token,staging,previewHost){
- if(!staging)return 'https://www.alphadevs.in/team-invite.html#'+token
+ if(!staging)return 'https://www.alphadevs.in/team-invite#'+token
  if(typeof previewHost!=='string'||!/^[-a-z0-9]+\.vercel\.app$/i.test(previewHost))return null
- return 'https://'+previewHost+'/team-invite.html#'+token
+ return 'https://'+previewHost+'/team-invite#'+token
 }
 
 async function teamInviteActions({users,limits,input,session,identity,send,allowed,notify,configured,audit,staging,previewHost,now=()=>new Date()}){

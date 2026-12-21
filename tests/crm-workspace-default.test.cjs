@@ -35,14 +35,14 @@ test('multiple shared workspaces are never selected arbitrarily', async () => {
 })
 test('the workspace switcher can still deliberately open My workspace', async () => {
  const { request, own, calls } = fixture([company])
- const search = workspaceHref(employee, employee).split('workspace.html')[1]
+ const search = workspaceHref(employee, employee).split('workspace')[1]
  assert.equal(search, '?personal=1')
  assert.equal(await loadInitialWorkspace(request, search), own)
  assert.equal(calls.length, 1)
 })
 test('explicit shared workspace link skips the personal lookup', async () => {
  const { request, calls } = fixture([company, other])
- const search = workspaceHref(other, employee).split('workspace.html')[1]
+ const search = workspaceHref(other, employee).split('workspace')[1]
  assert.equal((await loadInitialWorkspace(request, search)).workspaceId, other)
  assert.deepEqual(calls, [{ action: 'dashboard', workspaceId: other }])
 })
