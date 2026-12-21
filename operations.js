@@ -2,7 +2,7 @@
 const restricted=()=>['Sales','Viewer'].includes(state.role)
 const categories=['Software','Marketing','Team','Travel','Office','Other']
 const permissions={Manager:'All leads, agreements, projects and finances. Cannot manage team access.',Sales:'Create leads and edit assigned leads, including contact details and notes.',Viewer:'Read assigned leads and notes. Cannot make changes.'}
-let rootDemo
+let rootDemo,lastTestInvite
 // The API supplies accessible workspaces and still authorizes each dashboard request.
 async function loadInitialWorkspace(request, search){
  const params=new URLSearchParams(search),team=params.get('team')
@@ -109,11 +109,29 @@ function opsView(){
  if(q('#ops').hidden)return false
  for(const id of ['sales','list','stats','charts'])q('#'+id).hidden=true
  q('#reports').replaceChildren();q('#period').hidden=team
- q('#add').lastChild.textContent=team?'Add teammate':'Add expense'
+ q('#add').lastChild.textContent=team?(demo?'Add teammate':'Invite teammate'):'Add expense'
  if(team){
-  q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Grant access to existing CRM accounts using their account ID and registered email.'
+  q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Invite a teammate by work email and choose their access role.'
   const active=state.leads.filter(x=>!x.archived)
   cards([['Team size',state.team.length+1,'Including owner'],['Assigned',active.filter(x=>x.assignee).length,'Active lead records'],['Unassigned',active.filter(x=>!x.assignee).length,'Assign from Leads → Edit']])
+  if(!demo){
+   const invites=panel('Pending invitations')
+   invites.append(buttonFor('Add by account ID instead',()=>memberForm()))
+   if(lastTestInvite){
+    const row=el('div','','entry')
+    row.append(el('p','Preview only: email was not sent.'),buttonFor('Copy test invite link',async()=>{
+     try{await navigator.clipboard.writeText(lastTestInvite.url);toast('Test link copied')}
+     catch{toast('Could not copy the test link.')}
+    }))
+    invites.append(row)
+   }
+   for(const i of state.invites||[]){
+    const row=el('div','','entry'),info=el('div','','details')
+    info.append(el('strong',i.email),el('p',i.role+' · expires '+new Date(i.expires).toLocaleString('en-IN')))
+    row.append(info,buttonFor('Revoke',()=>inviteForm(i)));invites.append(row)
+   }
+   if(!(state.invites||[]).length)invites.append(el('p','No pending invitations.'))
+  }
   const group=panel('Workspace members')
   for(const m of [{name:state.person,role:'Owner',id:state.actor},...state.team]){
    const row=el('div','','entry'),info=el('div','','details'),actions=el('div','','buttons')
@@ -202,6 +220,24 @@ function opField(label,name,value='',type='text',max=100){
 async function updateOps(action,body){
  const result=await api({action,[action]:body,workspaceId:state.workspaceId,revision:state.revision})
  state.revision=result.revision;return result
+}
+function inviteForm(pending){
+ const show=opDialog(pending?'Revoke invitation?':'Invite teammate')
+ if(pending)q('#opFields').append(el('p','This will invalidate the link sent to '+pending.email+'.','wide'))
+ else{
+  opField('Work email','email','','email',254)
+  const select=opField('Role','role','Sales',['Sales','Viewer','Manager']),hint=el('p','','wide')
+  select.onchange=()=>hint.textContent=permissions[select.value];select.onchange()
+  q('#opFields').append(hint)
+  if(state.staging)q('#opFields').append(el('p','Preview: use a fictional email. No invitation email will be sent.','wide'))
+ }
+ show(pending?'Revoke invitation':state.staging?'Create test invitation':'Send invitation',async values=>{
+  const result=await api({action:pending?'teamInviteRevoke':'teamInviteCreate',workspaceId:state.workspaceId,
+   revision:state.revision,...(pending?{inviteId:pending.id}:{email:values.email,role:values.role})})
+  state.invites=result.invites;state.revision=result.revision
+  lastTestInvite=result.testLink?{url:result.testLink}:null
+  toast(pending?'Invitation revoked':result.emailSent?'Invitation email sent':'Test invitation created')
+ })
 }
 function memberForm(m,remove=false){
  const show=opDialog(remove?'Remove '+m.name+'?':m?'Edit role · '+m.name:'Add teammate')

@@ -42,7 +42,9 @@
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
  async function restore(){
    await request({action:'load'})
-   location.replace('workspace.html')
+   let invite=''
+   try{invite=sessionStorage.getItem('alphadevs:team-invite')||''}catch{}
+   location.replace(/^[A-Za-z0-9_-]{43}$/.test(invite)?'team-invite.html':'workspace.html')
  }
  form.onsubmit=async event=>{
    event.preventDefault()

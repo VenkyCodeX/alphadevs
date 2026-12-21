@@ -1,4 +1,5 @@
 const {audit,configured,notify,issue,resetDigest,securityActions}=require('../account-tools.js')
+const {teamInviteActions,visibleInvites}=require('../team-invites.js')
 const {clientUpdate,portalData}=require('../delivery.js')
 const {staffChange,creditReceipt}=require('../workforce.js')
 const salesRecord=require('../sales.js')
@@ -37,6 +38,7 @@ async function init() {
       snapshots.createIndex({expires:1},{expireAfterSeconds:0}),
       snapshots.createIndex({owner:1,at:-1}),
       users.createIndex({'team.id':1}),
+      users.createIndex({'teamInvites.digest':1}),
       users.createIndex({'delivery.account':1}),
       users.createIndex({email: 1}, {unique: true}),
       users.createIndex({googleId:1},{unique:true,sparse:true}),
@@ -170,8 +172,10 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    const identity=await users.findOne({_id:session.owner},{projection:{sessionKey:1}})
+    const isTeamInvite=['teamInviteCreate','teamInviteRevoke','teamInviteAccept'].includes(action)
+    const identity=await users.findOne({_id:session.owner},{projection:isTeamInvite?{sessionKey:1,email:1,person:1,verified:1,googleId:1}:{sessionKey:1}})
     if(!identity||(identity.sessionKey||null)!==(session.sessionKey||null))return send(401)
+    if(isTeamInvite)return await teamInviteActions({users,limits,input,session,identity,send,allowed,notify,configured,audit,staging,previewHost:process.env.VERCEL_URL})
     if(['security','endSessions','sendCode','confirmCode','snapshot','restoreSnapshot'].includes(action))return await securityActions({users,limits,snapshots,input,session,send,allowed,setCookie})
     if(action==='portals'){
       const actor=String(session.owner)
@@ -189,7 +193,7 @@ module.exports = async (req,res) => {
       if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
       const target=self?session.owner:new ObjectId(workspaceId)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,...(self&&action==='dashboard'?{teamInvites:1}:{})}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
@@ -213,7 +217,7 @@ module.exports = async (req,res) => {
           tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
           shifts:(user.shifts||[]).filter(x=>!limited||x.who===actor),
           leads:visible,history:(user.history||[]).filter(h=>ids.has(h.leadId)),
-          team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
+          team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),invites:self?visibleInvites(user.teamInvites):[],
           records:limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
       }
       if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact'&&action!=='staff')||(action==='member'&&!self))return send(403)

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Join a CRM workspace | AlphaDevs</title>
+<link rel="icon" href="favicon.png"><link rel="stylesheet" href="team-invite.css">
+<script defer src="team-invite-page.js"></script>
+</head>
+<body><main>
+<p class="brand">AlphaDevs CRM</p>
+<h1>Join your team</h1>
+<p>Use the work email that received this invitation. When you accept, the shared workspace opens directly.</p>
+<p id="status" role="status" aria-live="polite">Checking your session…</p>
+<section id="login" hidden aria-label="Sign in options">
+<a class="primary" href="login.html">Sign in</a>
+<a href="register.html">Create a CRM account</a>
+</section>
+<section id="accept" hidden aria-label="Invitation options">
+<button class="primary" id="join" type="button">Accept invitation</button>
+<button id="signout" type="button">Use a different account</button>
+</section>
+<form id="verify" hidden>
+<label for="code">Email verification code</label>
+<input id="code" type="text" autocomplete="one-time-code" pattern="[a-f0-9]{32}" maxlength="32" required>
+<button type="submit" class="primary">Verify and join</button>
+<button id="sendcode" type="button">Send a new verification code</button>
+</form>
+<button id="cancel" type="button">Open CRM without joining</button>
+</main></body></html>

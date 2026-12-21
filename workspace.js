@@ -53,6 +53,11 @@ async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
  if(res.status===403&&data.action==='pulse')location.replace('workspace.html')
+ if(!res.ok&&data.action.startsWith('teamInvite')){
+  const result=await res.json().catch(()=>({}))
+  const hint={INVITE_EMAIL_UNAVAILABLE:'Invite email is not configured.',INVITE_DELIVERY_UNCONFIRMED:'Email delivery could not be confirmed. Refresh before retrying.',INVITE_PREVIEW_UNAVAILABLE:'This deployment cannot create a safe Preview test link.',ALREADY_MEMBER_OR_FULL:'This person already has access, or the team is full.',INVITE_LIMIT:'Revoke an existing pending invitation before adding another.',INVITE_UNAVAILABLE:'This invitation is no longer pending.'}[result.code]
+  if(hint)throw Error(hint)
+ }
  if(!res.ok)throw Error(({403:'Access denied. Refresh or switch to your own workspace.',404:'Account not found. Check the account ID and email.',429:'Too many attempts. Please try again later.',400:view==='Security'?'Check your confirmation or request a fresh code.':'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
  return res.json()
 }
@@ -170,7 +175,7 @@ async function save(lead){
   else toast(message)
  }finally{busy=false;q('#app').inert=form.inert=false}
 }
-q('#add').onclick=()=>view==='Team'?memberForm():view==='Expenses'?expenseForm():workKinds[view]?workEdit(workKinds[view]):addSales()
+q('#add').onclick=()=>view==='Team'?(demo?memberForm():inviteForm()):view==='Expenses'?expenseForm():workKinds[view]?workEdit(workKinds[view]):addSales()
 q('#close').onclick=()=>modal.close()
 modal.oncancel=e=>{if(busy)e.preventDefault()}
 form.onsubmit=e=>{
