@@ -43,6 +43,8 @@
 #consultation output:empty{display:none}
 #consultation .consult-privacy{font-size:.74rem;color:#aebfdb;margin:0}
 #consultation .consult-privacy a{color:#b5eaff;text-decoration:underline}
-@media(max-width:800px){#consultation{padding:30px 18px 48px}#consultation .consult-shell{grid-template-columns:1fr;gap:24px}#consultation h1 em{display:inline}#consultation .consult-crumb{margin-bottom:19px}#consultation .consult-form{margin-top:0}}
+@media(max-width:880px){#consultation{padding:30px 18px 48px}#consultation .consult-shell{grid-template-columns:1fr;gap:24px}#consultation h1 em{display:inline}#consultation .consult-crumb{margin-bottom:19px}#consultation .consult-form{margin-top:0}}
 @media(max-width:430px){#consultation .consult-fields{grid-template-columns:1fr}#consultation .consult-time summary span{float:none;display:block;margin:2px 0 0 14px}}
 @media(prefers-reduced-motion:reduce){#consultation .consult-stop{animation:none}}
+
+#consultation .consult-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}

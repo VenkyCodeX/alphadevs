@@ -36,7 +36,7 @@ document.addEventListener('keydown',e=>{
 const api=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:5000/api/':'https://alphadevs.onrender.com/api/'
 async function request(path,data){
  if(path==='workspace' && window.openLeadBoard)return window.openLeadBoard(data)
- const r=await fetch(api+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(40000)}:{})
+ const r=await fetch(path==='contact'?'/api/contact-intake':api+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(40000)}:{})
  const json=await r.json()
  if(!r.ok||!json.success)throw Error('Request failed')
  return json.data
@@ -49,9 +49,9 @@ for(const f of document.querySelectorAll('[data-api]'))f.onsubmit=async e=>{
  if(data.rating)data.rating=Number(data.rating)
  if(data.slot){
  if(Date.parse(data.slot+':00+05:30')<=Date.now())return out.textContent='Choose a future time in India.'
- data.message+='\nRequested time (IST) '+data.slot
+ if(f.dataset.api!=='contact')data.message+='\nRequested time (IST) '+data.slot
  }
- delete data.slot
+ if(f.dataset.api!=='contact')delete data.slot
  btn.disabled=true
  out.textContent='Sending…'
  try{await request(f.dataset.api,data);f.reset();out.textContent=data.rating?'Submitted for moderation.':'Request sent. Please wait for confirmation.'}
