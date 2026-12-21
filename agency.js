@@ -320,7 +320,7 @@ document.querySelectorAll('.brand img').forEach(image => {
   if(document.querySelector('alphadevs-support'))return;
   const rootHost=document.createElement('alphadevs-support'), root=rootHost.attachShadow({mode:'open'});
   root.innerHTML=`<style>
-    :host{position:fixed;--avi-side:max(28px,calc(env(safe-area-inset-right,0px) + 12px));--avi-bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 12px));inset:auto var(--avi-side) var(--avi-bottom) auto;z-index:48;display:block;width:min(354px,calc(100vw - var(--avi-side) - 14px));color:#edf6ff;font:500 14px/1.45 system-ui,sans-serif;pointer-events:none}
+    :host{position:fixed;--avi-side:max(18px,calc(env(safe-area-inset-right,0px) + 12px));--avi-bottom:max(50px,calc(env(safe-area-inset-bottom,0px) + 12px));inset:auto var(--avi-side) var(--avi-bottom) auto;z-index:48;display:block;width:min(354px,calc(100vw - var(--avi-side) - 14px));color:#edf6ff;font:500 14px/1.45 system-ui,sans-serif;pointer-events:none}
     *,*::before,*::after{box-sizing:border-box}
     [hidden]{display:none!important}
     button,input,a{font:inherit}
@@ -351,7 +351,7 @@ document.querySelectorAll('.brand img').forEach(image => {
     input{min-width:0;width:100%;min-height:42px;border:1px solid #53729d;border-radius:8px;background:#0a1528;color:#eff7ff;padding:8px}
     input::placeholder{color:#a8bdd9}
     form button{border:0;border-radius:8px;padding:0 10px;background:#a2e6ff;color:#0a2338;font-weight:750}
-    @media(max-width:480px){:host{--avi-side:max(20px,calc(env(safe-area-inset-right,0px) + 10px));--avi-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 10px))}.chat{height:min(424px,calc(100dvh - var(--avi-bottom) - 67px))}input{font-size:16px}.launcher{width:49px;height:49px}.launcher svg{width:39px;height:34px}}
+    @media(max-width:480px){:host{--avi-side:max(14px,calc(env(safe-area-inset-right,0px) + 10px));--avi-bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 10px))}.chat{height:min(424px,calc(100dvh - var(--avi-bottom) - 67px))}input{font-size:16px}.launcher{width:49px;height:49px}.launcher svg{width:39px;height:34px}}
     @media(prefers-reduced-motion:reduce){.launcher svg,.chat{animation:none}.launcher-label{transition:none}}
   </style><div class="dock">
    <div class="chat" id="avi-support-panel" role="region" aria-labelledby="avi-support-title" hidden>
