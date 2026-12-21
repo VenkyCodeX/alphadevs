@@ -473,11 +473,11 @@ document.querySelectorAll('.brand img').forEach(image => {
     target={x:e.clientX,y:e.clientY};syncPin();queueFlight();
     const hovered=e.target.closest?.('#services a[href]');
     const i=hovered ? services.findIndex(row=>new URL(hovered.href,location.href).pathname===row[2]) : -1;
-    if(i!==pointedService){clearHover();pointedService=i;if(i>=0)serviceTimer=setTimeout(()=>{if(current==='#services' && canFollow() && service!==i){service=i;render();show(true);}},320);}
+    if(i!==pointedService){clearHover();pointedService=i;if(i>=0)serviceTimer=setTimeout(()=>{if(current==='#services' && canFollow() && service!==i){service=i;renderInline();}},320);}
   }
   pin.addEventListener('click',()=>{
     pinned=!pinned;
-    if(pinned){stopFlight();pin.textContent='Follow cursor';pinMount.style.bottom='72px';show(true);}
+    if(pinned){stopFlight();pin.textContent='Follow cursor';pinMount.style.bottom='72px';show(false);}
     else {pin.textContent='Pin Avi';pinMount.style.bottom='';pin.hidden=true;}
   });
   const onPreference = () => {if(!canFollow())stopFlight(); else syncPin();};
@@ -494,31 +494,90 @@ document.querySelectorAll('.brand img').forEach(image => {
     title.textContent = headline;
     body.textContent = personal && state.name ? state.name + ', ' + text[0].toLowerCase() + text.slice(1) : text;
   };
+
+  const notes = new Map();
+  function addNote(id, section, text) {
+    if (!section || notes.has(id)) return;
+    const node = document.createElement('alphadevs-avi-note');
+    const side = node.attachShadow({ mode:'open' });
+    side.innerHTML = `<style>
+      :host{display:block;position:static;margin:7px 0 13px;max-width:62ch;font:500 14px/1.5 system-ui,sans-serif}
+      :host([hidden]){display:none!important}
+      aside{display:grid;gap:5px;padding:9px 12px;border-inline-start:3px solid #4389ba;border-radius:0 9px 9px 0;background:#e7f4ff;color:#132c48}
+      :host([data-active]) aside{border-inline-start-color:#0075be}
+      small{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#246092}
+      p{font:inherit;line-height:1.45;margin:0;color:#132c48}
+      strong{font-weight:760}.links{display:flex;gap:9px;flex-wrap:wrap}
+      .links:empty{display:none}
+      button,a{font:650 12px/1.25 system-ui,sans-serif;color:#144874;background:transparent;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+      button:focus-visible,a:focus-visible{outline:2px solid #1267a1;outline-offset:2px}
+    </style><aside aria-label="Avi’s section tip" tabindex="-1"><small>Avi’s tip</small><p></p><div class="links"></div></aside>`;
+    const heading = section.querySelector('h1,h2');
+    if (heading) heading.after(node); else section.prepend(node);
+    const entry={node,side,text};
+    notes.set(id,entry);return entry;
+  }
+  const personalize = text => state.name ? state.name + ', ' + text[0].toLowerCase() + text.slice(1) : text;
+  function renderInline() {
+    if(!state.started)return;
+    if (!notes.size) {
+      if (home) homeTips.forEach(([id,_heading,text])=>addNote(id,main.querySelector(id),text));
+      else {
+        const lead = routeTips[path] || intro;
+        addNote('',main,lead[1]);
+        for(const [heading,section] of pageTargets) {
+          const description=[...section.querySelectorAll('p')].map(p=>p.textContent.trim()).find(t=>t.length>=38 && t.length<=165);
+          if(description)addNote('section:'+heading,section,description);
+        }
+      }
+    }
+    for(const [id,entry] of notes) {
+      entry.node.hidden=paused;
+      entry.node.toggleAttribute('data-active',id===current);
+      const text=entry.side.querySelector('p'), links=entry.side.querySelector('.links');
+      if(id==='#services' && service>=0){
+        const [name,explanation,href]=services[service];
+        if(entry.index===service)continue;
+        entry.index=service;
+        const lead=document.createElement('strong'); lead.textContent=name+': ';
+        text.replaceChildren(lead,document.createTextNode(explanation));
+        const open=document.createElement('a');open.href=href;open.textContent='View service';
+        const next=document.createElement('button');next.type='button';next.textContent=service===services.length-1?'Back to overview':'Next service';
+        next.addEventListener('click',()=>{service=service===services.length-1?-1:service+1;renderInline();entry.side.querySelector('button')?.focus({preventScroll:true});});
+        links.replaceChildren(open,next);
+      } else if(entry.index!==-1) {
+        entry.index=-1;text.textContent=personalize(entry.text);links.replaceChildren();
+        if(id==='#services'){
+          const next=document.createElement('button');next.type='button';next.textContent='Explore the services';
+          next.addEventListener('click',()=>{service=0;renderInline();entry.side.querySelector('button')?.focus({preventScroll:true});});links.append(next);
+        }
+      }
+    }
+  }
   function render() {
     actions.replaceChildren(); label.hidden = panel !== 'name';
     if (panel === 'offer') {
-      say('Avi’s guide', 'Want a quick tour as you explore?');
-      action('Explore AlphaDevs with Avi’s guide', () => { panel = 'name'; sticky = true; render(); input.focus(); }, true);
+      say('Avi’s guide','Want a quick tour as you explore?');
+      action('Explore AlphaDevs with Avi’s guide',()=>{panel='name';sticky=true;render();input.focus();},true);
       return;
     }
     if (panel === 'name') {
-      say('What should I call you?', 'Add your first name or start without one.');
-      action('Start exploring', start, true);
-      return;
+      say('What should I call you?','Add your first name or start without one.');
+      action('Start exploring',start,true);return;
     }
-    if (current === '#services' && service >= 0) {
-      const [name,text,href]=services[service]; say(name,text,true);
-      action('View service', null, false, href);
-      action(service === services.length-1 ? 'Back to overview' : 'Next service', () => { service=service === services.length-1 ? -1 : service+1; render(); title.focus({preventScroll:true}); },true);
-    } else {
-      const match = homeTips.find(row=>row[0]===current);
-      const alt = current.startsWith('section:') ? current.slice(8) : '';
-      const tip = (home && match && match.slice(1)) || (alt && ['On this page', 'This section is about ' + alt + '.']) || routeTips[path] || intro;
-      say(tip[0], tip[1], true);
-      if (current === '#services') action('Next service', () => { service=0; render(); title.focus({preventScroll:true}); }, true);
-    }
-    action(paused ? 'Resume tips' : 'Pause tips', () => { paused=!paused; if(paused)stopFlight(); else update(false); render(); title.focus({preventScroll:true}); });
-    action('Hide Avi', () => { state = {hidden:true}; save(); stopFlight(); host.remove(); pinMount.remove(); scrollCleanup(); const h=main.querySelector('h1'); if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});} });
+    say('Avi controls','My tips appear beside the section headings.');
+    action('Read this tip',()=>{
+      show(false);const entry=notes.get(current)||notes.get('');
+      if(entry && !paused){entry.node.scrollIntoView({block:'center'});entry.side.querySelector('aside').focus({preventScroll:true});}
+    },true);
+    action(paused?'Resume tips':'Pause tips',()=>{
+      paused=!paused;if(paused)stopFlight();else update(false);renderInline();render();title.focus({preventScroll:true});
+    });
+    action('Hide Avi',()=>{
+      state={hidden:true};save();stopFlight();host.remove();pinMount.remove();
+      for(const {node} of notes.values())node.remove();
+      scrollCleanup();const h=main.querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
+    });
   }
   const homeTargets = home ? homeTips.map(row=>[row[0],main.querySelector(row[0])]).filter(row=>row[1]) : [];
   const pageTargets = !home && !['/crm','/contact'].includes(path) ? [...main.querySelectorAll('section')].map(s=>[s.querySelector('h2')?.textContent.trim(),s]).filter(row=>row[0] && row[0].length<=68) : [];
@@ -533,14 +592,12 @@ document.querySelectorAll('.brand img').forEach(image => {
     if (!state.started || (paused && automatic)) return;
     const next = sectionAt();
     if (next === current && automatic) return;
-    current = next; service = current === '#services' ? 0 : -1; panel = 'tip'; render();
-    if (automatic && !paused && seen !== current && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && root.activeElement?.tagName !== 'INPUT') {
-      seen = current; show(true);
-    }
+    current = next; service = current === '#services' ? 0 : -1; panel = 'tip'; renderInline(); if (!automatic)render();
+    if (automatic && seen !== current)seen=current;
   }
   function schedule() { if (!frame) frame=requestAnimationFrame(() => {frame=0; update();}); }
   function scrollCleanup(){window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame);window.removeEventListener('pointermove',follow);pointer.removeEventListener('change',onPreference);reduced.removeEventListener('change',onPreference);}
-  function start() { state = {started:true,name:input.value.trim().slice(0,35)};save();sticky=false;update(false);seen=current;show(true);title.focus({preventScroll:true}); }
+  function start() { state = {started:true,name:input.value.trim().slice(0,35)};save();sticky=false;update(false);seen=current;show(false);robot.focus({preventScroll:true}); }
   q('.close').addEventListener('click',()=>{sticky=false;show(false);});
   robot.addEventListener('click', () => {
     clearTimeout(closeTimer);
@@ -556,5 +613,5 @@ document.querySelectorAll('.brand img').forEach(image => {
   root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();sticky=false;show(false);robot.focus();}if(e.key==='Enter'&&e.target===input){e.preventDefault();start();}});
   main.addEventListener('focusin', e => {if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))show(false);});
   window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
-  if(state.started){update(false);seen=current;show(true);}else render();
+  if(state.started){update(false);seen=current;show(false);}else render();
 })();
