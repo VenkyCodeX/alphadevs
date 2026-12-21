@@ -355,7 +355,7 @@ document.querySelectorAll('.brand img').forEach(image => {
     @media(prefers-reduced-motion:reduce){.launcher svg,.chat{animation:none}.launcher-label{transition:none}}
   </style><div class="dock">
    <div class="chat" id="avi-support-panel" role="region" aria-labelledby="avi-support-title" hidden>
-    <div class="header"><div><h2 id="avi-support-title" tabindex="-1">Chat with Avi</h2><p>AlphaDevs automated support</p></div><button class="close" type="button" aria-label="Close chat">×</button></div>
+    <div class="header"><div><h2 id="avi-support-title" tabindex="-1">Chat with Avi</h2><p>AlphaDevs assistant · AI preview</p></div><button class="close" type="button" aria-label="Close chat">×</button></div>
     <div class="messages" role="log" aria-label="Support conversation" aria-live="polite" aria-relevant="additions"></div>
     <div class="quick" role="group" aria-label="Quick questions"><button type="button" data-topic="offers">Services</button><button type="button" data-topic="crm">CRM demo</button><button type="button" data-topic="consult">Consultation</button><button type="button" data-topic="person">Talk to a person</button></div>
     <form><input aria-label="Your question" placeholder="Ask a question" maxlength="220" autocomplete="off" required><button type="submit">Send</button></form>
@@ -454,7 +454,7 @@ document.querySelectorAll('.brand img').forEach(image => {
   function open(isOpen){
     panel.hidden=!isOpen;launch.setAttribute('aria-expanded',String(isOpen));
     if(isOpen){
-      if(!list.children.length)addMessage('Hi, I’m Avi. I can help with AlphaDevs services, the CRM demo, or a consultation. Please don’t share passwords or payment details here.');
+      if(!list.children.length)addMessage('Hi, I’m Avi. Ask about AlphaDevs or a general topic. In AI mode, typed messages go to the AI provider. Please don’t enter private details.');
       title.focus({preventScroll:true});
     }else launch.focus({preventScroll:true});
   }
@@ -465,8 +465,28 @@ document.querySelectorAll('.brand img').forEach(image => {
     const chip=e.target.closest('button[data-topic]');
     if(!chip)return;addMessage(chip.textContent,[],true);reply(chip.dataset.topic);
   });
-  q('form').addEventListener('submit',e=>{
-    e.preventDefault();const text=input.value.trim();if(!text)return;
-    input.value='';addMessage(text,[],true);reply(rules.find(([,pattern])=>pattern.test(text))?.[0]||'unknown');
+  let pending=false; const history=[];
+  q('form').addEventListener('submit',async e=>{
+    e.preventDefault();const text=input.value.trim();if(!text||pending)return;
+    const sendButton=q('form button');input.value='';addMessage(text,[],true);
+    const current=[...history.slice(-6),{role:'user',content:text}];
+    pending=true;sendButton.disabled=true;sendButton.textContent='…';
+    try{
+      const result=await fetch('/api/avi-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:current}),signal:AbortSignal.timeout(11000)});
+      const json=await result.json();
+      if(result.ok && typeof json.answer==='string'){
+        addMessage(json.answer);history.push({role:'user',content:text},{role:'assistant',content:json.answer});if(history.length>6)history.splice(0,history.length-6);
+      } else if(result.status===422) {
+        addMessage('Please remove email addresses, phone numbers, or other private details and try again.');
+      } else {
+        const topic=rules.find(([,pattern])=>pattern.test(text))?.[0];
+        if(topic)reply(topic);
+        else addMessage('Open-ended answers are unavailable right now. Try one of the support options below.');
+      }
+    } catch {
+      const topic=rules.find(([,pattern])=>pattern.test(text))?.[0];
+      if(topic)reply(topic);
+      else addMessage('Open-ended answers are unavailable right now. Try one of the support options below.');
+    } finally {pending=false;sendButton.disabled=false;sendButton.textContent='Send';}
   });
 })();
