@@ -1,0 +1,10 @@
+{
+  "name": "alphadevs-vercel",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "workspaces": ["backend"],
+  "scripts": {
+    "build": "node deploy/vercel-assets.cjs",
+    "test": "npm test --workspace backend"
+  }
+}
