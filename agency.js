@@ -327,8 +327,10 @@ document.querySelectorAll('.brand img').forEach(image => {
     button,a{cursor:pointer}
     :is(button,input,a):focus-visible{outline:2px solid #a6eaff;outline-offset:2px}
     .dock{display:grid;justify-items:end;gap:9px}
-    .launcher{pointer-events:auto;position:relative;width:55px;height:55px;display:grid;place-items:center;border-radius:50%;border:1px solid #7298d8;background:linear-gradient(145deg,#173658,#17263f);box-shadow:0 8px 25px #03081995;color:#f2faff;padding:0}
-    .launcher svg{width:43px;height:38px;animation:avi-float 3.4s ease-in-out infinite}
+    .launcher{pointer-events:auto;position:relative;width:55px;height:55px;display:grid;place-items:center;border:0;border-radius:12px;background:none;box-shadow:none;color:#f2faff;padding:0}
+    .launcher svg{width:55px;height:48px;overflow:visible;filter:drop-shadow(0 3px 5px #06152d80);animation:avi-float 3.4s ease-in-out infinite}
+    .avi-tip{position:relative;pointer-events:none;width:max-content;max-width:min(240px,100%);padding:9px 12px;border:1px solid #6489bf;border-radius:12px 12px 2px 12px;background:#13253feF;color:#eef7ff;font-size:12px;font-weight:500;line-height:1.4;text-align:left;box-shadow:0 5px 20px #06132655;animation:avi-open .2s ease-out}
+    .avi-tip p{margin:0}
     .launcher-label{position:absolute;right:calc(100% + 8px);pointer-events:none;white-space:nowrap;border:1px solid #577cb6;border-radius:9px;background:#14243e;color:#f5faff;padding:6px 9px;opacity:0;transform:translateX(3px);transition:opacity .15s,transform .15s}
     .launcher:is(:hover,:focus-visible) .launcher-label{opacity:1;transform:none}
     .launcher[aria-expanded=true] .launcher-label{display:none}
@@ -351,8 +353,8 @@ document.querySelectorAll('.brand img').forEach(image => {
     input{min-width:0;width:100%;min-height:42px;border:1px solid #53729d;border-radius:8px;background:#0a1528;color:#eff7ff;padding:8px}
     input::placeholder{color:#a8bdd9}
     form button{border:0;border-radius:8px;padding:0 10px;background:#a2e6ff;color:#0a2338;font-weight:750}
-    @media(max-width:480px){:host{--avi-side:max(14px,calc(env(safe-area-inset-right,0px) + 10px));--avi-bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 10px))}.chat{height:min(424px,calc(100dvh - var(--avi-bottom) - 67px))}input{font-size:16px}.launcher{width:49px;height:49px}.launcher svg{width:39px;height:34px}}
-    @media(prefers-reduced-motion:reduce){.launcher svg,.chat{animation:none}.launcher-label{transition:none}}
+    @media(max-width:480px){:host{--avi-side:max(14px,calc(env(safe-area-inset-right,0px) + 10px));--avi-bottom:max(34px,calc(env(safe-area-inset-bottom,0px) + 10px))}.chat{height:min(424px,calc(100dvh - var(--avi-bottom) - 67px))}input{font-size:16px}.launcher{width:49px;height:49px}.launcher svg{width:49px;height:43px}}
+    @media(prefers-reduced-motion:reduce){.launcher svg,.chat,.avi-tip{animation:none}.launcher-label{transition:none}}
   </style><div class="dock">
    <div class="chat" id="avi-support-panel" role="region" aria-labelledby="avi-support-title" hidden>
     <div class="header"><div><h2 id="avi-support-title" tabindex="-1">Chat with Avi</h2><p>AlphaDevs automated support</p></div><button class="close" type="button" aria-label="Close chat">×</button></div>
@@ -360,7 +362,8 @@ document.querySelectorAll('.brand img').forEach(image => {
     <div class="quick" role="group" aria-label="Quick questions"><button type="button" data-topic="offers">Services</button><button type="button" data-topic="crm">CRM demo</button><button type="button" data-topic="consult">Consultation</button><button type="button" data-topic="person">Talk to a person</button></div>
     <form><input aria-label="Your question" placeholder="Ask a question" maxlength="220" autocomplete="off" required><button type="submit">Send</button></form>
    </div>
-   <button type="button" class="launcher" aria-label="Chat with Avi" aria-expanded="false" aria-controls="avi-support-panel"><span class="launcher-label" aria-hidden="true">Chat with Avi</span><svg viewBox="144 18 340 284" aria-hidden="true" focusable="false">
+   <aside class="avi-tip" hidden aria-label="Avi business tip"><p></p></aside>
+   <button type="button" class="launcher" aria-label="Chat with Avi" aria-expanded="false" aria-controls="avi-support-panel"><span class="launcher-label" aria-hidden="true">Chat with Avi</span><svg viewBox="155 18 320 270" aria-hidden="true" focusable="false">
 <defs>
  <linearGradient id="alphaInk" x1=".25" y1="1" x2=".64" y2=".03"><stop stop-color="#00a6ef"/><stop offset=".46" stop-color="#0064de"/><stop offset="1" stop-color="#a000d5"/></linearGradient>
  <linearGradient id="tailInk" x2="0" y2="1"><stop stop-color="#343edd"/><stop offset="1" stop-color="#0076df"/></linearGradient>
@@ -371,16 +374,6 @@ document.querySelectorAll('.brand img').forEach(image => {
  <radialGradient id="pool"><stop stop-color="#3eafff" stop-opacity=".85"/><stop offset="1" stop-color="#374cff" stop-opacity="0"/></radialGradient>
  <g id="sat"><rect x="-27" y="-27" width="54" height="54" rx="16" fill="#0a1831" stroke="currentColor" stroke-opacity=".58"/><rect x="-24" y="-24" width="48" height="48" rx="14" stroke="currentColor" stroke-opacity=".1"/></g>
 </defs>
-<g fill="none" stroke="url(#rim)">
- <ellipse cx="280" cy="159" rx="248" ry="93" transform="rotate(-10 280 159)" opacity=".34"/>
- <ellipse cx="280" cy="159" rx="248" ry="93" transform="rotate(10 280 159)" opacity=".28" stroke-dasharray="3 6"/>
- <circle cx="280" cy="158" r="147" opacity=".22"/>
- <circle cx="280" cy="158" r="155" opacity=".4" stroke-dasharray="1 8" stroke-width="3" class="turn"/>
- <ellipse cx="280" cy="304" rx="113" ry="22" fill="url(#pool)" opacity=".7"/><ellipse cx="280" cy="304" rx="85" ry="14" opacity=".72"/>
-</g>
-<g stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g class="node lit" transform="translate(89 98)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-12-10H12V7H-4L-11 13V7H-12ZM-6-3H6M-6 1H1"/></g><g class="node" transform="translate(465 79)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-10-9H10V8H-3L-9 13V8H-10ZM-5 0L-2 3L5-4"/></g><g class="node" transform="translate(482 215)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-11-9H11V11H-11ZM-11-3H11M-6-12V-6M6-12V-6M-4 3L-1 6L5 0"/></g><g class="node" transform="translate(75 231)"><use href="#sat" stroke-width="1"/><path stroke="currentColor" d="M-11-6H11V11H-11ZM-5-6V-11H5V-6M-11 1H11M0-1V4"/></g>
-</g>
 <g class="pilot"><g class="hoverbot" id="alpha-guide">
  <path d="M223 194Q194 192 183 238C177 271 205 259 220 233L231 209Z" fill="url(#shell)" stroke="#64baff" stroke-width="2"/>
  <g class="point-arm">
@@ -411,6 +404,46 @@ document.querySelectorAll('.brand img').forEach(image => {
   </div>`;
   document.body.append(rootHost);
   const q=s=>root.querySelector(s),launch=q('.launcher'),panel=q('.chat'), title=q('h2'), list=q('.messages'), input=q('input');
+  const tip=q('.avi-tip'), tipText=tip.querySelector('p');
+  const businessTips=[
+    'Your business may close at night, but your website doesn’t have to.',
+    'Being easy to find online is the first step to being chosen.',
+    'A strong website makes a first impression before you meet your customer.',
+    'Every missed enquiry is a chance to improve your follow-up.',
+    'Make it easy for customers to find you, trust you and take the next step.',
+    'Automate the repetitive work so your team can focus on people.',
+    'A clear online presence helps customers understand what makes you different.',
+    'Good customer service starts with a reply at the right time.'
+  ];
+  const TIP_INTERVAL=120000, TIP_VISIBLE=8000, TIP_KEY='alphadevs-avi-tip-v1';
+  let tipIndex=0, nextTipAt=Date.now()+TIP_INTERVAL, tipTimer;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(TIP_KEY)||'null');
+    if(saved && Number.isFinite(saved.next) && saved.next>0 && Number.isInteger(saved.index) && saved.index>=0){
+      nextTipAt=saved.next;tipIndex=saved.index%businessTips.length;
+    }
+  }catch(_){}
+  function saveTipClock(){
+    try{sessionStorage.setItem(TIP_KEY,JSON.stringify({next:nextTipAt,index:tipIndex}));}catch(_){}
+  }
+  function hideTip(){tip.hidden=true;clearTimeout(tipTimer);}
+  function scheduleTip(){
+    clearTimeout(tipTimer);tip.hidden=true;
+    if(document.hidden)return;
+    tipTimer=setTimeout(showTip,Math.max(0,nextTipAt-Date.now()));
+  }
+  function showTip(){
+    if(document.hidden){hideTip();return;}
+    if(!panel.hidden || document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')){
+      nextTipAt=Date.now()+15000;saveTipClock();scheduleTip();return;
+    }
+    tipText.textContent=businessTips[tipIndex];tip.hidden=false;
+    tipIndex=(tipIndex+1)%businessTips.length;
+    nextTipAt=Date.now()+TIP_INTERVAL;saveTipClock();
+    tipTimer=setTimeout(scheduleTip,TIP_VISIBLE);
+  }
+  saveTipClock();scheduleTip();
+  document.addEventListener('visibilitychange',scheduleTip);
   const whatsapp=['WhatsApp AlphaDevs ↗','https://wa.me/916300003773'];
   const enquiry=['Send a project enquiry','/contact'];
   const answers = {
@@ -454,9 +487,10 @@ document.querySelectorAll('.brand img').forEach(image => {
   function open(isOpen){
     panel.hidden=!isOpen;launch.setAttribute('aria-expanded',String(isOpen));
     if(isOpen){
+      hideTip();
       if(!list.children.length)addMessage('Hi, I’m Avi. I can help with AlphaDevs services, the CRM demo, or a consultation. Please don’t share passwords or payment details here.');
       title.focus({preventScroll:true});
-    }else launch.focus({preventScroll:true});
+    }else {launch.focus({preventScroll:true});scheduleTip();}
   }
   launch.addEventListener('click',()=>open(panel.hidden));
   q('.close').addEventListener('click',()=>open(false));
