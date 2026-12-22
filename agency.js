@@ -415,7 +415,7 @@ document.querySelectorAll('.brand img').forEach(image => {
     'A clear online presence helps customers understand what makes you different.',
     'Good customer service starts with a reply at the right time.'
   ];
-  const TIP_FIRST=10000, TIP_INTERVAL=120000, TIP_VISIBLE=8000, TIP_KEY='alphadevs-avi-tip-v2';
+  const TIP_FIRST=10000, TIP_INTERVAL=50000, TIP_VISIBLE=8000, TIP_KEY='alphadevs-avi-tip-v3';
   let tipIndex=0, nextTipAt=Date.now()+TIP_FIRST, tipTimer;
   try{
     const saved=JSON.parse(sessionStorage.getItem(TIP_KEY)||'null');
