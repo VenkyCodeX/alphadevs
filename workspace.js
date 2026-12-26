@@ -138,7 +138,7 @@ q('#next').onclick=()=>{page++;render()}
 function edit(l){
  editing=l
  for(const field of form.elements)if(field.name)field.value=l[field.name]
- configureLead(l);q('#archive').hidden=!l.id||restricted();q('#archive').textContent=l.archived?'Restore':'Archive'
+ configureLead(l);q('#messageLead').hidden=!l.id||l.archived||state.role==='Viewer';q('#archive').hidden=!l.id||restricted();q('#archive').textContent=l.archived?'Restore':'Archive'
  q('#editorTitle').textContent=(l.id?'Edit ':'Add ')+(view==='Customers'?'customer':'lead')
  q('#error').textContent='';modal.showModal();form.elements.namedItem('name').focus()
 }
@@ -184,6 +184,7 @@ form.onsubmit=e=>{
  save(lead)
 }
 q('#archive').onclick=()=>save({...editing,archived:!editing.archived})
+q('#messageLead').onclick=()=>{if(editing?.id){modal.close();openInboxForLead(editing.id)}}
 q('#exit').onclick=async()=>{
  try{if(!demo)await api({action:'logout'});location.replace(demo?'crm.html':'login.html')}
  catch{toast('Unable to sign out. Please retry.')}
