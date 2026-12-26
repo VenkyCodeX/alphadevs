@@ -46,6 +46,9 @@
 .roomText{white-space:pre-wrap;line-height:1.6;margin:4px 0;font-size:15px}
 .roomText a,.roomBubble button,.teamRoom>button{color:#2448b7;overflow-wrap:anywhere}
 .roomBubble button{font-size:12px;padding:4px 0;text-align:left;max-width:100%}
+.roomActions .roomDelete{color:#b42332;margin-left:auto}
+.roomActions .roomDelete:hover{color:#891527;text-decoration:underline}
+.roomChecking .roomFeed,.roomChecking .roomPin,.roomChecking .roomContext{visibility:hidden}
 .roomTag{font-size:12px;color:#845208}
 .roomBubble blockquote,.roomContext{border-left:3px solid #5369d4;margin:6px 0;padding:7px 10px;background:#f1f4ff;color:#344879;font-size:13px;border-radius:5px}
 #inbox .teamRoom form{border:none;border-top:1px solid #e3eaf7;background:white;margin:0;border-radius:0;padding:12px 18px}
