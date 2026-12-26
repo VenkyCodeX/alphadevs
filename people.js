@@ -132,10 +132,10 @@ function peopleView(){
  }else if(current==='Attendance'){
   const mine=active.find(s=>s.who===state.actor)
   const time=s=>new Date(s).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})
-  const duration=s=>Math.max(0,Math.round((Date.parse(s.end)-Date.parse(s.start))/60000))
+  const duration=s=>Math.max(0,Math.round(((s.end?Date.parse(s.end):Date.now())-Date.parse(s.start))/60000))
   const hours=n=>Math.floor(n/60)+'h '+n%60+'m'
   const rows=shifts.filter(s=>monthly(s.date)).reverse()
-  metrics([['Clocked in now',active.length],['Shifts started',rows.length],['Completed hours',hours(rows.filter(s=>s.end).reduce((n,s)=>n+duration(s),0))]])
+  metrics([['Clocked in now',active.length],['Shifts started',rows.length],['Hours worked',hours(rows.reduce((n,s)=>n+duration(s),0))]])
   const btn=buttonFor(mine?'Clock out':'Clock in',async()=>{
    if(busy)return
    busy=true;btn.disabled=true
