@@ -20,3 +20,10 @@
 .attainment progress{display:block;accent-color:#415deb;width:100%;height:10px;margin:5px 0}
 @media(max-width:740px){.teamMetrics{grid-template-columns:1fr;padding:16px}.teamMetrics div,.teamMetrics div+div{display:flex;align-items:center;justify-content:space-between;gap:10px;border:none;padding:0}.staffTabs{gap:4px}.staffTabs button{font-size:12px}.staffTabs input{margin:5px 0}.staffRow{padding:14px}.teamMetrics strong{max-width:60%}}
 #people .staffTabs input{width:185px}#people .staffRow button{flex:none}
+
+.assigneePicker{display:grid;gap:8px}
+.assigneePicker>label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#354264}
+.assigneeList{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;max-height:180px;overflow:auto;padding:4px}
+.assigneeChoice{display:flex!important;align-items:center;gap:9px!important;padding:10px 12px;border:1px solid #dce4f5;border-radius:10px;background:#fbfcff;font-weight:500!important;color:#24304d!important;cursor:pointer}
+.assigneeChoice input{width:auto!important;margin:0}
+.assigneeChoice:has(input:checked){border-color:#415deb;background:#eef2ff}
