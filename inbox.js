@@ -170,7 +170,8 @@ const teamRoom=(()=>{
  let channel='team',clientCount=0,unread=0,mentioned=false,room,feed,people,replyBox,composer,field,
      pinBox,status,older,jump,sendButton,attached,fileInput,mentionSelect,reply,file,nonce,chatButton,
      first=0,last=0,seen=0,loading=false,pending=false,posting=false,acknowledging=false,
-     membersKey='',pinId=0,badgePending=false,scope='',demoPin=null,uploads=new Map(),sample=[]
+     membersKey='',pinId=0,badgePending=false,scope='',demoPin=null,uploads=new Map(),sample=[],
+     version,revision=0,deleting=false
  const active=()=>view==='Inbox'&&channel==='team'
  const brief=m=>m.by+' · '+(m.text||m.file.name).slice(0,110)
  const amount=n=>n>99?'99+':String(n)
@@ -201,14 +202,14 @@ const teamRoom=(()=>{
    unread=0;mentioned=false;count()
   }
   if(!res.ok)throw Error(({400:'Check your message or attachment.',403:'Workspace access changed.',
-   413:'File too large. Share a link instead.',415:'Use a valid photo, MP4, WebM, PDF or text file.',
+   404:'This message is no longer available.',413:'File too large. Share a link instead.',415:'Use a valid photo, MP4, WebM, PDF or text file.',
    429:'Sending limit reached. Please try again later.'})[res.status]||'Could not sync Team Chat. Please retry.')
   return res.json()
  }
  function init(){
   if(demo)return
   function refresh(){
-   if(document.hidden)return
+   if(document.hidden){if(room)checkAccess();return}
    if(active())sync()
    else badges()
   }
@@ -216,6 +217,12 @@ const teamRoom=(()=>{
   setInterval(()=>{if(!document.hidden&&active())sync()},4000)
   setInterval(()=>{if(!document.hidden&&!active())badges()},30000)
   refresh()
+ }
+ function checkAccess(){
+  // Do not flash stale pins, quoted text or messages when re-opening a tab.
+  revision++
+  room.classList.add('roomChecking')
+  status.textContent='Refreshing messages…'
  }
  async function badges(){
   if(badgePending||demo)return
@@ -259,12 +266,47 @@ const teamRoom=(()=>{
   if(m){replyBox.append(el('span','Replying to '+brief(m)),buttonFor('Cancel',()=>updateReply(null)));field.focus()}
  }
  async function pin(m){
+  const current=revision
   try{
    if(!demo)await call('pin',{seq:m?.seq||0})
    else demoPin=m
-   drawPin(m)
+   if(current===revision)drawPin(m)
    if(!demo)sync()
   }catch(e){toast(e.message)}
+ }
+ function drawSample(){
+  const visible=sample.filter(m=>state.role==='Owner'||!m.visibility)
+  const ids=new Set(visible.map(m=>m.seq))
+  feed.replaceChildren(...visible.map(m=>message({...m,reply:ids.has(m.reply?.seq)?m.reply:null})))
+  if(!visible.length)empty()
+  drawPin(demoPin)
+ }
+ async function removeMessage(m){
+  const owner=state.role==='Owner'
+  if(deleting||(!owner&&m.actor!==state.actor))return
+  if(!confirm(owner?'Delete this message and any attachment for everyone, including you? This cannot be undone.':
+   'Delete your message from the team chat? Only the workspace owner will still see it and any attachment.'))return
+  deleting=true
+  try{
+   if(!demo)await call('delete',{seq:m.seq})
+   revision++
+   if(reply?.seq===m.seq)updateReply(null)
+   if(pinId===m.seq)drawPin(null)
+   if(demo){
+    if(owner){
+     sample=sample.filter(item=>item.seq!==m.seq)
+     uploads.delete(m.seq)
+    }else sample.find(item=>item.seq===m.seq).visibility='owner'
+    if(demoPin?.seq===m.seq)demoPin=null
+    drawSample()
+   }else{
+    // Drop local copies before refreshing, including quoted text in other rows.
+    feed.replaceChildren();first=last=0;older.hidden=jump.hidden=true
+    sync()
+   }
+   toast(owner?'Deleted for everyone.':'Deleted from team chat. The owner can still see it.')
+  }catch(e){toast(e.message);if(!demo)sync()}
+  finally{deleting=false}
  }
  function drawPin(m){
   pinId=m?.seq||0;pinBox.hidden=!m;pinBox.replaceChildren()
@@ -292,6 +334,7 @@ const teamRoom=(()=>{
   const when=new Date(m.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})
   meta.append(el('strong',mine?'You':m.by),el('span',m.role),el('time',when))
   bubble.append(meta)
+  if(m.visibility==='owner')bubble.append(el('strong','Deleted by sender · Only you can see this','roomTag'))
   if(tagged)bubble.append(el('strong','Mentioned you','roomTag'))
   if(m.reply)bubble.append(el('blockquote',m.reply.by+' · '+m.reply.text))
   if(m.text){
@@ -304,8 +347,15 @@ const teamRoom=(()=>{
   }
   if(m.file)bubble.append(buttonFor('↓ '+m.file.name+' · '+Math.ceil(m.file.size/1024)+' KB',()=>download(m)))
   const actions=el('div','','roomActions')
-  actions.append(buttonFor('Reply',()=>updateReply(m)))
-  if(state.role==='Owner')actions.append(buttonFor('Pin',()=>pin(m)))
+  if(!m.visibility){
+   actions.append(buttonFor('Reply',()=>updateReply(m)))
+   if(state.role==='Owner')actions.append(buttonFor('Pin',()=>pin(m)))
+  }
+  if(state.role==='Owner'||mine){
+   const remove=buttonFor(state.role==='Owner'?'Delete for everyone':'Delete',()=>removeMessage(m))
+   remove.className='roomDelete'
+   actions.append(remove)
+  }
   bubble.append(actions)
   return bubble
  }
@@ -313,10 +363,18 @@ const teamRoom=(()=>{
   if(demo||!active()||!feed||document.hidden)return
   if(loading){if(!history)pending=true;return}
   loading=true;older.disabled=true
-  const initial=!last,thread=feed
+  const thread=feed,current=revision
   try{
-   const result=await call('list',history?{before:first}:{after:last})
-   if(thread!==feed||!active()||document.hidden)return
+   const result=await call('list',{version,...(history?{before:first}:{after:last})})
+   if(current!==revision||thread!==feed||!active()||document.hidden)return
+   version=result.version
+   if(result.reset){
+    revision++
+    history=false;first=last=0;unread=0;mentioned=false
+    feed.replaceChildren();drawPin(null);jump.hidden=true;count()
+    if(reply)updateReply(null)
+   }
+   const initial=!last
    roster(result.members)
    if(pinId!==(result.pin?.seq||0))drawPin(result.pin)
    seen=Math.max(seen,result.seen)
@@ -345,6 +403,7 @@ const teamRoom=(()=>{
     if(seen>=last){unread=0;mentioned=false;count()}
     else acknowledge()
    }
+   room.classList.remove('roomChecking')
    status.textContent='Updates every 4s · IST'
   }catch{status.textContent='Connection interrupted · Retrying…'}
   finally{
@@ -381,7 +440,7 @@ const teamRoom=(()=>{
    }
    if(demo){
     const item={seq:++last,actor:state.actor,by:state.person,role:state.role,at:new Date(),text,
-     reply:reply?{by:reply.by,text:reply.text||reply.file.name}:null}
+     reply:reply?{seq:reply.seq,by:reply.by,text:reply.text||reply.file.name}:null}
     if(upload){item.file={name:file.name,size:file.size};uploads.set(item.seq,upload.data)}
     sample.push(item)
     feed.querySelector('.roomEmpty')?.remove();feed.append(message(item));bottom()
@@ -437,9 +496,7 @@ const teamRoom=(()=>{
   room.append(head,pinBox,older,feed,jump,composer)
   if(demo){
    roster([{id:rootDemo.actor,name:rootDemo.person,role:'Owner'},...rootDemo.team])
-   if(sample.length)feed.append(...sample.map(message))
-   else empty()
-   drawPin(demoPin)
+   drawSample()
   }
  }
  function show(box,switcher){
@@ -448,7 +505,10 @@ const teamRoom=(()=>{
    build()
   }
   if(room.parentNode===box)box.firstChild.replaceWith(switcher)
-  else{box.replaceChildren(switcher,room);bottom()}
+  else{
+   if(!demo)checkAccess()
+   box.replaceChildren(switcher,room);feed.scrollTop=feed.scrollHeight
+  }
   sync()
  }
  return {init,tabs,active,show,count,client:()=>{channel='client'}}
