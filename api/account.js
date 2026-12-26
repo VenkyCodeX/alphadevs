@@ -7,6 +7,7 @@ const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypt
 const derive = require('node:util').promisify(scrypt)
 const digest = value => createHash('sha256').update(value).digest('hex')
 const cookie = '__Host-ad_session'
+const contentRole = 'Content & Social Media Manager'
 const lifetime = 8 * 3600
 const passwordHash = (password, salt) => derive(password, salt, 32, {
   N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024
@@ -207,8 +208,8 @@ module.exports = async (req,res) => {
       const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
-      if(!self&&!['Manager','Sales','Viewer'].includes(member?.role))return send(403)
-      const role=self?'Owner':member.role,limited=role==='Sales'||role==='Viewer'
+      if(!self&&!['Manager','Sales','Viewer',contentRole].includes(member?.role))return send(403)
+      const role=self?'Owner':member.role,content=role===contentRole,limited=role==='Sales'||role==='Viewer'||content
       if(action==='pulse')return send(200,{revision:user.revision,role})
       const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
         id:'original-'+i,name,source,stage:['New','Callback','Booked'][stage],
@@ -229,9 +230,9 @@ module.exports = async (req,res) => {
           shifts:(user.shifts||[]).filter(x=>!limited||x.who===actor),
           leads:visible,history:(user.history||[]).filter(h=>ids.has(h.leadId)),
           team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
-          records:limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
+          records:content?(user.records||[]).filter(r=>r.kind==='Project'):limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
       }
-      if(role==='Viewer'||(limited&&action!=='lead'&&action!=='contact'&&action!=='staff')||(action==='member'&&!self))return send(403)
+      if(role==='Viewer'||((limited&&!content)&&action!=='lead'&&action!=='contact'&&action!=='staff')||(content&&action!=='lead'&&action!=='contact'&&action!=='staff'&&action!=='record')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
       const event=({voiceKey:'Call integration changed',staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
       const log=audit(event,self?user.person:member.name)
@@ -290,7 +291,7 @@ module.exports = async (req,res) => {
           const updated=leads.map(l=>l.assignee===m.id?{...l,assignee:''}:l)
           return commit({team:next,leads:updated,rows:[]},{team:next})
         }
-        if(!['Manager','Sales','Viewer'].includes(m.role)||next.length>=50)return send(400)
+        if(!['Manager','Sales','Viewer',contentRole].includes(m.role)||next.length>=50)return send(400)
         if(previous)next.push({...previous,role:m.role})
         else{
           if(typeof m.email!=='string'||!await allowed(limits,'team:'+actor,30))return send(429)
@@ -320,6 +321,7 @@ module.exports = async (req,res) => {
         return commit({expenses:list.filter(e=>e.id!==expense.id).concat(expense)},{expense})
       }
       if(action==='record'){
+        if(content&&input.record?.kind!=='Project')return send(403)
         const records=user.records||[]
         let record
         try{record=salesRecord(input.record,leads,records,randomBytes(16).toString('hex'),new Date(Date.now()+19800000).toISOString().slice(0,10))}
