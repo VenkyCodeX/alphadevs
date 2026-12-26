@@ -97,7 +97,7 @@ function opsView(){
  if(q('#ops').hidden)return false
  for(const id of ['sales','list','stats','charts'])q('#'+id).hidden=true
  q('#reports').replaceChildren();q('#period').hidden=team
- q('#add').lastChild.textContent=team?'Add teammate':'Add expense'
+ q('#add').lastChild.textContent=team?'Invite teammate':'Add expense'
  if(team){
   q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Grant access to existing CRM accounts using their account ID and registered email.'
   const active=state.leads.filter(x=>!x.archived)
