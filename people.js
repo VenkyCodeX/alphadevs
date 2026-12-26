@@ -21,22 +21,48 @@ async function changePeople(cmd){
   state=await api({action:'dashboard',workspaceId:state.workspaceId})
  }
 }
-function pickPerson(id){
- const select=opField('Assign to','who')
- const field=el('select')
- field.required=true;field.name='who'
- for(const p of roster())field.add(new Option(p.name+' · '+p.role,p.id))
- field.value=roster().some(p=>p.id===id)?id:state.actor
- select.replaceWith(field)
+function pickPeople(selected,editing){
+ const wrap=el('div','','wide assigneePicker')
+ const selectedIds=new Set(Array.isArray(selected)?selected.filter(Boolean):selected?[selected]:[])
+ const selectedPerson=roster().find(p=>selectedIds.has(p.id))
+ const teamLabel=el('label','Assign to team')
+ const team=el('select');team.name='assigneeTeam';team.add(new Option('All teams',''))
+ for(const role of ['Manager','Sales'])team.add(new Option(role+' team',role))
+ team.value=selectedPerson?.role||''
+ teamLabel.append(team);wrap.append(teamLabel)
+ const list=el('div','','assigneeList');list.dataset.assigneeList='1';wrap.append(list)
+ const renderChoices=()=>{
+  const current=[...list.querySelectorAll('input[data-assignee]:checked')].map(input=>input.value)
+  if(current.length)current.forEach(id=>selectedIds.add(id))
+  list.replaceChildren()
+  const members=roster().filter(p=>!team.value||p.role===team.value)
+  for(const p of members){
+   const label=el('label','','assigneeChoice'),check=el('input'),text=el('span',p.name+' · '+p.role)
+   check.type='checkbox';check.name='assignee';check.value=p.id;check.dataset.assignee='1'
+   check.checked=selectedIds.has(p.id)
+   check.onchange=()=>check.checked?selectedIds.add(p.id):selectedIds.delete(p.id)
+   label.append(check,text);list.append(label)
+  }
+  if(!members.length)list.append(el('small','No employees found in this team.'))
+ }
+ team.onchange=renderChoices
+ renderChoices()
+ q('#opFields').append(wrap)
+ return wrap
 }
 function staffTask(t){
  const show=opDialog(t?'Update task':'Assign a task')
+ let picker
  if(!restricted()){
   opField('Task','title',t?.title||'','text',140)
-  pickPerson(t?.who);opField('Due date · IST','due',t?.due||day(),'date')
+  picker=pickPeople(t?.who||'',Boolean(t));opField('Due date · IST','due',t?.due||day(),'date')
  }else q('#opFields').append(el('strong',t.title,'wide'))
  opField('Status','status',t?.status||'To do',taskStates)
- show('Save task',data=>changePeople({...data,kind:'task',id:t?.id||''}))
+ show('Save task',data=>{
+  const whos=picker?[...picker.querySelectorAll('input[data-assignee]:checked')].map(input=>input.value):[]
+  if(!restricted()&&!whos.length)throw Error('Select at least one employee.')
+  return changePeople({...data,kind:'task',id:t?.id||'',...(t?{who:whos[0]}:{whos})})
+ }) 
 }
 function staffPlan(p,plan){
  const show=opDialog(p.name+' · '+staffMonth)
