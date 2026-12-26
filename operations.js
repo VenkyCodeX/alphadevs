@@ -1,7 +1,8 @@
 'use strict'
-const restricted=()=>['Sales','Viewer'].includes(state.role)
+const contentRole='Content & Social Media Manager'
+const restricted=()=>['Sales','Viewer',contentRole].includes(state.role)
 const categories=['Software','Marketing','Team','Travel','Office','Other']
-const permissions={Manager:'All leads, agreements, projects and finances. Cannot manage team access.',Sales:'Create leads and edit assigned leads, including contact details and notes.',Viewer:'Read assigned leads and notes. Cannot make changes.'}
+const permissions={Manager:'All leads, agreements, projects and finances. Cannot manage team access.',Sales:'Create leads and edit assigned leads, including contact details and notes.',Viewer:'Read assigned leads and notes. Cannot make changes.',[contentRole]:'Manage assigned content, video and social media projects. Cannot access finances or team permissions.'}
 let rootDemo
 function initOps(){
  if(demo){
@@ -58,7 +59,7 @@ function configureOps(){
  q('#role').textContent=state.role
  q('#owner').textContent=state.person;q('#org').textContent=state.business
  q('.avatar').textContent=initials(state.person)
- for(const btn of all('nav button'))btn.hidden=(['Team','Security'].includes(btn.dataset.page)&&state.role!=='Owner')||(restricted()&&!['Overview','Workforce','Inbox','Leads','Follow-ups','Won deals'].includes(btn.dataset.page))
+ for(const btn of all('nav button'))btn.hidden=(['Team','Security'].includes(btn.dataset.page)&&state.role!=='Owner')||(restricted()&&!['Overview','Workforce','Inbox','Leads','Follow-ups','Won deals',...(state.role===contentRole?['Projects']:[])].includes(btn.dataset.page))
  const filter=q('#assignedFilter');filter.hidden=restricted()||!state.team.length
  filter.replaceChildren(new Option('All assignees',''),new Option('Unassigned','none'))
  for(const m of state.team)filter.add(new Option(m.name,m.id))
@@ -202,7 +203,7 @@ function memberForm(m,remove=false){
     q('#opFields').append(el('p','Ask your teammate for the ID under My account ID. Confirm their identity before granting access. No invitation email is sent.','wide'))
    }
   }
-  const select=opField('Role','role',m?.role||'Viewer',['Viewer','Sales','Manager']),hint=el('p','','wide')
+  const select=opField('Role','role',m?.role||'Viewer',['Viewer','Sales','Manager',contentRole]),hint=el('p','','wide')
   select.onchange=()=>hint.textContent=permissions[select.value];select.onchange()
   q('#opFields').append(hint)
  }
