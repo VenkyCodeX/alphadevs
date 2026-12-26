@@ -326,7 +326,7 @@ module.exports = async (req,res) => {
         const token=randomBytes(32).toString('base64url')
         const host=String(req.headers.host||'www.alphadevs.in')
         const base=/^(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(host)?'http://'+host:'https://'+host
-        const link=base+'/invite.html?token='+encodeURIComponent(token)
+        const link=base+'/invite.html?token='+encodeURIComponent(token)+'&email='+encodeURIComponent(email)
         const sent=await notify(email,'You’re invited to your AlphaDevs CRM workspace',
           'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\\n\\nAccept your invitation and create your login:\\n'+link+'\\n\\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
         if(!sent)return send(503)
