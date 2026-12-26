@@ -23,3 +23,42 @@
 #inbox form small{margin-top:10px}
 @media(max-width:1030px){#inbox{grid-template-columns:minmax(0,1fr)}.threads{max-height:205px}#inbox section{padding:13px}#alerts{margin:0;padding:0 2px;font-size:10px}#inbox .heading{flex-wrap:wrap}}
 #inbox{margin-top:20px}#inbox .heading{padding:0;min-height:42px}#inbox .channels select{width:auto;flex:1}#inbox label input{width:auto}#notice{margin-top:18px}
+.roomTabs,.teamRoom{grid-column:1/-1}
+.roomTabs{display:flex;gap:4px;background:#e7ecf9;padding:4px;border-radius:13px;width:max-content;max-width:100%}
+.roomTabs button{color:#485774;padding:9px 18px;min-width:0}
+#inbox .roomTabs [aria-pressed=true]{background:white;color:#2446c3;box-shadow:0 2px 5px #203c7418}
+#inbox .teamRoom{padding:0;overflow:hidden;background:#fff;border:1px solid #dfe5f2;border-radius:18px;display:flex;flex-direction:column}
+.roomHead,.roomTools,.roomPin,.roomMeta,.roomContext,.roomActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.roomHead{padding:14px 20px;justify-content:space-between;border-bottom:1px solid #e3eaf7}
+.roomHead h2{font-size:16px;margin:0}
+.roomPin,.roomContext{justify-content:space-between;background:#fff8e1;color:#6b4a09;padding:9px 18px;font-size:13px}
+.roomPin>div,.roomContext span{flex:1;min-width:0;white-space:pre-wrap}
+.roomPin>div>div{max-height:110px;overflow:auto}
+.roomFeed{height:clamp(260px,48dvh,610px);background:linear-gradient(132deg,#f1f5fc,#f6f7ff);overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:18px 22px;scrollbar-width:thin}
+.roomEmpty{text-align:center;margin:12vh auto 0;max-width:320px;color:#243b6c;font-size:16px}
+.roomEmpty p{font-size:14px;margin:6px 0}
+.roomBubble{width:fit-content;max-width:min(78%,760px);margin:0 0 12px;padding:11px 15px 7px;border-radius:4px 16px 16px;background:white;border:1px solid #e0e7f5;box-shadow:0 2px 4px #0e338707}
+.roomBubble.mine{margin-left:auto;border-radius:16px 4px 16px 16px;background:#e0ebff;border-color:#cadbff}
+.roomBubble.tagged{border-left:3px solid #f1a826}
+.roomMeta{font-size:11px;color:#566887;gap:6px 10px}
+.roomMeta strong{font-size:13px;color:#294ebd}
+.roomMeta time{margin-left:auto}
+.roomText{white-space:pre-wrap;line-height:1.6;margin:4px 0;font-size:15px}
+.roomText a,.roomBubble button,.teamRoom>button{color:#2448b7;overflow-wrap:anywhere}
+.roomBubble button{font-size:12px;padding:4px 0;text-align:left;max-width:100%}
+.roomTag{font-size:12px;color:#845208}
+.roomBubble blockquote,.roomContext{border-left:3px solid #5369d4;margin:6px 0;padding:7px 10px;background:#f1f4ff;color:#344879;font-size:13px;border-radius:5px}
+#inbox .teamRoom form{border:none;border-top:1px solid #e3eaf7;background:white;margin:0;border-radius:0;padding:12px 18px}
+#inbox .teamRoom textarea{min-height:52px;margin:0 0 5px;max-height:180px;resize:vertical;line-height:1.45}
+#inbox .roomTools select{width:auto;max-width:45%;padding:7px;color:#354e88}
+.roomTools button{font-size:13px}
+#inbox .roomTools .primary{min-width:88px;padding:9px 20px}
+#inbox .teamRoom form small{margin-top:6px}
+@media(max-width:740px){
+ .roomTabs{width:100%}.roomTabs button{font-size:13px;flex:1;padding:9px 2px}
+ .roomFeed{padding:12px 10px;height:45dvh}.roomBubble{max-width:94%;padding:8px 11px 6px}
+ .roomHead,#inbox .teamRoom form{padding:10px 12px}.roomHead{gap:3px}
+ .roomTools{gap:4px}.roomTools button,#inbox .roomTools select{padding:7px 4px;font-size:12px}
+ #inbox .roomTools .primary{padding:8px 13px;min-width:60px}
+ #inbox .teamRoom textarea{font-size:16px}
+}
