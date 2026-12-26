@@ -99,7 +99,7 @@ function opsView(){
  q('#reports').replaceChildren();q('#period').hidden=team
  q('#add').lastChild.textContent=team?'Invite teammate':'Add expense'
  if(team){
-  q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Grant access to existing CRM accounts using their account ID and registered email.'
+  q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Invite teammates by email. They will create their account and join this workspace after accepting.'
   const active=state.leads.filter(x=>!x.archived)
   cards([['Team size',state.team.length+1,'Including owner'],['Assigned',active.filter(x=>x.assignee).length,'Active lead records'],['Unassigned',active.filter(x=>!x.assignee).length,'Assign from Leads → Edit']])
   const group=panel('Workspace members')
@@ -192,30 +192,33 @@ async function updateOps(action,body){
  state.revision=result.revision;return result
 }
 function memberForm(m,remove=false){
- const show=opDialog(remove?'Remove '+m.name+'?':m?'Edit role · '+m.name:'Add teammate')
+ const show=opDialog(remove?'Remove '+m.name+'?':m?'Edit role · '+m.name:'Invite teammate')
  if(remove)q('#opFields').append(el('p','Access will be revoked and their leads will become unassigned. The account and records will remain.','wide'))
  else{
   if(!m){
    if(demo)opField('Sample name','name','','text',50)
    else{
-    opField('CRM account ID','id','','text',24).pattern='[a-f0-9]{24}'
-    opField('Registered email','email','','email',180)
-    q('#opFields').append(el('p','Ask your teammate for the ID under My account ID. Confirm their identity before granting access. No invitation email is sent.','wide'))
+    opField('Teammate email','email','','email',180)
+    q('#opFields').append(el('p','An invitation email will be sent. They will create their name and password, then their account will be added to this team automatically.','wide'))
    }
   }
   const select=opField('Role','role',m?.role||'Viewer',['Viewer','Sales','Manager',contentRole]),hint=el('p','','wide')
   select.onchange=()=>hint.textContent=permissions[select.value];select.onchange()
   q('#opFields').append(hint)
  }
- show(remove?'Remove access':demo?'Save sample member':'Save access',async values=>{
+ show(remove?'Remove access':m?'Save role':demo?'Save sample member':'Send invitation',async values=>{
   const id=m?.id||values.id||crypto.randomUUID()
   if(demo){
    if(!m&&!values.name.trim())throw Error('Enter a name.')
    state.team=state.team.filter(x=>x.id!==id)
    if(!remove)state.team.push({id,name:m?.name||values.name.trim(),role:values.role})
+  }else if(!m&&!remove){
+   await updateOps('invite',{email:values.email,role:values.role})
+   configureOps();toast('Invitation sent to '+values.email)
+   return
   }else state.team=(await updateOps('member',{...values,id,remove})).team
   if(remove)for(const l of state.leads)if(l.assignee===id)l.assignee=''
-  configureOps();toast(remove?'Access removed':'Team updated')
+  configureOps();toast(remove?'Access removed':m?'Team role updated':'Team updated')
  })
 }
 function expenseForm(x,voided=false){
