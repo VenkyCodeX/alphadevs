@@ -103,7 +103,7 @@ module.exports = async (req,res) => {
       const person=typeof input.person==='string'?input.person.trim():''
       const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
       if(!/^[A-Za-z0-9_-]{32,}$/.test(token)||!person||person.length>50||
-         !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||
+         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||
          typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
       const tokenHash=digest(token),now=new Date()
       const owner=await users.findOne({'invites.tokenHash':tokenHash,'invites.expires':{$gt:now}},
@@ -316,7 +316,7 @@ module.exports = async (req,res) => {
         const i=input.invite||{}
         const email=typeof i.email==='string'?i.email.trim().toLowerCase():''
         const inviteRole=i.role
-        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||
            !['Manager','Sales','Viewer',contentRole].includes(inviteRole))return send(400)
         if(!configured())return send(503)
         if(!await allowed(limits,'invite:'+actor+':'+email,3))return send(429)
@@ -325,7 +325,7 @@ module.exports = async (req,res) => {
         if(await users.findOne({email},{projection:{_id:1}}))return send(409)
         const token=randomBytes(32).toString('base64url')
         const host=String(req.headers.host||'www.alphadevs.in')
-        const base=/^(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(host)?'http://'+host:'https://'+host
+        const base=/^(localhost|127\.0\.0\.1)(:\\d+)?$/i.test(host)?'http://'+host:'https://'+host
         const link=base+'/invite.html?token='+encodeURIComponent(token)+'&email='+encodeURIComponent(email)
         const sent=await notify(email,'You’re invited to your AlphaDevs CRM workspace',
           'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\\n\\nAccept your invitation and create your login:\\n'+link+'\\n\\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
