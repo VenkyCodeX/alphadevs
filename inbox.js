@@ -147,7 +147,7 @@ function conversation(target,l){
  if(!items.length)target.append(el('p','No conversations logged yet.'))
  for(const item of items){
   const line=el('article')
-  line.append(el('strong',item.channel+' · '+item.by),el('small',new Date(item.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'),el('div',item.note))
+  line.append(el('strong',item.channel+' · '+(item.direction==='inbound'?'Client':item.by)),el('small',new Date(item.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST'),el('div',item.note))
   target.append(line)
  }
 }
