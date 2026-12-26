@@ -21,7 +21,7 @@ function staffChange(db,actor,role,owner,cmd,now,id){
   if(!old&&tasks.length>=2000)throw Error('422')
   const validate=item=>{
    if(!eligible(item.who)||typeof item.title!=='string'||!item.title.trim()||item.title.length>140||
-      typeof item.due!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(item.due)||!Number.isFinite(Date.parse(item.due))||
+      typeof item.due!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(item.due)||!Number.isFinite(Date.parse(item.due))||
       new Date(item.due).toISOString().slice(0,10)!==item.due)bad()
   }
   if(old){
