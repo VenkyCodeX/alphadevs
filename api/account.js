@@ -98,6 +98,36 @@ module.exports = async (req,res) => {
   try {
     pending ||= init().catch(err=>{pending=null;throw err})
     const {users,sessions,limits,snapshots}=await pending
+    if(action==='acceptInvite'){
+      const token=typeof input.token==='string'?input.token.trim():''
+      const person=typeof input.person==='string'?input.person.trim():''
+      const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
+      if(!/^[A-Za-z0-9_-]{32,}$/.test(token)||!person||person.length>50||
+         !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||
+         typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+      const tokenHash=digest(token),now=new Date()
+      const owner=await users.findOne({'invites.tokenHash':tokenHash,'invites.expires':{$gt:now}},
+        {projection:{person:1,business:1,team:1,invites:1}})
+      const invitation=owner?.invites?.find(x=>x.tokenHash===tokenHash&&new Date(x.expires)>now)
+      if(!owner||!invitation||invitation.email!==email)return send(400)
+      if(await users.findOne({email},{projection:{_id:1}}))return send(409)
+      const salt=randomBytes(16).toString('hex')
+      const hash=(await passwordHash(password,salt)).toString('hex')
+      let added
+      try{
+        added=await users.insertOne({person,business:owner.business,email,salt,hash,verified:true,created:now,rows:[],revision:0,team:[]})
+      }catch(err){if(err.code===11000)return send(409);throw err}
+      const member={id:String(added.insertedId),email,name:person,role:invitation.role}
+      const team=(owner.team||[]).filter(x=>x.id!==member.id).concat(member)
+      const invites=(owner.invites||[]).filter(x=>x.tokenHash!==tokenHash)
+      const linked=await users.updateOne({_id:owner._id,'invites.tokenHash':tokenHash},
+        {$set:{team,invites},$push:audit('Teammate accepted',person)})
+      if(!linked.matchedCount){await users.deleteOne({_id:added.insertedId});return send(409)}
+      const sessionToken=randomBytes(32).toString('base64url')
+      await sessions.insertOne({_id:digest(sessionToken),owner:added.insertedId,sessionKey:null,expires:new Date(Date.now()+lifetime*1000)})
+      setCookie(sessionToken)
+      return send(200,{business:owner.business,role:invitation.role})
+    }
     if(action==='forgot'||action==='resetPassword'){
       if(!configured())return send(503)
       const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
@@ -199,13 +229,13 @@ module.exports = async (req,res) => {
       }
       return send(200,{portals})
     }
-    if(['voiceKey','dashboard','lead','record','member','expense','contact','pulse','staff','delivery'].includes(action)){
+    if(['voiceKey','dashboard','lead','record','member','invite','expense','contact','pulse','staff','delivery'].includes(action)){
       const actor=String(session.owner)
       const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
       if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
       const target=self?session.owner:new ObjectId(workspaceId)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,business:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,email:1,business:1,invites:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!['Manager','Sales','Viewer',contentRole].includes(member?.role))return send(403)
@@ -280,6 +310,30 @@ module.exports = async (req,res) => {
         lead.due=due
         lead.updated=item.at
         return commit({leads,rows:[],history:[...history,item]},{item,lead})
+      }
+      if(action==='invite'){
+        if(!self||role!=='Owner')return send(403)
+        const i=input.invite||{}
+        const email=typeof i.email==='string'?i.email.trim().toLowerCase():''
+        const inviteRole=i.role
+        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254||
+           !['Manager','Sales','Viewer',contentRole].includes(inviteRole))return send(400)
+        if(!configured())return send(503)
+        if(!await allowed(limits,'invite:'+actor+':'+email,3))return send(429)
+        if(email===String(user.email||'').toLowerCase()||team.some(x=>x.email===email))return send(409)
+        if(team.length>=50)return send(422)
+        if(await users.findOne({email},{projection:{_id:1}}))return send(409)
+        const token=randomBytes(32).toString('base64url')
+        const host=String(req.headers.host||'www.alphadevs.in')
+        const base=/^(localhost|127\\.0\\.0\\.1)(:\\d+)?$/i.test(host)?'http://'+host:'https://'+host
+        const link=base+'/invite.html?token='+encodeURIComponent(token)
+        const sent=await notify(email,'You’re invited to your AlphaDevs CRM workspace',
+          'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\\n\\nAccept your invitation and create your login:\\n'+link+'\\n\\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
+        if(!sent)return send(503)
+        const now=new Date()
+        const invites=(user.invites||[]).filter(x=>new Date(x.expires)>now&&x.email!==email)
+        invites.push({email,role:inviteRole,tokenHash:digest(token),created:now,expires:new Date(Date.now()+48*3600000)})
+        return commit({invites},{invited:email})
       }
       if(action==='member'){
         const m=input.member
