@@ -8,6 +8,26 @@ const derive = require('node:util').promisify(scrypt)
 const digest = value => createHash('sha256').update(value).digest('hex')
 const cookie = '__Host-ad_session'
 const contentRole = 'Content & Social Media Manager'
+const staffRoles = ['Manager','Sales','Viewer',contentRole]
+// A login identifies a person. Workspace privileges always come from live membership.
+async function invitedWorkspace(users, identity){
+  if(identity.teamWorkspace)return identity.teamWorkspace
+  // The first invite implementation copied the business name and initialized team:[].
+  // Require matching membership AND an acceptance event at account creation.
+  // A standalone owner can also be a member elsewhere, even with the same business name.
+  if(!identity.verified||!Array.isArray(identity.team)||identity.audit?.length||
+     !(identity.created instanceof Date))return null
+  const workspace=await users.findOne({
+    'team.id':String(identity._id),business:identity.business,
+    team:{$elemMatch:{id:String(identity._id),email:identity.email}},
+    audit:{$elemMatch:{event:'Teammate accepted',actor:identity.person,
+      at:{$gte:identity.created,$lt:new Date(identity.created.getTime()+120000)}}}
+  },{projection:{_id:1}})
+  if(!workspace)return null
+  const id=String(workspace._id)
+  await users.updateOne({_id:identity._id,teamWorkspace:{$exists:false}},{$set:{teamWorkspace:id}})
+  return id
+}
 const lifetime = 8 * 3600
 const passwordHash = (password, salt) => derive(password, salt, 32, {
   N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024
@@ -109,24 +129,24 @@ module.exports = async (req,res) => {
       const owner=await users.findOne({'invites.tokenHash':tokenHash,'invites.expires':{$gt:now}},
         {projection:{person:1,business:1,team:1,invites:1}})
       const invitation=owner?.invites?.find(x=>x.tokenHash===tokenHash&&new Date(x.expires)>now)
-      if(!owner||!invitation||invitation.email!==email)return send(400)
+      if(!owner||!invitation||invitation.email!==email||!staffRoles.includes(invitation.role))return send(400)
       if(await users.findOne({email},{projection:{_id:1}}))return send(409)
       const salt=randomBytes(16).toString('hex')
       const hash=(await passwordHash(password,salt)).toString('hex')
       let added
       try{
-        added=await users.insertOne({person,business:owner.business,email,salt,hash,verified:true,created:now,rows:[],revision:0,team:[]})
+        added=await users.insertOne({person,business:owner.business,teamWorkspace:String(owner._id),
+          email,salt,hash,verified:true,created:now,rows:[],revision:0,team:[]})
       }catch(err){if(err.code===11000)return send(409);throw err}
       const member={id:String(added.insertedId),email,name:person,role:invitation.role}
-      const team=(owner.team||[]).filter(x=>x.id!==member.id).concat(member)
-      const invites=(owner.invites||[]).filter(x=>x.tokenHash!==tokenHash)
-      const linked=await users.updateOne({_id:owner._id,'invites.tokenHash':tokenHash},
-        {$set:{team,invites},$push:audit('Teammate accepted',person)})
+      const linked=await users.updateOne({_id:owner._id,'team.49':{$exists:false},'team.email':{$ne:email},
+        invites:{$elemMatch:{tokenHash,email,role:member.role,expires:{$gt:new Date()}}}},
+        {$push:{team:member,...audit('Teammate accepted',person)},$pull:{invites:{tokenHash}},$inc:{revision:1}})
       if(!linked.matchedCount){await users.deleteOne({_id:added.insertedId});return send(409)}
       const sessionToken=randomBytes(32).toString('base64url')
       await sessions.insertOne({_id:digest(sessionToken),owner:added.insertedId,sessionKey:null,expires:new Date(Date.now()+lifetime*1000)})
       setCookie(sessionToken)
-      return send(200,{business:owner.business,role:invitation.role})
+      return send(200,{workspaceId:String(owner._id),business:owner.business,role:invitation.role})
     }
     if(action==='forgot'||action==='resetPassword'){
       if(!configured())return send(503)
@@ -216,8 +236,18 @@ module.exports = async (req,res) => {
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
-    const identity=await users.findOne({_id:session.owner},{projection:{sessionKey:1}})
+    const identity=await users.findOne({_id:session.owner},{projection:{
+      sessionKey:1,teamWorkspace:1,person:1,email:1,business:1,verified:1,created:1,
+      team:{$slice:1},audit:{$elemMatch:{event:'Account created'}}
+    }})
     if(!identity||(identity.sessionKey||null)!==(session.sessionKey||null))return send(401)
+    const home=await invitedWorkspace(users,identity)
+    const actor=String(session.owner)
+    if(home){
+      if(home===actor||workspaceId===actor||action==='save')return send(403)
+      // Legacy login only needs a session check. Never load the personal board here.
+      if(action==='load')return send(200,{person:identity.person,workspaceId:home})
+    }
     if(['security','endSessions','sendCode','confirmCode','snapshot','restoreSnapshot'].includes(action))return await securityActions({users,limits,snapshots,input,session,send,allowed,setCookie})
     if(action==='portals'){
       const actor=String(session.owner)
@@ -230,15 +260,15 @@ module.exports = async (req,res) => {
       return send(200,{portals})
     }
     if(['voiceKey','dashboard','lead','record','member','invite','expense','contact','pulse','staff','delivery'].includes(action)){
-      const actor=String(session.owner)
-      const self=workspaceId===actor||(action==='dashboard'&&workspaceId===undefined)
-      if(!self&&(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)))return send(403)
-      const target=self?session.owner:new ObjectId(workspaceId)
+      const requested=action==='dashboard'&&workspaceId===undefined?(home||actor):workspaceId
+      const self=!home&&requested===actor
+      if(!self&&(typeof requested!=='string'||!/^[0-9a-f]{24}$/.test(requested)))return send(403)
+      const target=self?session.owner:new ObjectId(requested)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
       const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,email:1,business:1,invites:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1}})
       if(!user)return send(403)
       const team=user.team||[],member=team.find(m=>m.id===actor)
-      if(!self&&!['Manager','Sales','Viewer',contentRole].includes(member?.role))return send(403)
+      if(!self&&!staffRoles.includes(member?.role))return send(403)
       const role=self?'Owner':member.role,content=role===contentRole,limited=role==='Sales'||role==='Viewer'||content
       if(action==='pulse')return send(200,{revision:user.revision,role})
       const leads=user.leads??user.rows.map(([name,source,stage],i)=>({
@@ -247,12 +277,12 @@ module.exports = async (req,res) => {
       }))
       const owner=String(target)
       if(action==='dashboard'){
-        const me=self?user:await users.findOne({_id:session.owner},{projection:{person:1,business:1}})
-        if(!me)return send(401)
+        const me=identity
         const shared=await users.find({'team.id':actor},{projection:{business:1}}).limit(100).toArray()
         const visible=limited?leads.filter(l=>l.assignee===actor&&!l.archived):leads
         const ids=new Set(visible.map(l=>l.id))
-        const spaces=[{id:actor,name:me.business},...shared.map(x=>({id:String(x._id),name:x.business}))]
+        const spaces=shared.map(x=>({id:String(x._id),name:x.business}))
+        if(!home)spaces.unshift({id:actor,name:me.business})
         return send(200,{staging,voiceLinked:self&&!!user.voiceHash,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
           delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
           ownerName:user.person,plans:self?user.plans||[]:[],
@@ -260,11 +290,11 @@ module.exports = async (req,res) => {
           shifts:(user.shifts||[]).filter(x=>!limited||x.who===actor),
           leads:visible,history:(user.history||[]).filter(h=>ids.has(h.leadId)),
           team:self?team:limited?[]:team.map(({id,name,role})=>({id,name,role})),
-          records:content?(user.records||[]).filter(r=>r.kind==='Project'):limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
+          records:content?(user.records||[]).filter(r=>r.kind==='Project'&&ids.has(r.leadId)):limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
       }
       if(role==='Viewer'||((limited&&!content)&&action!=='lead'&&action!=='contact'&&action!=='staff')||(content&&action!=='lead'&&action!=='contact'&&action!=='staff'&&action!=='record')||(action==='member'&&!self))return send(403)
       if(workspaceId!==owner||revision!==user.revision)return send(409)
-      const event=({voiceKey:'Call integration changed',staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
+      const event=({invite:'Teammate invited',voiceKey:'Call integration changed',staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
       const log=audit(event,self?user.person:member.name)
       const commit=async(fields,response)=>{
         const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
@@ -293,6 +323,11 @@ module.exports = async (req,res) => {
         return commit({delivery},{delivery:self?delivery:delivery.map(x=>({...x,account:!!x.account}))})
       }
       if(action==='staff'){
+        if(content&&input.staff?.kind==='task'){
+          const {id,status}=input.staff
+          if(!user.tasks?.some(t=>t.id===id&&t.who===actor))return send(403)
+          input.staff={kind:'task',id,status}
+        }
         let patch
         try{patch=staffChange(user,actor,role,owner,input.staff,new Date().toISOString(),randomBytes(16).toString('hex'))}
         catch(e){if(['400','403','409','422'].includes(e.message))return send(Number(e.message));throw e}
@@ -328,7 +363,7 @@ module.exports = async (req,res) => {
         const base=/^(localhost|127\.0\.0\.1)(:\\d+)?$/i.test(host)?'http://'+host:'https://'+host
         const link=base+'/invite.html?token='+encodeURIComponent(token)+'&email='+encodeURIComponent(email)
         const sent=await notify(email,'You’re invited to your AlphaDevs CRM workspace',
-          'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\\n\\nAccept your invitation and create your login:\\n'+link+'\\n\\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
+          'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\n\nAccept your invitation and create your login:\n'+link+'\n\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
         if(!sent)return send(503)
         const now=new Date()
         const invites=(user.invites||[]).filter(x=>new Date(x.expires)>now&&x.email!==email)
@@ -375,7 +410,8 @@ module.exports = async (req,res) => {
         return commit({expenses:list.filter(e=>e.id!==expense.id).concat(expense)},{expense})
       }
       if(action==='record'){
-        if(content&&input.record?.kind!=='Project')return send(403)
+        if(content&&(input.record?.kind!=='Project'||!leads.some(l=>
+          l.id===input.record.leadId&&l.assignee===actor&&!l.archived)))return send(403)
         const records=user.records||[]
         let record
         try{record=salesRecord(input.record,leads,records,randomBytes(16).toString('hex'),new Date(Date.now()+19800000).toISOString().slice(0,10))}
