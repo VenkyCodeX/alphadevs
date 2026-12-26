@@ -38,9 +38,9 @@ function pickPeople(selected,editing){
   const members=roster().filter(p=>!team.value||p.role===team.value)
   for(const p of members){
    const label=el('label','','assigneeChoice'),check=el('input'),text=el('span',p.name+' · '+p.role)
-   check.type='checkbox';check.name='assignee';check.value=p.id;check.dataset.assignee='1'
+   check.type=editing?'radio':'checkbox';check.name=editing?'assignee-single':'assignee';check.value=p.id;check.dataset.assignee='1'
    check.checked=selectedIds.has(p.id)
-   check.onchange=()=>check.checked?selectedIds.add(p.id):selectedIds.delete(p.id)
+   check.onchange=()=>{if(editing){selectedIds.clear();selectedIds.add(p.id)}else if(check.checked)selectedIds.add(p.id);else selectedIds.delete(p.id)}
    label.append(check,text);list.append(label)
   }
   if(!members.length)list.append(el('small','No employees found in this team.'))
