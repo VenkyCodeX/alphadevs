@@ -24,7 +24,7 @@ function rawBody(req){
  })
 }
 function digits(value){
- return String(value||'').replace(/\\D/g,'').replace(/^00/,'')
+ return String(value||'').replace(/\D/g,'').replace(/^00/,'')
 }
 function samePhone(a,b){
  const x=digits(a),y=digits(b)
