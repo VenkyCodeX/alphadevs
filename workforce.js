@@ -5,7 +5,7 @@ function staffChange(db,actor,role,owner,cmd,now,id){
  const today=new Date(Date.parse(now)+19800000).toISOString().slice(0,10)
  const eligible=key=>key===owner||team.some(m=>m.id===key&&m.role!=='Viewer')
  if(role==='Viewer'||!cmd)deny()
- const {kind,who,status,due,title,month,target,rate}=cmd
+ const {kind,who,whos,status,due,title,month,target,rate}=cmd
  if(kind==='clock'){
   const active=shifts.find(s=>s.who===actor&&!s.end)
   if(cmd.mode==='out'&&active)return {shifts:shifts.map(s=>s===active?{...s,end:now}:s)}
