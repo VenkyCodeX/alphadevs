@@ -64,7 +64,7 @@ async function init() {
       sessions.createIndex({expires: 1}, {expireAfterSeconds: 0}),
       limits.createIndex({expires: 1}, {expireAfterSeconds: 0})
     ])
-    return {users,sessions,limits,snapshots}
+    return {users,sessions,limits,snapshots,db}
   } catch (err) {
     await client.close()
     throw err
@@ -108,7 +108,8 @@ module.exports = async (req,res) => {
   if(req.headers.origin!=='https://'+req.headers.host || req.headers['x-alphadevs']!=='crm' ||
      !/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403)
   const input=req.body||{}
-  if(Buffer.byteLength(JSON.stringify(input))>24000)return send(413)
+  const upload=input.action==='teamChat'&&input.op==='post'&&input.file
+  if(Buffer.byteLength(JSON.stringify(input))>(upload?4250000:24000))return send(413)
   const {action, password, rows, revision, workspaceId}=input
   const clientId=process.env.GOOGLE_CLIENT_ID
   if(action==='providers')return send(200,{google:clientId||null,mail:configured()&&!!mongoUri,staging,available:!!mongoUri})
@@ -117,7 +118,7 @@ module.exports = async (req,res) => {
   const sid=raw && digest(raw)
   try {
     pending ||= init().catch(err=>{pending=null;throw err})
-    const {users,sessions,limits,snapshots}=await pending
+    const {users,sessions,limits,snapshots,db}=await pending
     if(action==='acceptInvite'){
       const token=typeof input.token==='string'?input.token.trim():''
       const person=typeof input.person==='string'?input.person.trim():''
@@ -247,6 +248,21 @@ module.exports = async (req,res) => {
       if(home===actor||workspaceId===actor||action==='save')return send(403)
       // Legacy login only needs a session check. Never load the personal board here.
       if(action==='load')return send(200,{person:identity.person,workspaceId:home})
+    }
+    if(action==='teamChat'){
+      if(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)||input.actor!==actor)return send(403)
+      const self=!home&&workspaceId===actor
+      const workspace=await users.findOne({_id:new ObjectId(workspaceId),...(self?{}:{'team.id':actor})},
+        {projection:{person:1,team:1}})
+      if(!workspace)return send(403)
+      const members=[{id:workspaceId,name:workspace.person,role:'Owner'}]
+      for(const m of workspace.team||[]){
+        if(staffRoles.includes(m.role))members.push({id:m.id,name:m.name,role:m.role})
+      }
+      const sender=members.find(m=>m.id===actor)
+      if(!sender)return send(403)
+      return await require('../team-chat.js')({db,input,room:workspaceId,sender,members,send,
+        allow:(key,max)=>allowed(limits,'chat:'+actor+':'+key,max)})
     }
     if(['security','endSessions','sendCode','confirmCode','snapshot','restoreSnapshot'].includes(action))return await securityActions({users,limits,snapshots,input,session,send,allowed,setCookie})
     if(action==='portals'){
