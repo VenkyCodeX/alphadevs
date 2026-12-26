@@ -151,3 +151,10 @@ function conversation(target,l){
   target.append(line)
  }
 }
+
+function openInboxForLead(id){
+ const lead=state?.leads?.find(l=>l.id===id)
+ if(!lead)return
+ chosen=id;queueMode='All';inboxTerm=''
+ go('Inbox')
+}
