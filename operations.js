@@ -99,7 +99,7 @@ function opsView(){
  q('#reports').replaceChildren();q('#period').hidden=team
  q('#add').lastChild.textContent=team?'Invite teammate':'Add expense'
  if(team){
-  q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Invite teammates by email. They will create their account and join this workspace after accepting.'
+  q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Invite teammates by email. They can sign in or create an account to join.'
   const active=state.leads.filter(x=>!x.archived)
   cards([['Team size',state.team.length+1,'Including owner'],['Assigned',active.filter(x=>x.assignee).length,'Active lead records'],['Unassigned',active.filter(x=>!x.assignee).length,'Assign from Leads → Edit']])
   const group=panel('Workspace members')
@@ -191,6 +191,20 @@ async function updateOps(action,body){
  const result=await api({action,[action]:body,workspaceId:state.workspaceId,revision:state.revision})
  state.revision=result.revision;return result
 }
+async function inviteTeammate(email,role){
+ const {workspaceId,actor}=state
+ email=email.trim().toLowerCase()
+ for(let attempt=0;attempt<2;attempt++){
+  if(state.team.some(m=>m.email?.toLowerCase()===email))throw Error('This person is already on the team. Use Edit role in the team list.')
+  try{return await updateOps('invite',{email,role})}
+  catch(err){
+   if(err.code!=='STALE'||attempt)throw err
+   const latest=await api({action:'dashboard',workspaceId})
+   if(latest.actor!==actor||latest.workspaceId!==workspaceId||latest.role!=='Owner')throw Error('Workspace access changed. Sign in again.')
+   state=latest;configureOps();render()
+  }
+ }
+}
 function memberForm(m,remove=false){
  const show=opDialog(remove?'Remove '+m.name+'?':m?'Edit role · '+m.name:'Invite teammate')
  if(remove)q('#opFields').append(el('p','Access will be revoked and their leads will become unassigned. The account and records will remain.','wide'))
@@ -199,7 +213,7 @@ function memberForm(m,remove=false){
    if(demo)opField('Sample name','name','','text',50)
    else{
     opField('Teammate email','email','','email',180)
-    q('#opFields').append(el('p','An invitation email will be sent. They will create their name and password, then their account will be added to this team automatically.','wide'))
+    q('#opFields').append(el('p','New teammates create a login. Existing users sign in and accept the invitation with this email.','wide'))
    }
   }
   const select=opField('Role','role',m?.role||'Viewer',['Viewer','Sales','Manager',contentRole]),hint=el('p','','wide')
@@ -213,7 +227,7 @@ function memberForm(m,remove=false){
    state.team=state.team.filter(x=>x.id!==id)
    if(!remove)state.team.push({id,name:m?.name||values.name.trim(),role:values.role})
   }else if(!m&&!remove){
-   await updateOps('invite',{email:values.email,role:values.role})
+   await inviteTeammate(values.email,values.role)
    configureOps();toast('Invitation sent to '+values.email)
    return
   }else state.team=(await updateOps('member',{...values,id,remove})).team
