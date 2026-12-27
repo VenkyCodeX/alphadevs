@@ -54,6 +54,14 @@ const size=10
 async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
+ if(res.status===402){
+  const data=await res.json()
+  if(data.code==='TEAM_EXPIRED'){
+   q('#app').hidden=true;q('#loading').hidden=false
+   q('#loading').textContent='This workspace is paused. Ask the business owner to renew the CRM plan.'
+  }else location.replace('/register')
+  throw Error('Workspace access is paused.')
+ }
  if(res.status===403&&data.action==='pulse')location.replace('workspace.html')
  if(!res.ok&&data.action==='invite'){
   const {code}=await res.json().catch(()=>({}))
@@ -224,7 +232,8 @@ async function start(){
   if(demo&&location.hash==='#delivery')view='Delivery'
   if(demo&&location.hash==='#workforce')view='Workforce'
   render();q('#loading').hidden=true;q('#app').hidden=false
- }catch{
+ }catch(err){
+  if(err.message==='Workspace access is paused.')return
   q('#loading').textContent='Could not open this workspace. '
   const link=el('a','Open my workspace');link.href='login.html';q('#loading').append(link)
  }
