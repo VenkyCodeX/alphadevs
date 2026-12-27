@@ -242,6 +242,22 @@ module.exports = async (req,res) => {
       team:{$slice:1},audit:{$elemMatch:{event:'Account created'}}
     }})
     if(!identity||(identity.sessionKey||null)!==(session.sessionKey||null))return send(401)
+    if(action==='joinInvite'){
+      // An existing login must match the recipient AND present the one-use invitation.
+      if(typeof input.token!=='string'||!/^[A-Za-z0-9_-]{32,100}$/.test(input.token))return send(400)
+      const tokenHash=digest(input.token),email=identity.email
+      const owner=await users.findOne({'invites.tokenHash':tokenHash},{projection:{invites:1}})
+      const invitation=owner?.invites?.find(i=>i.tokenHash===tokenHash&&new Date(i.expires)>new Date())
+      if(!invitation||!staffRoles.includes(invitation.role))return send(400)
+      if(!email||invitation.email!==email||String(owner._id)===String(identity._id))return send(403)
+      const member={id:String(identity._id),name:identity.person,email,role:invitation.role}
+      const linked=await users.updateOne({_id:owner._id,'team.49':{$exists:false},
+        'team.email':{$ne:email},'team.id':{$ne:member.id},
+        invites:{$elemMatch:{tokenHash,email,role:member.role,expires:{$gt:new Date()}}}},
+        {$push:{team:member,...audit('Teammate accepted',member.name)},$pull:{invites:{tokenHash}},$inc:{revision:1}})
+      if(!linked.matchedCount)return send(409)
+      return send(200,{workspaceId:String(owner._id)})
+    }
     const home=await invitedWorkspace(users,identity)
     const actor=String(session.owner)
     if(home){
@@ -309,7 +325,7 @@ module.exports = async (req,res) => {
           records:content?(user.records||[]).filter(r=>r.kind==='Project'&&ids.has(r.leadId)):limited?[]:user.records||[],expenses:limited?[]:user.expenses||[]})
       }
       if(role==='Viewer'||((limited&&!content)&&action!=='lead'&&action!=='contact'&&action!=='staff')||(content&&action!=='lead'&&action!=='contact'&&action!=='staff'&&action!=='record')||(action==='member'&&!self))return send(403)
-      if(workspaceId!==owner||revision!==user.revision)return send(409)
+      if(workspaceId!==owner||revision!==user.revision)return send(409,action==='invite'?{code:'STALE'}:{})
       const event=({invite:'Teammate invited',voiceKey:'Call integration changed',staff:'Workforce updated',member:'Team access changed',delivery:'Client delivery updated',contact:'Conversation logged',expense:'Expenses updated',record:'Sales record updated',lead:'Lead updated'})[action]
       const log=audit(event,self?user.person:member.name)
       const commit=async(fields,response)=>{
@@ -369,22 +385,34 @@ module.exports = async (req,res) => {
         const inviteRole=i.role
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||
            !['Manager','Sales','Viewer',contentRole].includes(inviteRole))return send(400)
+        if(email===String(user.email||'').toLowerCase())return send(409,{code:'SELF'})
+        if(team.some(x=>x.email?.toLowerCase()===email))return send(409,{code:'MEMBER'})
+        if(team.length>=50)return send(422)
         if(!configured())return send(503)
         if(!await allowed(limits,'invite:'+actor+':'+email,3))return send(429)
-        if(email===String(user.email||'').toLowerCase()||team.some(x=>x.email===email))return send(409)
-        if(team.length>=50)return send(422)
-        if(await users.findOne({email},{projection:{_id:1}}))return send(409)
+        const existing=await users.findOne({email},{projection:{_id:1}})
+        if(existing&&team.some(x=>x.id===String(existing._id)))return send(409,{code:'MEMBER'})
         const token=randomBytes(32).toString('base64url')
         const host=String(req.headers.host||'www.alphadevs.in')
         const base=/^(localhost|127\.0\.0\.1)(:\\d+)?$/i.test(host)?'http://'+host:'https://'+host
         const link=base+'/invite.html?token='+encodeURIComponent(token)+'&email='+encodeURIComponent(email)
-        const sent=await notify(email,'You’re invited to your AlphaDevs CRM workspace',
-          'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\n\nAccept your invitation and create your login:\n'+link+'\n\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
-        if(!sent)return send(503)
         const now=new Date()
+        const tokenHash=digest(token)
         const invites=(user.invites||[]).filter(x=>new Date(x.expires)>now&&x.email!==email)
-        invites.push({email,role:inviteRole,tokenHash:digest(token),created:now,expires:new Date(Date.now()+48*3600000)})
-        return commit({invites},{invited:email})
+        invites.push({email,role:inviteRole,tokenHash,created:now,expires:new Date(Date.now()+48*3600000)})
+        // Reserve before delivery. Only STALE is safe to retry without sending twice.
+        const saved=await users.updateOne({...query,revision},{$set:{invites},$inc:{revision:1},$push:log})
+        if(!saved.matchedCount)return send(409,{code:'STALE'})
+        const sent=await notify(email,'You’re invited to your AlphaDevs CRM workspace',
+          'You have been invited by '+user.person+' to join '+user.business+' as '+inviteRole+'.\n\n'+
+          (existing?'Sign in with your existing account and accept the invitation:\n'+link+'&existing=1':
+            'Accept your invitation and create your login:\n'+link)+
+          '\n\nThis invitation expires in 48 hours. If you were not expecting it, you can ignore this email.')
+        if(!sent){
+          await users.updateOne({...query,'invites.tokenHash':tokenHash},{$pull:{invites:{tokenHash}},$inc:{revision:1}})
+          return send(503,{code:'DELIVERY_FAILED'})
+        }
+        return send(200,{invited:email,revision:revision+1})
       }
       if(action==='member'){
         const m=input.member
