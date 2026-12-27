@@ -33,3 +33,56 @@ if (require.main === module) {
   build(root)
 }
 module.exports = {cleanLinks, build}
+
+// One-off Preview build check. Isolated test identities and in-memory records only.
+// The live API and all real data stores are deliberately outside this test.
+if (require.main === module && process.env.VERCEL_ENV === 'preview' &&
+    process.env.VERCEL_GIT_COMMIT_REF === 'feature/sarvam-crm-1221') {
+  async function checkOrder() {
+    const {randomBytes,createHash} = require('node:crypto')
+    const assert = require('node:assert/strict')
+    const {signup} = require('../crm-billing.js')
+    if (!process.env.RAZORPAY_KEY_ID?.startsWith('rzp_test_') || !process.env.RAZORPAY_KEY_SECRET) {
+      console.log('CRM_TEST_MODE_UNAVAILABLE')
+      return
+    }
+    console.log('CRM_TEST_MODE_CONFIRMED')
+    const founder = randomBytes(12).toString('hex')
+    const email = randomBytes(12).toString('hex')+'@example.invalid'
+    const ticket = randomBytes(32).toString('hex')
+    const digest = s => createHash('sha256').update(s).digest('hex')
+    const sessions = {findOne: async q => q._id===digest(ticket)&&q.address===digest('billing|'+email)?{}:null}
+    let row
+    const orders = {
+      findOne: async q => row?._id===q._id?row:null,
+      insertOne: async v => {row=v},
+      updateOne: async (q,u) => {
+        assert(q.lock===row.lock)
+        Object.assign(row,u.$set)
+        return {matchedCount:1}
+      },
+      deleteOne: async () => {row=null}
+    }
+    const ctx = {
+      users:{findOne: async q => q._id?.id===founder?{_id:founder}:null},
+      db:{collection: name=>({crm_billing_orders:orders,crm_billing_sessions:sessions})[name]},
+      allowed:async()=>true, digest, ObjectId:class {constructor(id){this.id=id}},
+      configured:()=>true, passwordHash:async()=>randomBytes(32),
+      send:(status,result)=>{assert.equal(status,200);return result}
+    }
+    const prev=process.env.CRM_FOUNDER_ID
+    try {
+      process.env.CRM_FOUNDER_ID=founder
+      const place = await signup({...ctx,input:{action:'billingOrder',email,ticket,person:'Test',business:'Test CRM',password:randomBytes(20).toString('hex')}})
+      assert(place.state==='checkout' && place.amount===299900 && place.currency==='INR' && place.order===row.order)
+      console.log('CRM_SANDBOX_ORDER_CREATED_INR_2999')
+      const result=await signup({...ctx,input:{action:'billingCheck',email,ticket}})
+      assert(result.state==='checkout' && result.order===place.order)
+      console.log('CRM_SANDBOX_UNPAID_CHECK_PASSED')
+    } finally {
+      if(prev===undefined)delete process.env.CRM_FOUNDER_ID
+      else process.env.CRM_FOUNDER_ID=prev
+    }
+  }
+  checkOrder().catch(()=>{console.log('CRM_SANDBOX_CHECK_FAILED');process.exitCode=1})
+}
