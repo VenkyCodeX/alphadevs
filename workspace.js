@@ -55,6 +55,19 @@ async function api(data){
  const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(20000)})
  if(res.status===401){location.replace('login.html');throw Error('Sign in again.')}
  if(res.status===403&&data.action==='pulse')location.replace('workspace.html')
+ if(!res.ok&&data.action==='invite'){
+  const {code}=await res.json().catch(()=>({}))
+  const reason={
+   SELF:'This is your own account. Enter a teammate’s email.',
+   MEMBER:'This person is already on the team. Use Edit role in the team list.',
+   STALE:'The team changed while you were inviting. Review the email and role, then try again.',
+   DELIVERY_FAILED:'Email delivery failed. Try sending the invitation again.'
+  }[code]
+  const fallback={400:'Check the email and role.',403:'Only the workspace owner can invite teammates.',
+   409:'Check whether this person is already a member before sending another invitation.',
+   422:'The team has reached its 50-member limit.',429:'Too many invitation attempts. Wait 15 minutes before trying again.'}
+  throw Object.assign(Error(reason||fallback[res.status]||'Could not confirm delivery. Check with the recipient before retrying.'),{code})
+ }
  if(!res.ok)throw Error(({403:'Access denied. Refresh or switch to your own workspace.',404:'Account not found. Check the account ID and email.',429:'Too many attempts. Please try again later.',400:view==='Security'?'Check your confirmation or request a fresh code.':'Check the lead details, including phone and email.',409:'Workspace changed. Reload before editing again.',422:'Workspace limit reached (2,000 records).'})[res.status]||'Workspace unavailable. Reload to check your changes.')
  return res.json()
 }
