@@ -102,6 +102,14 @@ function opsView(){
   q('#subtitle').textContent=demo?'Switch roles above to try each teammate’s view.':'Invite teammates by email. They can sign in or create an account to join.'
   const active=state.leads.filter(x=>!x.archived)
   cards([['Team size',state.team.length+1,'Including owner'],['Assigned',active.filter(x=>x.assignee).length,'Active lead records'],['Unassigned',active.filter(x=>!x.assignee).length,'Assign from Leads → Edit']])
+  if(state.founder&&!demo)loadApprovals(panel('CRM approvals'))
+  if(state.paidUntil&&!demo){
+   const plan=panel('CRM subscription')
+   const link=el('a','Renew or check payment');link.href='/register'
+   const row=el('div','','entry')
+   row.append(el('span','Active until '+new Date(state.paidUntil).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST'),link)
+   plan.append(row)
+  }
   const group=panel('Workspace members')
   for(const m of [{name:state.person,role:'Owner',id:state.actor},...state.team]){
    const row=el('div','','entry'),info=el('div','','details'),actions=el('div','','buttons')
@@ -190,6 +198,32 @@ function opField(label,name,value='',type='text',max=100){
 async function updateOps(action,body){
  const result=await api({action,[action]:body,workspaceId:state.workspaceId,revision:state.revision})
  state.revision=result.revision;return result
+}
+async function loadApprovals(section){
+ const status=el('div','Loading payments…','entry'),space=state.workspaceId
+ section.append(status)
+ try{
+  const result=await api({action:'crmApplications',workspaceId:space})
+  if(!section.isConnected||space!==state.workspaceId)return
+  status.textContent=result.items.length?'Paid businesses awaiting approval':'No paid businesses waiting for approval.'
+  status.append(buttonFor('Refresh',()=>render()))
+  for(const item of result.items){
+   const row=el('div','','entry'),info=el('div','','details')
+   info.append(el('strong',item.business),el('p',item.name+' · '+item.email))
+   const receipt=el('div','','details')
+   receipt.append(el('strong','₹2,999 paid · '+date(item.paidAt.slice(0,10))),el('p',item.payment))
+   const button=buttonFor('Approve CRM access',async()=>{
+    if(button.disabled||!confirm('Approve a separate CRM workspace for '+item.business+' ('+item.email+')? Their first month starts now.'))return
+    button.disabled=true
+    try{
+     const saved=await api({action:'approveCRM',workspaceId:space,id:item.id})
+     toast(saved.emailed?'Access approved and email sent.':'Approved. Email delivery could not be confirmed.')
+     render()
+    }catch{button.disabled=false;toast('Could not confirm approval. Refresh and verify the payment before retrying.')}
+   })
+   row.append(info,receipt,button);section.append(row)
+  }
+ }catch{status.textContent='Could not load approval requests.';status.append(buttonFor('Retry',()=>render()))}
 }
 async function inviteTeammate(email,role){
  const {workspaceId,actor}=state
