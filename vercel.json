@@ -1,1 +1,4 @@
-{"rewrites":[{"source":"/book-meeting","destination":"/book-meeting.html"}]}
+{
+  "cleanUrls": true,
+  "buildCommand": "node scripts/clean-links.cjs"
+}
