@@ -1,7 +1,7 @@
 'use strict'
 const {createHmac, randomBytes, randomInt, timingSafeEqual}=require('node:crypto')
 const amount=299900,currency='INR',day=86400000
-const actions=['crmPlan','billingCode','billingVerify','billingOrder','billingCheck']
+const actions=['crmPlan','billingCode','billingVerify','billingOrder','billingCheck','billingPayment']
 const isFounder=id=>/^[a-f0-9]{24}$/.test(id)&&id===process.env.CRM_FOUNDER_ID
 const active=user=>user.crmLicense===undefined||
  (user.crmLicense?.status==='active'&&new Date(user.crmLicense.until)>new Date())
@@ -22,29 +22,46 @@ function credentials(){
  if(!key?.startsWith(prefix)||!secret)return null
  return {key,secret}
 }
-async function gateway(path,body){
+const Razorpay=require('razorpay')
+class GatewayError extends Error {}
+async function gateway(request){
  const {key,secret}=credentials()
- const response=await fetch('https://api.razorpay.com/v1/'+path,{
-  method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(6500),
-  headers:{Authorization:'Basic '+Buffer.from(key+':'+secret).toString('base64'),'Content-Type':'application/json'},
-  body:body?JSON.stringify(body):undefined
- })
- if(!response.ok)throw Error('Payment service unavailable')
- return response.json()
+ const client=new Razorpay({key_id:key,key_secret:secret})
+ Object.assign(client.api.rq.defaults,{timeout:6500,maxRedirects:0})
+ try{return await request(client)}
+ catch(err){
+  const error=new GatewayError()
+  error.status=err?.statusCode===401?401:500
+  throw error
+ }
+}
+function withPaymentErrors(handler){
+ return async ctx=>{
+  try{return await handler(ctx)}
+  catch(err){
+   if(!(err instanceof GatewayError))throw err
+   return ctx.send(err.status||500,{code:'PAYMENT_SERVICE'})
+  }
+ }
+}
+function validSignature(order,payment){
+ if(!payment||!validId(order,'order'))return false
+ const {razorpay_order_id:id,razorpay_payment_id:pid,razorpay_signature:sig}=payment
+ if(id!==order||!validId(pid,'pay')||typeof sig!=='string'||!/^[a-f0-9]{64}$/.test(sig))return false
+ const expected=createHmac('sha256',credentials().secret).update(order+'|'+pid).digest()
+ return timingSafeEqual(expected,Buffer.from(sig,'hex'))
 }
 const captured=(p,order)=>validId(p?.id,'pay')&&p.order_id===order&&p.amount===amount&&p.currency===currency&&
  p.status==='captured'&&p.captured===true&&p.amount_refunded===0&&!p.refund_status
 async function verify(order,input){
  if(input.payment){
-  const {razorpay_order_id:id,razorpay_payment_id:pid,razorpay_signature:sig}=input.payment
-  if(id!==order||!validId(pid,'pay')||typeof sig!=='string'||!/^[a-f0-9]{64}$/.test(sig))return false
-  const expected=createHmac('sha256',credentials().secret).update(order+'|'+pid).digest()
-  if(!timingSafeEqual(expected,Buffer.from(sig,'hex')))return false
-  const p=await gateway('payments/'+pid)
+  if(!validSignature(order,input.payment))return false
+  const pid=input.payment.razorpay_payment_id
+  const p=await gateway(client=>client.payments.fetch(pid))
   return p.id===pid&&captured(p,order)?p:null
  }
  // Recovery after the checkout tab closed. Use only the server's stored order.
- const list=await gateway('orders/'+order+'/payments')
+ const list=await gateway(client=>client.orders.fetchPayments(order))
  return list.items?.find(p=>captured(p,order))||null
 }
 async function signup(ctx){
@@ -54,6 +71,16 @@ async function signup(ctx){
   {_id:new ObjectId(founder),teamWorkspace:{$exists:false},crmLicense:{$exists:false}},{projection:{_id:1}}))
  if(action==='crmPlan')return send(200,{amount,currency,ready})
  if(!ready)return send(503,{code:'OFFLINE'})
+ // Price and currency come from the plan, never from browser input.
+ if(action==='billingOrder'){
+  const requested=input.amount===undefined?amount:input.amount
+  if(!Number.isSafeInteger(requested)||requested<100||requested!==amount||
+     (input.currency!==undefined&&input.currency!==currency))return send(400)
+ }
+ const callback=action==='billingPayment'||Object.hasOwn(input,'payment')
+ if(callback&&(!['billingPayment','billingCheck'].includes(action)||!input.payment||
+    !validId(input.payment.razorpay_order_id,'order')||!validId(input.payment.razorpay_payment_id,'pay')||
+    typeof input.payment.razorpay_signature!=='string'))return send(400)
  const email=typeof input.email==='string'?input.email.toLowerCase().trim():''
  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(400)
  const sessions=db.collection('crm_billing_sessions'),orders=db.collection('crm_billing_orders')
@@ -83,13 +110,20 @@ async function signup(ctx){
  if(!await allowed(limits,'bill-check:'+address,60))return send(429)
  const user=await users.findOne({email},{projection:{crmLicense:1}})
  const plan=user?.crmLicense
- if(user&&!plan)return send(200,{state:'existing'})
- if(plan?.status==='pending')return send(200,{state:'pending'})
+ const pending=plan?.status==='pending'
+ const current=plan?.status==='active'&&new Date(plan.until)>new Date(Date.now()+7*day)
+ // Only an exact, signed replay can acknowledge an already applied payment.
+ if(callback&&(pending||current)){
+  if(plan.payment!==input.payment.razorpay_payment_id||!validSignature(plan.order,input.payment))return send(400)
+ }
+ if(user&&!plan)return callback?send(400):send(200,{state:'existing'})
+ if(pending)return send(200,{state:'pending'})
  if(plan&&plan.status!=='active')return send(403)
- if(plan&&new Date(plan.until)>new Date(Date.now()+7*day))return send(200,{state:'active',until:plan.until})
+ if(current)return send(200,{state:'active',until:plan.until})
  const cycle=plan?String(user._id)+'|'+new Date(plan.until).toISOString():'initial'
  const _id=digest(address+'|'+cycle)
  let row=await orders.findOne({_id})
+ if(callback&&!row?.order)return send(400)
  if(!row?.order){
   if(action!=='billingOrder')return send(200,{state:plan?'renew':'new',until:plan?.until})
   const person=typeof input.person==='string'?input.person.trim():'',business=typeof input.business==='string'?input.business.trim():''
@@ -111,8 +145,8 @@ async function signup(ctx){
     Object.assign(details,{person,business,salt,hash:(await passwordHash(input.password,salt)).toString('hex')})
    }
    const receipt='crm_'+_id.slice(0,32)
-   const created=await gateway('orders',{amount,currency,receipt})
-   if(!validId(created.id,'order')||created.amount!==amount||created.currency!==currency||created.receipt!==receipt)throw Error('Order mismatch')
+   const created=await gateway(client=>client.orders.create({amount,currency,receipt}))
+   if(!validId(created.id,'order')||created.amount!==amount||created.currency!==currency||created.receipt!==receipt)throw new GatewayError()
    row={order:created.id,details,receipt,key:keys.key,amount,currency}
    if(!(await orders.updateOne({_id,lock},{$set:row,$unset:{lock:1}})).matchedCount)return send(409)
   }catch(err){await orders.deleteOne({_id,lock});throw err}
@@ -146,7 +180,7 @@ async function signup(ctx){
   }
   if(input.payment)return send(202,{state:'processing'})
  }
- return send(200,{state:'checkout',order:row.order,amount,currency,key:keys.key,renewal:!!plan})
+ return send(200,{state:'checkout',order_id:row.order,order:row.order,amount,currency,key:keys.key,renewal:!!plan})
 }
 async function admin({input,users,send,actor,notify,ObjectId}){
  if(!isFounder(actor))return send(403)
@@ -162,7 +196,7 @@ async function admin({input,users,send,actor,notify,ObjectId}){
  if(!entry)return send(409)
  const {order,payment}=entry.crmLicense
  if(!credentials()||!validId(payment,'pay')||!validId(order,'order'))return send(503)
- const receipt=await gateway('payments/'+payment)
+ const receipt=await gateway(client=>client.payments.fetch(payment))
  if(receipt.id!==payment||!captured(receipt,order))return send(422)
  const now=new Date(),until=nextMonth(now)
  const done=await users.updateOne({...filter,'crmLicense.payment':payment},
@@ -171,4 +205,4 @@ async function admin({input,users,send,actor,notify,ObjectId}){
  const emailed=await notify(entry.email,'CRM access approved','Your subscription is active. Sign in at https://www.alphadevs.in/login with the email and password you used for checkout.')
  return send(200,{until,emailed})
 }
-module.exports={actions,signup,admin,active,isFounder,reason,nextMonth}
+module.exports={actions,signup:withPaymentErrors(signup),admin:withPaymentErrors(admin),active,isFounder,reason,nextMonth}

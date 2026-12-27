@@ -23,6 +23,9 @@
   const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},
    body:JSON.stringify({action,email:email.value.trim(),ticket,...values}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(25000)})
   if(!res.ok){
+   const error=await res.json().catch(()=>({}))
+   if(error?.code==='PAYMENT_SERVICE'||res.status===500)throw Error('Razorpay is unavailable. If debited, check payment status before retrying.')
+   if(action==='billingPayment'&&res.status===400)throw Error('Payment verification failed. Check payment status before retrying.')
    if(res.status===401&&phase!=='code'){
     ticket='';step('email','Verify email to continue')
    }
@@ -66,14 +69,21 @@
  }
  async function pay(){
   await loadRazorpay()
-  const {amount,currency,key,order}=checkout
-  if(amount!==299900||currency!=='INR')throw Error('Plan details changed. Refresh to continue.')
+  const {amount,currency,key,order_id:order}=checkout
+  let failed=false
+  if(!order||amount!==299900||currency!=='INR')throw Error('Plan details changed. Refresh to continue.')
   const gateway=new window.Razorpay({key,amount,currency,order_id:order,name:'AlphaDevs',
    description:'Business CRM · 1 month',prefill:{email:email.value.trim()},theme:{color:'#3252cc'},
    handler:payment=>{
+    if(phase!=='pay')return
     step('processing','','Verifying payment…')
-    run(async()=>show(await request('billingCheck',{payment})))
-   },modal:{ondismiss:()=>{if(phase==='pay')output.textContent='Checkout closed. If money was debited, check payment status.'}}})
+    run(async()=>show(await request('billingPayment',{payment})))
+   },modal:{ondismiss:()=>{if(!failed&&phase==='pay')output.textContent='Checkout closed. If money was debited, check payment status.'}}})
+  gateway.on('payment.failed',()=>{
+   if(phase!=='pay')return
+   failed=true
+   output.textContent='Payment failed. Retry in Razorpay or close it and check payment status before trying again.'
+  })
   gateway.open()
  }
  check.onclick=()=>run(async()=>show(await request('billingCheck')))
@@ -97,6 +107,7 @@
    }else if(phase==='new'||phase==='renew'){
     const values=phase==='new'?{person:fields.person.value,business:fields.business.value,password:fields.password.value}:{}
     show(await request('billingOrder',values))
+    if(phase==='pay')await pay()
    }else if(phase==='pay')await pay()
   })
  }

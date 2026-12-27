@@ -1,1 +1,12 @@
-{"name":"alphadevs-site","private":true,"dependencies":{"mongodb":"^6.17.0","google-auth-library":"^10.0.0"}}
+{
+  "name": "alphadevs-site",
+  "private": true,
+  "dependencies": {
+    "google-auth-library": "^10.0.0",
+    "mongodb": "^6.17.0",
+    "razorpay": "^2.9.9"
+  },
+  "scripts": {
+    "test:checkout": "node tests/standard-checkout.cjs && node tests/checkout-ui.cjs"
+  }
+}

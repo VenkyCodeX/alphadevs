@@ -22,3 +22,9 @@ desktop.ini
 # Temp
 *.tmp
 ')\
+
+# Local secrets and dependencies
+.env
+.env.*
+!.env.example
+node_modules/
