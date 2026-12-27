@@ -1,4 +1,5 @@
 {
   "cleanUrls": true,
-  "buildCommand": "node scripts/clean-links.cjs"
+  "buildCommand": "node scripts/clean-links.cjs",
+  "outputDirectory": "."
 }
