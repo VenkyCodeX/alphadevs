@@ -22,11 +22,15 @@
    return value
  }
 
- const form=q('#credentials'),signup=Boolean(form.elements.business)
+ const form=q('#credentials')
  const submit=form.querySelector('[type=submit]'),out=form.querySelector('output')
  const request=window.accountRequest=async data=>{
    const res=await fetch('/api/account',{method:'POST',headers:{'Content-Type':'application/json','X-AlphaDevs':'crm'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000),redirect:'error'})
-   if(!res.ok&&data.action.startsWith('google'))throw error(({404:'Create an account with Google first.',409:'This email already has a workspace. Use your original sign-in method.',429:'Please wait 15 minutes before trying again.'})[res.status]||'Google sign-in failed. Please try again.')
+   if(res.status===402){
+     const result=await res.json()
+     throw error(result.code==='PENDING_APPROVAL'?'Payment received. Your business is awaiting AlphaDevs approval.':'Your CRM plan has expired. Use the renewal link below.')
+   }
+   if(!res.ok&&data.action.startsWith('google'))throw error(({404:'No linked Google account. Sign in with your email or choose a business plan.',429:'Please wait 15 minutes before trying again.'})[res.status]||'Google sign-in failed. Please try again.')
    if(!res.ok)throw error(({400:'Check your details. Use a password of 12 to 128 characters.',401:'Email or password is incorrect.',409:'Unable to register this email. If you already have an account, log in.',429:'Too many attempts. Please wait 15 minutes and try again.'})[res.status]||'Account service unavailable. Please retry shortly.')
    return res.json()
  }
@@ -48,12 +52,11 @@
    event.preventDefault()
    submit.disabled=true
    hide()
-   out.textContent=signup?'Creating account…':'Signing in…'
+   out.textContent='Signing in…'
    try{
-     await request({...Object.fromEntries(new FormData(form)),action:signup?'register':'login'})
+     await request({...Object.fromEntries(new FormData(form)),action:'login'})
      form.reset()
-     if(signup)location.replace('login.html#created')
-     else{await restore();out.textContent=''}
+     await restore();out.textContent=''
    }catch(err){failure(err)}
    finally{submit.disabled=false}
  }
@@ -78,7 +81,7 @@
        submit.disabled=true
        out.textContent='Verifying your Google account…'
        try{
-         await request({action:signup?'googleRegister':'google',credential})
+         await request({action:'google',credential})
          form.reset()
          location.replace('login.html')
        }catch(err){failure(err);submit.disabled=false}
@@ -88,7 +91,6 @@
    document.head.append(script)
  }
  googleAccess().catch(()=>{})
- if(signup){submit.disabled=false;return}
  const reveal=q('#reveal')
  window.openLeadBoard=async({key,rows,revision})=>{
    hide()
