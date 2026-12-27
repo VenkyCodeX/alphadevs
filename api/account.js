@@ -2,6 +2,7 @@ const {audit,configured,notify,issue,resetDigest,securityActions}=require('../ac
 const {clientUpdate,portalData}=require('../delivery.js')
 const {staffChange,creditReceipt}=require('../workforce.js')
 const salesRecord=require('../sales.js')
+const billing=require('../crm-billing.js')
 const { MongoClient, ObjectId } = require('mongodb')
 const { randomBytes, createHash, scrypt, timingSafeEqual } = require('node:crypto')
 const derive = require('node:util').promisify(scrypt)
@@ -111,6 +112,8 @@ module.exports = async (req,res) => {
   const upload=input.action==='teamChat'&&input.op==='post'&&input.file
   if(Buffer.byteLength(JSON.stringify(input))>(upload?4250000:24000))return send(413)
   const {action, password, rows, revision, workspaceId}=input
+  // Only verified paid checkout or the invitation flow can create accounts.
+  if(action==='register'||action==='googleRegister')return send(402,{code:'PAID_SIGNUP'})
   const clientId=process.env.GOOGLE_CLIENT_ID
   if(action==='providers')return send(200,{google:clientId||null,mail:configured()&&!!mongoUri,staging,available:!!mongoUri})
   if(!mongoUri)return send(503)
@@ -119,6 +122,10 @@ module.exports = async (req,res) => {
   try {
     pending ||= init().catch(err=>{pending=null;throw err})
     const {users,sessions,limits,snapshots,db}=await pending
+    if(billing.actions.includes(action))return await billing.signup({
+      input,db,users,limits,allowed,send,passwordHash,audit,notify,configured,digest,ObjectId,
+      ip:req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
+    })
     if(action==='acceptInvite'){
       const token=typeof input.token==='string'?input.token.trim():''
       const person=typeof input.person==='string'?input.person.trim():''
@@ -128,9 +135,10 @@ module.exports = async (req,res) => {
          typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
       const tokenHash=digest(token),now=new Date()
       const owner=await users.findOne({'invites.tokenHash':tokenHash,'invites.expires':{$gt:now}},
-        {projection:{person:1,business:1,team:1,invites:1}})
+        {projection:{person:1,business:1,team:1,invites:1,crmLicense:1}})
       const invitation=owner?.invites?.find(x=>x.tokenHash===tokenHash&&new Date(x.expires)>now)
       if(!owner||!invitation||invitation.email!==email||!staffRoles.includes(invitation.role))return send(400)
+      if(!billing.active(owner))return send(402)
       if(await users.findOne({email},{projection:{_id:1}}))return send(409)
       const salt=randomBytes(16).toString('hex')
       const hash=(await passwordHash(password,salt)).toString('hex')
@@ -178,11 +186,11 @@ module.exports = async (req,res) => {
       setCookie('')
       return send(200)
     }
-    if(['login','register','google','googleRegister'].includes(action)){
+    if(action==='login'||action==='google'){
       let owner,sessionKey
       const ip=req.headers['x-real-ip']||req.socket?.remoteAddress||'unknown'
       if(!await allowed(limits,'ip:'+ip,60))return send(429)
-      if(action==='google'||action==='googleRegister'){
+      if(action==='google'){
         if(!clientId)return send(503)
         if(typeof input.credential!=='string'||input.credential.length>8192)return send(400)
         const {OAuth2Client}=require('google-auth-library')
@@ -193,60 +201,42 @@ module.exports = async (req,res) => {
         }catch{return send(401)}
         if(!profile?.email_verified||typeof profile.email!=='string'||typeof profile.sub!=='string'||!profile.sub)return send(401)
         const googleId=profile.sub
-        const existing=await users.findOne({googleId},{projection:{_id:1,sessionKey:1}})
-        if(existing){owner=existing._id;sessionKey=existing.sessionKey}
-        else{
-          if(action!=='googleRegister')return send(404)
-          const person=(profile.name||profile.email.split('@')[0]).slice(0,50)
-          try{
-            const added=await users.insertOne({person,business:person+"'s workspace",googleId,
-              email:profile.email.trim().toLowerCase(),created:new Date(),rows:[],revision:0})
-            owner=added.insertedId
-          }catch(err){if(err.code===11000)return send(409);throw err}
-        }
+        const existing=await users.findOne({googleId},{projection:{_id:1,sessionKey:1,crmLicense:1}})
+        if(!existing)return send(404)
+        if(!billing.active(existing))return send(402,{code:billing.reason(existing)})
+        owner=existing._id;sessionKey=existing.sessionKey
       }else{
-      const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
-      if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||
-        typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
-      if(!await allowed(limits,'email:'+email,12))return send(429)
-      if(action==='register'){
-        const {person,business}=input
-        if(typeof person!=='string'||!person.trim()||person.length>50||
-           typeof business!=='string'||!business.trim()||business.length>75)return send(400)
-        const salt=randomBytes(16).toString('hex')
-        const hash=(await passwordHash(password,salt)).toString('hex')
-        try{
-          const added=await users.insertOne({person:person.trim(),business:business.trim(),email,
-            salt,hash,created:new Date(),rows:[],revision:0})
-          owner=added.insertedId
-        }catch(err){if(err.code===11000)return send(409);throw err}
-      }else{
-        const user=await users.findOne({email},{projection:{salt:1,hash:1,sessionKey:1}})
+        const email=typeof input.email==='string'?input.email.trim().toLowerCase():''
+        if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||
+          typeof password!=='string'||password.length<12||password.length>128||!password.trim())return send(400)
+        if(!await allowed(limits,'email:'+email,12))return send(429)
+        const user=await users.findOne({email},{projection:{salt:1,hash:1,sessionKey:1,crmLicense:1}})
         const hash=await passwordHash(password,user?.salt||randomBytes(16).toString('hex'))
         if(!user?.hash||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return send(401)
+        if(!billing.active(user))return send(402,{code:billing.reason(user)})
         owner=user._id;sessionKey=user.sessionKey
       }
-      }
-      if(action==='register'&&configured())await issue(users,{_id:owner,email:input.email.trim().toLowerCase()},'verify')
       const token=randomBytes(32).toString('base64url')
       await sessions.insertOne({_id:digest(token),owner,sessionKey:sessionKey||null,expires:new Date(Date.now()+lifetime*1000)})
       if(sid)await sessions.deleteOne({_id:sid})
-      await users.updateOne({_id:owner},{$push:audit(action.toLowerCase().includes('register')?'Account created':'Signed in','Account owner')})
+      await users.updateOne({_id:owner},{$push:audit('Signed in','Account owner')})
       setCookie(token)
       return send(200)
     }
     const session=sid && await sessions.findOne({_id:sid,expires:{$gt:new Date()}})
     if(!session)return send(401)
     const identity=await users.findOne({_id:session.owner},{projection:{
-      sessionKey:1,teamWorkspace:1,person:1,email:1,business:1,verified:1,created:1,
+      sessionKey:1,teamWorkspace:1,person:1,email:1,business:1,verified:1,created:1,crmLicense:1,
       team:{$slice:1},audit:{$elemMatch:{event:'Account created'}}
     }})
     if(!identity||(identity.sessionKey||null)!==(session.sessionKey||null))return send(401)
+    if(!billing.active(identity))return send(402,{code:billing.reason(identity)})
     if(action==='joinInvite'){
       // An existing login must match the recipient AND present the one-use invitation.
       if(typeof input.token!=='string'||!/^[A-Za-z0-9_-]{32,100}$/.test(input.token))return send(400)
       const tokenHash=digest(input.token),email=identity.email
-      const owner=await users.findOne({'invites.tokenHash':tokenHash},{projection:{invites:1}})
+      const owner=await users.findOne({'invites.tokenHash':tokenHash},{projection:{invites:1,crmLicense:1}})
+      if(owner&&!billing.active(owner))return send(402)
       const invitation=owner?.invites?.find(i=>i.tokenHash===tokenHash&&new Date(i.expires)>new Date())
       if(!invitation||!staffRoles.includes(invitation.role))return send(400)
       if(!email||invitation.email!==email||String(owner._id)===String(identity._id))return send(403)
@@ -260,6 +250,11 @@ module.exports = async (req,res) => {
     }
     const home=await invitedWorkspace(users,identity)
     const actor=String(session.owner)
+    const founder=!home&&billing.isFounder(actor)
+    if(action==='crmApplications'||action==='approveCRM'){
+      if(!founder||workspaceId!==actor)return send(403)
+      return await billing.admin({input,users,send,actor,notify,ObjectId})
+    }
     if(home){
       if(home===actor||workspaceId===actor||action==='save')return send(403)
       // Legacy login only needs a session check. Never load the personal board here.
@@ -269,8 +264,9 @@ module.exports = async (req,res) => {
       if(typeof workspaceId!=='string'||!/^[0-9a-f]{24}$/.test(workspaceId)||input.actor!==actor)return send(403)
       const self=!home&&workspaceId===actor
       const workspace=await users.findOne({_id:new ObjectId(workspaceId),...(self?{}:{'team.id':actor})},
-        {projection:{person:1,team:1}})
+        {projection:{person:1,team:1,crmLicense:1}})
       if(!workspace)return send(403)
+      if(!billing.active(workspace))return send(402,{code:'TEAM_EXPIRED'})
       const members=[{id:workspaceId,name:workspace.person,role:'Owner'}]
       for(const m of workspace.team||[]){
         if(staffRoles.includes(m.role))members.push({id:m.id,name:m.name,role:m.role})
@@ -283,9 +279,9 @@ module.exports = async (req,res) => {
     if(['security','endSessions','sendCode','confirmCode','snapshot','restoreSnapshot'].includes(action))return await securityActions({users,limits,snapshots,input,session,send,allowed,setCookie})
     if(action==='portals'){
       const actor=String(session.owner)
-      const accounts=await users.find({'delivery.account':actor},{projection:{business:1,leads:1,records:1,delivery:1}}).limit(50).toArray()
+      const accounts=await users.find({'delivery.account':actor},{projection:{business:1,leads:1,records:1,delivery:1,crmLicense:1}}).limit(50).toArray()
       const portals=[]
-      for(const user of accounts)for(const x of user.delivery||[]){
+      for(const user of accounts.filter(billing.active))for(const x of user.delivery||[]){
         const l=user.leads?.find(l=>l.id===x.leadId&&!l.archived&&l.stage==='Won')
         if(x.account===actor&&l)portals.push(portalData(user,l,x))
       }
@@ -297,8 +293,9 @@ module.exports = async (req,res) => {
       if(!self&&(typeof requested!=='string'||!/^[0-9a-f]{24}$/.test(requested)))return send(403)
       const target=self?session.owner:new ObjectId(requested)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1}:{person:1,email:1,business:1,invites:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1,crmLicense:1}:{person:1,email:1,business:1,invites:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1,crmLicense:1}})
       if(!user)return send(403)
+      if(!billing.active(user))return send(402,{code:'TEAM_EXPIRED'})
       const team=user.team||[],member=team.find(m=>m.id===actor)
       if(!self&&!staffRoles.includes(member?.role))return send(403)
       const role=self?'Owner':member.role,content=role===contentRole,limited=role==='Sales'||role==='Viewer'||content
@@ -315,7 +312,7 @@ module.exports = async (req,res) => {
         const ids=new Set(visible.map(l=>l.id))
         const spaces=shared.map(x=>({id:String(x._id),name:x.business}))
         if(!home)spaces.unshift({id:actor,name:me.business})
-        return send(200,{staging,voiceLinked:self&&!!user.voiceHash,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+        return send(200,{staging,founder:self&&founder,paidUntil:self?user.crmLicense?.until:undefined,voiceLinked:self&&!!user.voiceHash,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
           delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
           ownerName:user.person,plans:self?user.plans||[]:[],
           tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
