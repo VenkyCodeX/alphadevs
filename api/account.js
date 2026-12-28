@@ -293,7 +293,7 @@ module.exports = async (req,res) => {
       if(!self&&(typeof requested!=='string'||!/^[0-9a-f]{24}$/.test(requested)))return send(403)
       const target=self?session.owner:new ObjectId(requested)
       const query=self?{_id:target}:{_id:target,'team.id':actor}
-      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1,crmLicense:1}:{person:1,email:1,business:1,invites:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1,crmLicense:1}})
+      const user=await users.findOne(query,{projection:action==='pulse'?{revision:1,team:1,crmLicense:1}:{person:1,email:1,business:1,invites:1,rows:1,revision:1,leads:1,records:1,team:1,expenses:1,history:1,ishitaBlocked:1,ishitaNumbers:1,delivery:1,plans:1,tasks:1,shifts:1,voiceHash:1,crmLicense:1}})
       if(!user)return send(403)
       if(!billing.active(user))return send(402,{code:'TEAM_EXPIRED'})
       const team=user.team||[],member=team.find(m=>m.id===actor)
@@ -312,7 +312,7 @@ module.exports = async (req,res) => {
         const ids=new Set(visible.map(l=>l.id))
         const spaces=shared.map(x=>({id:String(x._id),name:x.business}))
         if(!home)spaces.unshift({id:actor,name:me.business})
-        return send(200,{staging,founder:self&&founder,paidUntil:self?user.crmLicense?.until:undefined,voiceLinked:self&&!!user.voiceHash,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
+        return send(200,{staging,founder:self&&founder,paidUntil:self?user.crmLicense?.until:undefined,ishitaReady:self&&!!user.voiceHash&&require("../ishita.js").configured(owner),voiceLinked:self&&!!user.voiceHash,workspaceId:owner,actor,role,spaces,person:me.person,business:user.business,revision:user.revision,
           delivery:limited?[]:(user.delivery||[]).map(x=>self?x:{...x,account:!!x.account}),
           ownerName:user.person,plans:self?user.plans||[]:[],
           tasks:(user.tasks||[]).filter(x=>!limited||x.who===actor),
@@ -482,14 +482,24 @@ module.exports = async (req,res) => {
       lead.assignee=limited?actor:(l.assignee??leads[index]?.assignee??'')
       if(typeof lead.assignee!=='string'||lead.assignee&&!team.some(m=>m.id===lead.assignee))return send(400)
       lead.amount=l.amount
+      const dial=require('../ishita.js')
+      const decision=index===-1?dial.prepare({lead,input:l,user,leads,actor,owner}):null
+      const job=typeof decision==='object'?decision:null
       if(index===-1)leads.push(lead)
       else leads[index]=lead
       const fields={leads,rows:[]}
+      if(job){
+        fields['ishitaJobs.'+lead.id]=job
+        fields.ishitaNumbers=[...(user.ishitaNumbers||[]),job.number]
+      }
       if((lead.archived||lead.stage!=='Won')&&user.delivery?.some(x=>x.leadId===lead.id&&x.account)){
         fields.delivery=user.delivery.map(x=>x.leadId===lead.id?{...x,account:''}:x)
       }
       const saved=await users.updateOne({...query,revision},{$set:fields,$inc:{revision:1},$push:log})
-      return saved.matchedCount?send(200,{lead,revision:revision+1}):send(409)
+      if(!saved.matchedCount)return send(409)
+      const call=job?await dial.submit(lead,job):decision
+      if(job)await users.updateOne({_id:target},{$set:{['ishitaJobs.'+lead.id+'.status']:call}}).catch(()=>{})
+      return send(200,{lead,call,revision:revision+1})
     }
     if(action==='load'){
       const user=await users.findOne({_id:session.owner},{projection:{person:1,business:1,rows:1,revision:1}})

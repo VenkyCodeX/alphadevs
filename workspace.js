@@ -158,12 +158,18 @@ q('#prev').onclick=()=>{page--;render()}
 q('#next').onclick=()=>{page++;render()}
 function edit(l){
  editing=l
+ q('#ishitaChoice').hidden=!!l.id||demo||state.actor!==state.workspaceId||view==='Customers'
+ q('#ishitaConsent').checked=false
+ q('#ishitaConsent').disabled=!state.ishitaReady
+ q('#ishitaLanguage').value='English'
+ q('#ishitaStatus').textContent=state.ishitaReady?'One automated call in campaign hours.':'Automatic calling is off.'
  for(const field of form.elements)if(field.name)field.value=l[field.name]
  configureLead(l);q('#messageLead').hidden=!l.id||l.archived||state.role==='Viewer';q('#archive').hidden=!l.id||restricted();q('#archive').textContent=l.archived?'Restore':'Archive'
  q('#editorTitle').textContent=(l.id?'Edit ':'Add ')+(view==='Customers'?'customer':'lead')
  q('#error').textContent='';modal.showModal();form.elements.namedItem('name').focus()
 }
 async function save(lead){
+ let call
  if(state.role==='Viewer')return
  if(busy)return
  busy=true;q('#app').inert=form.inert=true
@@ -174,7 +180,7 @@ async function save(lead){
    lead.id ||= crypto.randomUUID();lead.updated=new Date().toISOString()
   }else{
    const result=await api({action:'lead',lead,workspaceId:state.workspaceId,revision:state.revision})
-   lead=result.lead;state.revision=result.revision
+   call=result.call;lead=result.lead;state.revision=result.revision
   }
   const index=state.leads.findIndex(l=>l.id===lead.id)
   if(index<0)state.leads.push(lead)
@@ -186,6 +192,7 @@ async function save(lead){
   modal.close()
   if(index<0)go(view==='Overview'||(view==='Customers'&&lead.stage==='Won')?view:'Leads')
   else render()
+  if(call)return toast('Lead saved. '+({submitted:'Submitted to Ishita.',duplicate:'Duplicate number. No call.',blocked:'Opted out or blocked. No call.',disabled:'Calling disabled.',invalid:'Invalid number or language.',rejected:'Sarvam rejected the request. Check campaign.'}[call]||'Call status uncertain. Check Sarvam before retrying.'))
   toast(lead.archived?'Lead archived':demo?'Updated in sample workspace':'Lead saved')
  }catch(e){
   render()
@@ -200,6 +207,12 @@ modal.oncancel=e=>{if(busy)e.preventDefault()}
 form.onsubmit=e=>{
  e.preventDefault()
  const lead={...editing,...Object.fromEntries(new FormData(form))}
+ if(!editing.id&&!q('#ishitaChoice').hidden&&q('#ishitaConsent').checked){
+  if(lead.stage!=='New'||!/^(?:91|0)?[6-9]\d{9}$/.test(lead.phone.replace(/[^0-9]/g,''))){
+   q('#error').textContent='Select New and enter a valid Indian mobile number for Ishita.';return
+  }
+  lead.callConsent=true;lead.callLanguage=q('#ishitaLanguage').value
+ }
  lead.name=lead.name.trim();lead.amount=Number(lead.amount)
  if(!lead.name){q('#error').textContent='Enter a lead name.';return}
  save(lead)

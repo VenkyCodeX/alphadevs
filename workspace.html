@@ -54,6 +54,10 @@
 <div class="fields">
 <label>Name *<input name="name" required maxlength="80"></label>
 <label>Business<input name="business" maxlength="100"></label>
+<div class="wide" id="ishitaChoice" hidden>
+<label><input type="checkbox" style="width:auto" id="ishitaConsent"> This customer agreed to an automated call from Alpha Devs at this number.</label>
+<label>Opening language<select id="ishitaLanguage"><option>English</option><option>Telugu</option><option>Hindi</option></select></label>
+<small id="ishitaStatus"></small></div>
 <label>Phone<input name="phone" type="tel" maxlength="25" placeholder="+91"></label>
 <label>Email<input name="email" type="email" maxlength="180"></label>
 <label>Source<select name="source"></select></label><label>Stage<select name="stage"></select></label>

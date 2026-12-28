@@ -28,7 +28,7 @@ module.exports=async function receive({users,limits,allowed,digest,ObjectId,send
    if(!lead.due||due<lead.due)fields['leads.$.due']=due
  }
  const result=await users.updateOne({...query,revision:row.revision,'leads.id':leadId},
-  {$set:fields,$inc:{revision:1},$push:{history:item}})
+  {$set:fields,...(outcome==='Opted out'?{$addToSet:{ishitaBlocked:require('./sarvam-events.js').phone(lead.phone)}}:{}),$inc:{revision:1},$push:{history:item}})
  return result.matchedCount?send(200,{saved:true}):send(409,{retry:true})
 }
 
