@@ -80,7 +80,7 @@ Module._load=function(id,...rest){return id==='mongodb'?{ObjectId,MongoClient}:o
 process.env.MONGO_URI='mock'
 delete process.env.CRM_STAGE_DB
 
-let otp='',pid='pay_first',sequence=0,cookie='',fail=false
+let invitationToken='',otp='',pid='pay_first',sequence=0,cookie='',fail=false
 const verified=new Map()
 const sent=[]
 process.env.CRM_FOUNDER_ID=owner
@@ -88,6 +88,7 @@ team.email='founder@example.test'
 const key='rzp_test_mock',secret=crypto.randomBytes(20).toString('hex')
 Object.assign(require('../account-tools'),{configured:()=>true,notify:async(to,subject,body)=>{
  if(subject.includes('billing email'))otp=body.match(/\b\d{6}\b/)[0]
+ if(subject.includes('invited to your AlphaDevs'))invitationToken=body.match(/token=([a-zA-Z0-9_-]+)/)[1]
  sent.push(subject)
  return true
 }})
@@ -230,5 +231,74 @@ async function test(){
  assert.equal(+client.crmLicense.until,+expected)
  assert.equal(billing.nextMonth(new Date('2028-01-31T04:00Z')).toISOString(),'2028-02-29T04:00:00.000Z')
  console.log('PASS expiry for owner, sessions, staff and chat, paid renewal, interrupted checkout recovery, no duplicate month, early renewal, leap year')
+ // Developer is invited by the owner with a scoped role, separate from the sales assignment.
+ const devEmail='developer@example.test',dev=actor,otherDev='6'.repeat(24)
+ db.crm_accounts.push({_id:dev,person:'Dev',email:devEmail,business:'Independent',rows:[],revision:0})
+ db.crm_accounts.push({_id:otherDev,person:'Other dev',email:'otherdev@example.test',business:'Independent',rows:[],revision:0})
+ const scope=()=>({workspaceId:owner,revision:team.revision})
+ team.leads=[{id:'a',assignee:owner,name:'Contact A',business:'Assigned business',email:'private-email@example.test',phone:'1234567890',amount:6900,note:'PRIVATE-LEAD-NOTE'},{id:'b',assignee:dev,name:'Unrelated customer',business:'Other business',amount:7000},{id:'c',assignee:dev,name:'Archived',archived:true}]
+ const project=(id,leadId,assignee)=>({id,kind:'Project',leadId,assignee,title:'Project '+id,created:'2026-12-01',due:'2027-01-20',status:'Planned',note:'Project note',tasks:[{title:'Build',done:false},{title:'Test',done:false}]})
+ team.records=[project('mine','a',''),project('notmine','b',otherDev),project('archived','c',dev),{id:'i',kind:'Invoice',leadId:'a',total:999999,terms:'PRIVATE-BILLING'}]
+ team.history=[{leadId:'a',note:'PRIVATE-HISTORY'}];team.expenses=[{amount:123,reason:'PRIVATE-EXPENSE'}]
+ team.tasks=[{who:dev,id:'mine',title:'Build',status:'To do',due:'2027-01-20'},{who:owner,id:'other',title:'Private task',status:'To do',due:'2027-01-21'}]
+ team.shifts=[{who:owner,date:'2026-12-28',start:'2026-12-28T03:00:00Z',end:'2026-12-28T11:00:00Z'}]
+ as(owner)
+ await call('invite',{...scope(),invite:{email:devEmail,role:'Developer'}})
+ assert.equal(team.invites.find(i=>i.email===devEmail).role,'Developer')
+ assert(invitationToken)
+ as(dev)
+ await call('joinInvite',{token:invitationToken})
+ assert.equal(team.team.find(m=>m.id===dev).role,'Developer')
+ assert.equal((await call('dashboard',{workspaceId:owner})).records.length,0)
+ as(owner)
+ const assignInput={...team.records[0],assignee:dev}
+ await call('record',{...scope(),record:{...assignInput,assignee:owner}},400)
+ await call('record',{...scope(),record:assignInput})
+ as(dev)
+ const dash=await call('dashboard',{workspaceId:owner})
+ assert.equal(dash.role,'Developer')
+ assert.deepEqual(dash.leads,[]);assert.deepEqual(dash.history,[]);assert.deepEqual(dash.expenses,[]);assert.deepEqual(dash.team,[])
+ assert.deepEqual(dash.delivery,[]);assert.deepEqual(dash.plans,[]);assert.deepEqual(dash.shifts,[])
+ assert.deepEqual(dash.tasks.map(t=>t.id),['mine']);assert.equal(dash.records.length,1)
+ assert.equal(dash.records[0].clientLabel,'Assigned business')
+ for(const word of ['PRIVATE-','private-email','1234567890','Unrelated customer','Other business','999999','leadId','assignee'])assert(!JSON.stringify(dash).includes(word),word)
+ const update={kind:'Project',id:'mine',status:'In progress',note:'Built first page',taskDone:[true,false]}
+ for(const action of ['lead','contact','expense','delivery','voiceKey','member','invite'])await call(action,scope(),403)
+ await call('record',{...scope(),record:{...update,id:'notmine'}},403)
+ await call('record',{...scope(),record:{...update,id:'archived'}},403)
+ await call('record',{...scope(),record:{...update,id:'i',kind:'Invoice'}},403)
+ for(const patch of [{assignee:owner},{leadId:'b'},{title:'Changed'},{due:'2027-02-20'},{tasks:[]}])await call('record',{...scope(),record:{...update,...patch}},403)
+ await call('record',{...scope(),record:{...update,taskDone:[true]}},400)
+ await call('record',{...scope(),record:{...update,status:'Completed'}},400)
+ const saved=await call('record',{...scope(),record:update})
+ assert.equal(saved.record.note,'Built first page')
+ assert.equal(team.records.find(r=>r.id==='mine').title,'Project mine')
+ assert.equal(team.records.find(r=>r.id==='mine').assignee,dev)
+ assert.equal(team.records.find(r=>r.id==='mine').due,'2027-01-20')
+ await call('staff',{...scope(),staff:{kind:'task',id:'other',status:'Done'}},403)
+ await call('staff',{...scope(),staff:{kind:'task',id:'',who:dev,title:'Injected',status:'Done',due:'2027-01-20'}},403)
+ await call('staff',{...scope(),staff:{kind:'plan',who:dev,month:'2026-12',target:1000,rate:500}},403)
+ await call('staff',{...scope(),staff:{kind:'task',id:'mine',status:'Done',who:owner,title:'Changed',due:'2027-02-25'}})
+ assert.equal(team.tasks.find(t=>t.id==='mine').title,'Build')
+ assert.equal(team.tasks.find(t=>t.id==='mine').who,dev)
+ await call('staff',{...scope(),staff:{kind:'clock',mode:'in'}})
+ await call('staff',{...scope(),staff:{kind:'clock',mode:'out'}})
+ assert.equal((await call('dashboard',{workspaceId:owner})).shifts.length,1)
+ // Team chat receives the actual scoped role, but only the owner can pin.
+ db.crm_team_messages=[];db.crm_team_preferences=[]
+ const chat=await call('teamChat',{workspaceId:owner,actor:dev,op:'list'})
+ assert.equal(chat.members.find(m=>m.id===dev).role,'Developer')
+ await call('teamChat',{workspaceId:owner,actor:dev,op:'pin',seq:0},403)
+ as(owner)
+ await call('member',{...scope(),member:{id:dev,role:'Viewer'}})
+ assert.equal(team.records.find(r=>r.id==='mine').assignee,'')
+ as(dev);await call('record',{...scope(),record:update},403)
+ as(owner);await call('member',{...scope(),member:{id:dev,role:'Developer'}})
+ await call('record',{...scope(),record:assignInput})
+ await call('member',{...scope(),member:{id:dev,remove:true}})
+ assert.equal(team.records.find(r=>r.id==='mine').assignee,'')
+ as(dev);await call('dashboard',{workspaceId:owner},403)
+ console.log('PASS Developer invitation, assignment isolation, redacted data, forced API denials, project progress, own tasks, clock, chat, role edits and revocation')
+
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

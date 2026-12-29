@@ -91,11 +91,13 @@ function due(l){
  return el('span',l.due===day()?'Today':l.due===day(1)?'Tomorrow':date(l.due),l.due<day()?'late':l.due===day()?'today':'')
 }
 function go(name){
+ if(state?.role===developerRole&&!['Projects','Workforce','Inbox'].includes(name))name='Projects'
  view=name;page=0;q('#assignedFilter').value=q('#search').value=q('#stage').value=q('#source').value=''
  render();window.scrollTo(0,0)
 }
 all('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page))
 function render(){
+ if(state.role===developerRole&&!['Projects','Workforce','Inbox'].includes(view))view='Projects'
  const active=state.leads.filter(l=>!l.archived),pipeline=active.filter(open),won=active.filter(l=>l.stage==='Won')
  const follow=pipeline.filter(l=>l.due).sort((a,b)=>a.due.localeCompare(b.due)),urgent=follow.filter(l=>l.due<=day()).length
  const total=ls=>money(ls.reduce((sum,l)=>sum+l.amount,0))
@@ -231,6 +233,7 @@ async function start(){
   if(demo&&location.hash==='#finance')view='Profit'
   if(demo&&location.hash==='#delivery')view='Delivery'
   if(demo&&location.hash==='#workforce')view='Workforce'
+  if(state.role===developerRole)view='Projects'
   render();q('#loading').hidden=true;q('#app').hidden=false
  }catch(err){
   if(err.message==='Workspace access is paused.')return
@@ -401,7 +404,10 @@ rf.onsubmit=async e=>{
    const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
    state.revision=saved.revision;r=saved.record
   }
-  if(demo)creditReceipt(r,state.records,state.leads,state.workspaceId)
+  if(demo){
+   if(kind==='Project')r.assignee=projectAssignee(old,input,state.team,restricted())
+   creditReceipt(r,state.records,state.leads,state.workspaceId)
+  }
   state.records=state.records.filter(x=>x.id!==r.id).concat(r)
   box.close();q('#find').value=q('#filterRecords').value='';render()
   if(r.kind==='Quote')paper(r)
@@ -460,8 +466,9 @@ function workView(){
  const panel=q('#sales'),filter=q('#filterRecords'),entries=q('#entries'),summary=q('#summary')
  panel.hidden=filter.hidden=false
  const isInv=kind==='Invoice',pay=kind==='Payment',project=kind==='Project'
- q('#subtitle').textContent={Invoice:'Issue invoices from accepted quotations and track balances.',Payment:'Manually recorded receipts · No money moves through this dashboard.',Agreement:'Prepare drafts and track signatures collected outside the CRM.',Project:'Manage customer deadlines, tasks and progress.'}[kind]
+ q('#subtitle').textContent=state.role===developerRole?'Your assigned projects · Update progress and project notes.':{Invoice:'Issue invoices from accepted quotations and track balances.',Payment:'Manually recorded receipts · No money moves through this dashboard.',Agreement:'Prepare drafts and track signatures collected outside the CRM.',Project:'Manage customer deadlines, tasks and progress.'}[kind]
  q('#add').lastChild.textContent=(pay?'Record ':'Add ')+kind.toLowerCase()
+ if(state.role===developerRole)q('#add').hidden=true
  if(panel.dataset.view!==view){
   panel.dataset.view=view;filter.replaceChildren();options(filter,workStates[kind],'All statuses');q('#find').value=''
  }
@@ -477,7 +484,7 @@ function workView(){
  const term=q('#find').value.trim().toLowerCase()
  const activeLeads=new Map(state.leads.map(l=>[l.id,l]))
  for(const r of docs){
-  const l=activeLeads.get(r.leadId),src=sourceOf(r)
+  const l=state.role===developerRole&&project?{name:r.clientLabel||'Assigned project',business:'Project client',stage:'Won'}:activeLeads.get(r.leadId),src=sourceOf(r)
   if(!l||filter.value&&filter.value!==r.status||![l.name,l.business,r.title,r.number,r.ref,r.method,src?.number].join(' ').toLowerCase().includes(term))continue
   const row=el('div','','entry'),info=el('div','','details'),buttons=el('div','','buttons')
   const badge=color(el('span',r.status,'badge'),['Paid','Signed','Completed','Recorded'].includes(r.status)?4:['Overdue','Cancelled','Voided'].includes(r.status)?5:['Partial','On hold'].includes(r.status)?1:0)
@@ -487,7 +494,11 @@ function workView(){
    const done=r.tasks.filter(t=>t.done).length
    info.append(el('strong',r.title),el('p',date(r.due)+' · '+done+'/'+r.tasks.length+' tasks',r.status!=='Completed'&&r.due<day()?'late':''))
    const bar=el('progress');bar.max=r.tasks.length||1;bar.value=r.status==='Completed'?bar.max:done;bar.setAttribute('aria-label','Tasks completed')
-   info.append(bar);action('Manage',()=>workEdit(kind,l,r))
+   if(state.role!==developerRole&&!restricted()){
+    const assignee=state.team.find(m=>m.id===r.assignee&&m.role===developerRole)
+    info.append(el('p',assignee?'Developer: '+assignee.name:'Developer: Unassigned'))
+   }
+   info.append(bar);action(state.role===developerRole?'Update progress':'Manage',()=>state.role===developerRole?developerEdit(r):workEdit(kind,l,r))
   }else{
    info.append(el('strong',r.number+' · '+(isInv?money(r.total):pay?money(r.amount):r.title)))
    if(isInv){
@@ -508,7 +519,7 @@ function workView(){
   row.append(person(l),info,buttons);entries.append(row)
  }
  q('#salesTitle').textContent=view+' · '+entries.childElementCount
- if(!entries.childElementCount)entries.append(el('p',docs.length?'No matching records.':isInv?'Accept a quotation to start invoicing.':pay?'Record a payment against an outstanding invoice.':project?'Create a project for a contact.':'Start a draft from an accepted quotation.','nothing'))
+ if(!entries.childElementCount)entries.append(el('p',docs.length?'No matching records.':isInv?'Accept a quotation to start invoicing.':pay?'Record a payment against an outstanding invoice.':project?(state.role===developerRole?'No projects assigned yet. Ask your workspace owner to assign one.':'Create a project for a contact.'):'Start a draft from an accepted quotation.','nothing'))
  return true
 }
 const workBox=q('#workBox'),wf=q('#workForm'),fields=q('#workFields'),control=k=>wf.elements.namedItem(k)
@@ -531,6 +542,7 @@ function taskLine(t={title:'',done:false}){
  row.append(check,title,remove);q('#taskList').append(row)
 }
 function workEdit(kind,source,old){
+ if(state.role===developerRole)return
  const isInv=kind==='Invoice',pay=kind==='Payment',project=kind==='Project'
  const optionsList=old?[source]:project?state.leads.filter(l=>!l.archived):pay?ledger().filter(x=>x.remaining&&!leadOf(x).archived):recordsOf('Quote').filter(x=>x.status==='Accepted'&&!leadOf(x).archived&&(!isInv||!hasInvoice(x)))
  if(!optionsList.length){
@@ -574,10 +586,17 @@ function workEdit(kind,source,old){
   makeField('Project name','title',old?.title||source?.service||'')
   makeField('Status','status',old?.status||'Planned',workStates.Project)
   makeField('Deadline','due',old?.due||day(14),'date')
+  if(!restricted()){
+   const assign=makeField('Assigned developer','assignee','',[]);assign.required=false
+   assign.add(new Option('Unassigned',''))
+   for(const m of state.team.filter(m=>m.role===developerRole))assign.add(new Option(m.name,m.id))
+   assign.value=state.team.some(m=>m.id===old?.assignee&&m.role===developerRole)?old.assignee:''
+   tip('Assignment shares project name, client label, tasks, deadline and notes with that developer. Sales and financial records remain private.')
+  }
   const list=el('div','','wide');list.id='taskList';fields.append(list)
   const add=el('button','+ Add task','wide');add.type='button';add.onclick=()=>taskLine();fields.append(add)
   old?.tasks.forEach(taskLine)
-  makeField('Private notes (optional)','note',old?.note||'','textarea',800).required=false
+  makeField('Project notes (visible to assigned developer)','note',old?.note||'','textarea',800).required=false
  }else{
   makeField('Agreement title','title',old?.title||'Service agreement')
   makeField('Status','status',old?.status||'Draft',workStates.Agreement)
@@ -592,6 +611,22 @@ function workEdit(kind,source,old){
  workBox.showModal()
 }
 
+function developerEdit(r){
+ if(state.role!==developerRole||!state.records.some(p=>p.id===r.id&&p.kind==='Project'))return
+ job={kind:'Project',old:r,developer:true}
+ fields.replaceChildren();q('#workError').textContent=''
+ q('#workTitle').textContent='Update project progress'
+ fields.append(el('strong',r.title,'wide'),el('p','Deadline: '+date(r.due)+' · Project scope and assignment are managed by your owner or manager.','wide'))
+ makeField('Status','status',r.status,workStates.Project)
+ const list=el('div','','wide');list.id='taskList';fields.append(list)
+ for(const t of r.tasks){
+  const label=el('label','','taskLine'),check=el('input'),title=el('span',t.title)
+  check.type='checkbox';check.checked=t.done;check.setAttribute('aria-label','Completed: '+t.title)
+  label.append(check,title);list.append(label)
+ }
+ makeField('Project notes','note',r.note||'','textarea',800).required=false
+ q('#workSubmit').textContent='Save progress';workBox.showModal()
+}
 q('#workClose').onclick=()=>workBox.close()
 workBox.oncancel=e=>{if(busy)e.preventDefault()}
 wf.onsubmit=async e=>{
@@ -600,6 +635,20 @@ wf.onsubmit=async e=>{
  busy=wf.inert=true
  try{
   const {kind,old,optionsList}=job
+  if(job.developer){
+   const input={id:old.id,kind:'Project',status:control('status').value,note:control('note').value,taskDone:all('#taskList input[type=checkbox]').map(x=>x.checked)}
+   let r
+   if(demo){
+    const updated=developerUpdate(rootDemo.records,rootDemo.leads,state.actor,input)
+    rootDemo.records=rootDemo.records.map(p=>p.id===updated.id?updated:p)
+    r=developerProjects([updated],rootDemo.leads,state.actor)[0]
+   }else{
+    const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
+    state.revision=saved.revision;r=saved.record
+   }
+   state.records=state.records.map(p=>p.id===r.id?r:p)
+   workBox.close();go('Projects');toast('Project progress saved');return
+  }
   const parent=optionsList.find(x=>x.id===control('parentId').value)
   const input={...Object.fromEntries(new FormData(wf)),id:old?.id||'',kind,parentId:parent.id,leadId:kind==='Project'?parent.id:parent.leadId}
   if(kind==='Payment'){
@@ -613,7 +662,10 @@ wf.onsubmit=async e=>{
    const saved=await api({action:'record',record:input,workspaceId:state.workspaceId,revision:state.revision})
    state.revision=saved.revision;r=saved.record
   }
-  if(demo)creditReceipt(r,state.records,state.leads,state.workspaceId)
+  if(demo){
+   if(kind==='Project')r.assignee=projectAssignee(old,input,state.team,restricted())
+   creditReceipt(r,state.records,state.leads,state.workspaceId)
+  }
   state.records=state.records.filter(x=>x.id!==r.id).concat(r)
   workBox.close()
   q('#find').value=q('#filterRecords').value=''

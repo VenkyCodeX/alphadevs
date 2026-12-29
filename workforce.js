@@ -16,7 +16,8 @@ function staffChange(db,actor,role,owner,cmd,now,id){
  if(kind==='task'){
   const old=tasks.find(t=>t.id===cmd.id)
   if(!['To do','In progress','Done'].includes(status))bad()
-  if(role==='Sales'&&(!old||old.who!==actor))deny()
+  const statusOnly=['Sales','Developer'].includes(role)
+  if(statusOnly&&(!old||old.who!==actor))deny()
   if(cmd.id&&!old)throw Error('409')
   if(!old&&tasks.length>=2000)throw Error('422')
   const validate=item=>{
@@ -25,7 +26,7 @@ function staffChange(db,actor,role,owner,cmd,now,id){
       new Date(item.due).toISOString().slice(0,10)!==item.due)bad()
   }
   if(old){
-   const item=role==='Sales'?{...old}:{...old,who:typeof who==='string'&&who?who:old.who,title:typeof title==='string'?title:old.title,due:typeof due==='string'?due:old.due}
+   const item=statusOnly?{...old}:{...old,who:typeof who==='string'&&who?who:old.who,title:typeof title==='string'?title:old.title,due:typeof due==='string'?due:old.due}
    validate(item)
    item.title=item.title.trim();item.status=status
    item.done=status==='Done'?old.done||today:''

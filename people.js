@@ -3,7 +3,7 @@ let staffPage='',staffMonth='',staffKey=''
 const taskStates=['To do','In progress','Done']
 function seedPeople(){
  state.ownerName=state.person
- state.tasks=['Send the clinic proposal','Review rental chatbot flow','Confirm discovery call','Prepare the project brief'].map((title,i)=>({id:'t'+i,title,who:['demo2','demo1','demo2',state.actor][i],status:taskStates[i%3],due:day(i-1),done:i===2?day():''}))
+ state.tasks=['Send the clinic proposal','Review rental chatbot flow','Confirm discovery call','Prepare the project brief','Test website mobile layout'].map((title,i)=>({id:'t'+i,title,who:['demo2','demo1','demo2',state.actor,'demo4'][i],status:taskStates[i%3],due:day(i-1),done:i===2?day():''}))
  state.plans=[{who:'demo2',month:day().slice(0,7),target:20000,rate:500}]
  const stamp=n=>new Date(Date.now()-n*60000).toISOString()
  state.shifts=[{who:'demo2',date:day(),start:stamp(1),end:''},{who:'demo1',date:day(-1),start:day(-1)+'T04:30:00Z',end:day(-1)+'T12:30:00Z'}]
@@ -27,7 +27,7 @@ function pickPeople(selected,editing){
  const selectedPerson=roster().find(p=>selectedIds.has(p.id))
  const teamLabel=el('label','Assign to team')
  const team=el('select');team.name='assigneeTeam';team.add(new Option('All teams',''))
- for(const role of ['Manager','Sales'])team.add(new Option(role+' team',role))
+ for(const role of ['Manager','Sales',developerRole])team.add(new Option(role+' team',role))
  team.value=selectedPerson?.role||''
  teamLabel.append(team);wrap.append(teamLabel)
  const list=el('div','','assigneeList');list.dataset.assigneeList='1';wrap.append(list)

@@ -1,15 +1,16 @@
 'use strict'
 const contentRole='Content & Social Media Manager'
-const restricted=()=>['Sales','Viewer',contentRole].includes(state.role)
+const restricted=()=>['Sales','Viewer',contentRole,developerRole].includes(state.role)
 const categories=['Software','Marketing','Team','Travel','Office','Other']
-const permissions={Manager:'All leads, agreements, projects and finances. Cannot manage team access.',Sales:'Create leads and edit assigned leads, including contact details and notes.',Viewer:'Read assigned leads and notes. Cannot make changes.',[contentRole]:'Manage assigned content, video and social media projects. Cannot access finances or team permissions.'}
+const permissions={Manager:'All leads, agreements, projects and finances. Cannot manage team access.',Sales:'Create leads and edit assigned leads, including contact details and notes.',Viewer:'Read assigned leads and notes. Cannot make changes.',[contentRole]:'Manage assigned content, video and social media projects. Cannot access finances or team permissions.',[developerRole]:'Update assigned projects and tasks, use team chat and attendance. No sales, finance or team permissions.'}
 let rootDemo
 function initOps(){
  if(demo){
   state.role='Owner';state.actor=state.workspaceId='demo-owner'
-  state.team=[{name:'Ananya Rao',role:'Manager',id:'demo1'},{name:'Arjun Shah',role:'Sales',id:'demo2'},{name:'Maya Iyer',role:'Viewer',id:'demo3'}]
+  state.team=[{name:'Ananya Rao',role:'Manager',id:'demo1'},{name:'Arjun Shah',role:'Sales',id:'demo2'},{name:'Maya Iyer',role:'Viewer',id:'demo3'},{name:'Dev Patel',role:developerRole,id:'demo4'}]
   state.leads.forEach((l,i)=>l.assignee=['demo2','demo3','demo1',''][i%4])
   state.expenses=[['Cloud hosting','Software',999],['Lead campaign','Marketing',1600],['Client visits','Travel',450]].map(([label,category,amount],i)=>({label,category,amount,date:day(),id:'cost'+i}))
+  const project=state.records.find(r=>r.kind==='Project');if(project)project.assignee='demo4'
   seedPeople();rootDemo=state
  }
  const select=q('#spaces')
@@ -27,9 +28,9 @@ function initOps(){
    state=rootDemo
    if(member){
     state={...rootDemo,role:member.role,actor:id,person:member.name}
-    if(restricted())state={...state,leads:rootDemo.leads.filter(l=>!l.archived&&l.assignee===id),records:[],expenses:[],team:[]}
+    if(restricted())state={...state,leads:member.role===developerRole?[]:rootDemo.leads.filter(l=>!l.archived&&l.assignee===id),records:member.role===developerRole?developerProjects(rootDemo.records,rootDemo.leads,id):[],expenses:[],team:[],history:member.role===developerRole?[]:rootDemo.history}
    }
-   configureOps();go('Overview')
+   configureOps();go(state.role===developerRole?'Projects':'Overview')
   }
  }else{
   for(const s of state.spaces)select.add(new Option(s.name+(s.id===state.actor?' · My workspace':''),s.id))
@@ -59,7 +60,7 @@ function configureOps(){
  q('#role').textContent=state.role
  q('#owner').textContent=state.person;q('#org').textContent=state.business
  q('.avatar').textContent=initials(state.person)
- for(const btn of all('nav button'))btn.hidden=(['Team','Security'].includes(btn.dataset.page)&&state.role!=='Owner')||(restricted()&&!['Overview','Workforce','Inbox','Leads','Follow-ups','Won deals',...(state.role===contentRole?['Projects']:[])].includes(btn.dataset.page))
+ for(const btn of all('nav button'))btn.hidden=state.role===developerRole?!['Projects','Workforce','Inbox'].includes(btn.dataset.page):(['Team','Security'].includes(btn.dataset.page)&&state.role!=='Owner')||(restricted()&&!['Overview','Workforce','Inbox','Leads','Follow-ups','Won deals',...(state.role===contentRole?['Projects']:[])].includes(btn.dataset.page))
  const filter=q('#assignedFilter');filter.hidden=restricted()||!state.team.length
  filter.replaceChildren(new Option('All assignees',''),new Option('Unassigned','none'))
  for(const m of state.team)filter.add(new Option(m.name,m.id))
@@ -241,7 +242,7 @@ async function inviteTeammate(email,role){
 }
 function memberForm(m,remove=false){
  const show=opDialog(remove?'Remove '+m.name+'?':m?'Edit role · '+m.name:'Invite teammate')
- if(remove)q('#opFields').append(el('p','Access will be revoked and their leads will become unassigned. The account and records will remain.','wide'))
+ if(remove)q('#opFields').append(el('p','Access will be revoked and their leads and developer projects will become unassigned. The account and records will remain.','wide'))
  else{
   if(!m){
    if(demo)opField('Sample name','name','','text',50)
@@ -250,7 +251,7 @@ function memberForm(m,remove=false){
     q('#opFields').append(el('p','New teammates create a login. Existing users sign in and accept the invitation with this email.','wide'))
    }
   }
-  const select=opField('Role','role',m?.role||'Viewer',['Viewer','Sales','Manager',contentRole]),hint=el('p','','wide')
+  const select=opField('Role','role',m?.role||'Viewer',['Viewer','Sales','Manager',contentRole,developerRole]),hint=el('p','','wide')
   select.onchange=()=>hint.textContent=permissions[select.value];select.onchange()
   q('#opFields').append(hint)
  }
@@ -266,6 +267,7 @@ function memberForm(m,remove=false){
    return
   }else state.team=(await updateOps('member',{...values,id,remove})).team
   if(remove)for(const l of state.leads)if(l.assignee===id)l.assignee=''
+  if(remove||values.role!==developerRole)for(const r of state.records)if(r.kind==='Project'&&r.assignee===id)r.assignee=''
   configureOps();toast(remove?'Access removed':m?'Team role updated':'Team updated')
  })
 }

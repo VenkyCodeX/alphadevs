@@ -54,7 +54,7 @@ function inboxView(){
  if(box.hidden){box.replaceChildren();return false}
  for(const id of ['ops','charts','list','stats','sales','add'])q('#'+id).hidden=true
  const switcher=teamRoom.tabs()
- if(teamRoom.active()){
+ if(state.role===developerRole||teamRoom.active()){
   q('#subtitle').textContent='Private group for this workspace · Only your team can see these messages.'
   teamRoom.show(box,switcher)
   return true
@@ -172,7 +172,7 @@ const teamRoom=(()=>{
      first=0,last=0,seen=0,loading=false,pending=false,posting=false,acknowledging=false,
      membersKey='',pinId=0,badgePending=false,scope='',demoPin=null,uploads=new Map(),sample=[],
      version,revision=0,deleting=false
- const active=()=>view==='Inbox'&&channel==='team'
+ const active=()=>view==='Inbox'&&(channel==='team'||state.role===developerRole)
  const brief=m=>m.by+' · '+(m.text||m.file.name).slice(0,110)
  const amount=n=>n>99?'99+':String(n)
  function count(total=clientCount){
@@ -189,7 +189,7 @@ const teamRoom=(()=>{
   chatButton=buttonFor('Team Chat',()=>{channel='team';render()})
   chatButton.setAttribute('aria-pressed',String(active()))
   client.setAttribute('aria-pressed',String(!active()))
-  row.append(chatButton,client);count()
+  row.append(chatButton);if(state.role!==developerRole)row.append(client);count()
   return row
  }
  async function call(op,extra={}){
